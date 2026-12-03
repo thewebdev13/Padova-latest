@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { productionHealth } from '../src/lib/production-health';
+import { productionHealth, qaHealth } from '../src/lib/production-health';
 import { PADOVA_PROJECT, PADOVA_QA_PROJECT } from '../src/lib/project';
 
 const production = {
@@ -60,4 +60,42 @@ test('health redacts database failures and credentials', async () => {
   assert.equal(result.database, 'unavailable');
   assert.equal(JSON.stringify(result).includes('fixture-password'), false);
   assert.equal(JSON.stringify(result).includes('Sensitive'), false);
+});
+
+const qa = {
+  PADOVA_DATABASE_MODE: 'supabase',
+  PADOVA_QA: '1',
+  PADOVA_QA_PROJECT_REF: PADOVA_QA_PROJECT.ref,
+  SUPABASE_URL: PADOVA_QA_PROJECT.url,
+  DATABASE_URL: `postgresql://padova_qa_runtime:fixture-password@db.${PADOVA_QA_PROJECT.ref}.supabase.co/postgres?sslmode=verify-full`,
+};
+
+test('qa health checks the synthetic project and does not pretend production identity', async () => {
+  const checkedAt = new Date().toISOString();
+  const ok = await qaHealth(qa, async () => ({ rows: [{ checked_at: checkedAt }] }));
+  assert.deepEqual(ok, {
+    status: 'healthy',
+    environment: 'qa',
+    application: 'reachable',
+    database: 'reachable',
+    projectRef: PADOVA_QA_PROJECT.ref,
+    checkedAt,
+  });
+  let called = false;
+  const refused = await qaHealth(
+    { ...qa, SUPABASE_URL: PADOVA_PROJECT.url },
+    async () => {
+      called = true;
+      throw new Error('Must not connect');
+    },
+  );
+  assert.equal(called, false);
+  assert.equal(refused.status, 'unhealthy');
+  assert.equal(refused.database, 'not_checked');
+  const down = await qaHealth(qa, async () => {
+    throw new Error(`Sensitive ${qa.DATABASE_URL}`);
+  });
+  assert.equal(down.status, 'unhealthy');
+  assert.equal(down.database, 'unavailable');
+  assert.equal(JSON.stringify(down).includes('fixture-password'), false);
 });

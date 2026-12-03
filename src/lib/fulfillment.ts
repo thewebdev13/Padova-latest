@@ -125,8 +125,28 @@ export async function effectiveTravelComponents(
               ...(travel.details.confirmations ?? []),
               ...(single ? (revision_references ?? []) : []),
               ...(revised_payload?.confirmations ?? []),
+              ...(itinerary.primary_reference
+                ? [String(itinerary.primary_reference).trim()].filter(Boolean)
+                : []),
             ]),
           ],
+          booking_source_confirmation: [
+            ...new Set([
+              ...(travel.details.booking_source_confirmation ?? []),
+              ...(
+                Array.isArray(itinerary.booking_source_confirmation)
+                  ? itinerary.booking_source_confirmation.map((c: unknown) =>
+                      String(c ?? '').trim(),
+                    )
+                  : String(itinerary.booking_source_confirmation || '')
+                      .split(/\n|,/)
+                      .map((s: string) => s.trim())
+              ).filter(Boolean),
+            ]),
+          ],
+          ...(itinerary.primary_reference
+            ? { primary_reference: String(itinerary.primary_reference).trim() }
+            : {}),
           traveler_ids: single ? (active_traveler_ids ?? []) : (travel.details.traveler_ids ?? []),
         },
       };

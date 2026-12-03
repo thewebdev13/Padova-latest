@@ -3,9 +3,12 @@ import { useState } from 'react';
 export default function PnrInput({
   value,
   onChange,
+  label = 'Airline confirmation',
 }: {
   value: string;
   onChange: (value: string) => void;
+  /** Mock Type label (Flight → Airline confirmation). */
+  label?: string;
 }) {
   const [pending, setPending] = useState('');
   const values = [
@@ -31,14 +34,14 @@ export default function PnrInput({
   };
   return (
     <div className="form-field">
-      <label htmlFor="entry-pnr">Airline PNR</label>
+      <label htmlFor="entry-pnr">{label}</label>
       <div className="pnr-control">
         {values.map((pnr) => (
           <span className="traveler-chip" key={pnr}>
             {pnr}
             <button
               type="button"
-              aria-label={`Remove PNR ${pnr}`}
+              aria-label={`Remove ${label} ${pnr}`}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => onChange(values.filter((v) => v !== pnr).join(', '))}
             >
@@ -48,8 +51,8 @@ export default function PnrInput({
         ))}
         <input
           id="entry-pnr"
-          aria-label="Airline PNR"
-          placeholder="Carrier record locator…"
+          aria-label={label}
+          placeholder={values.length ? 'Add another…' : 'Carrier record locator…'}
           value={pending}
           onChange={(e) => {
             if (/[,\n]/.test(e.target.value)) add(e.target.value);
@@ -66,7 +69,7 @@ export default function PnrInput({
           }}
         />
       </div>
-      <small>Airline locator only (not Sabre / GDS).</small>
+      <small className="booking-mock-hint">Airline locator only (not Sabre / GDS).</small>
     </div>
   );
 }

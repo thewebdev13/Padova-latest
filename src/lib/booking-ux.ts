@@ -1,5 +1,7 @@
 /** Entry helpers only: these never infer prices, payments, ownership or cost basis. */
 
+import { travelerCandidates } from './traveler-candidates';
+
 /** Sum known money component costs (USD strings). Undefined if a filled cost cannot be parsed. */
 export function entryBookedCostCents(
   components: Array<Record<string, any>>,
@@ -24,11 +26,20 @@ export function entryBookedCostCents(
 }
 
 export function travelerNames(input: string): string[] {
+  const candidates = travelerCandidates(input);
+  // Safe multi-name paste (Alex; Jamie / Alex & Jamie) must not collapse to one person.
+  if (candidates.split && candidates.names.length > 1) return candidates.names;
   const names = new Map<string, string>();
   for (const name of input.split(/[,\r\n]+/).map((s) => s.trim().replace(/\s+/g, ' '))) {
     if (name) names.set(name.normalize('NFKC').toLocaleLowerCase(), name);
   }
   return [...names.values()];
+}
+
+/** Ambiguous multi-person paste (e.g. "Alex and Jamie Winter") needs staff review. */
+export function travelerPasteNeedsReview(input: string): boolean {
+  const candidates = travelerCandidates(input);
+  return candidates.review === true && !candidates.split;
 }
 
 /** Common IATA codes used by AirportInput — avoid treating "Tel Aviv" as TEL. */
@@ -58,6 +69,8 @@ const KNOWN_AIRPORT_CODES = new Set([
   'SEA',
   'YYZ',
   'YUL',
+  'ATH',
+  'JNB',
 ]);
 
 /** Prefer leading IATA when a label like "JFK New York" was pasted. */
@@ -69,6 +82,13 @@ function airportToken(raw: string): string {
   if (labeled && KNOWN_AIRPORT_CODES.has(labeled[1].toUpperCase()))
     return labeled[1].toUpperCase();
   return trimmed;
+}
+
+/** A travel date or date range is not an airport route. */
+export function isTravelDateSpan(value: unknown): boolean {
+  const t = String(value ?? '').trim();
+  if (!t) return false;
+  return /^\d{4}-\d{2}-\d{2}(\s*[–—-]\s*\d{4}-\d{2}-\d{2})?$/.test(t);
 }
 
 function splitRouteParts(raw: string): string[] {
@@ -136,6 +156,120 @@ export function flightEndpoints(values: Record<string, any>) {
     origin: originSet ? airportToken(originRaw) : airportToken(parts[0] ?? ''),
     destination: destSet ? airportToken(destRaw) : '',
   };
+}
+
+export const FLIGHT_TRIP_OPTIONS = [
+  { value: 'Round Trip', label: 'Round trip' },
+  { value: 'One Way', label: 'One way' },
+  { value: 'Multi-City', label: 'Multi-city' },
+] as const;
+
+export type FlightTripType = (typeof FLIGHT_TRIP_OPTIONS)[number]['value'];
+
+function segmentCode(raw: unknown): string {
+  const trimmed = String(raw ?? '').trim();
+  if (/^[A-Za-z]{3}$/.test(trimmed)) return trimmed.toUpperCase();
+  return airportToken(trimmed);
+}
+
+/** Booking summary path: EWR → TLV → ATH → EWR. Repeats a code only when the next leg starts elsewhere. */
+export function flightRouteChain(
+  segments: Array<{ origin?: string | null; destination?: string | null }> | null | undefined,
+): string {
+  const codes: string[] = [];
+  const push = (code: string) => {
+    if (!code) return;
+    const prev = codes[codes.length - 1];
+    if (prev && prev.toUpperCase() === code.toUpperCase()) return;
+    codes.push(code);
+  };
+  for (const segment of segments ?? []) {
+    push(segmentCode(segment?.origin));
+    push(segmentCode(segment?.destination));
+  }
+  return codes.join(' → ');
+}
+
+/** Live route line. Multi-city uses the segment chain; other flights keep the typed route. */
+export function flightDisplayRoute(values: Record<string, any> | null | undefined): string {
+  const v = values ?? {};
+  if (v.trip_type === 'Multi-City') {
+    const chain = flightRouteChain(v.segments);
+    if (chain) return chain;
+  }
+  const route = String(v.route || '').trim();
+  const dateSpan = isTravelDateSpan(route);
+  if (route && !dateSpan && v.trip_type !== 'Multi-City') return route;
+  const ends = flightEndpoints(dateSpan ? { ...v, route: '' } : v);
+  const place = (value: string) => {
+    const t = String(value || '').trim();
+    if (!t || isTravelDateSpan(t) || /^\d/.test(t)) return '';
+    return t;
+  };
+  const origin = place(ends.origin);
+  const destination = place(ends.destination);
+  if (origin && destination) return `${origin} → ${destination}`;
+  return dateSpan ? '' : route;
+}
+
+/**
+ * Switch Flight trip type. Keeps customer, money, travelers, and notes.
+ * Clears only the return date on One way, and seeds segment lines from the current route.
+ */
+export function applyFlightTripType(values: Record<string, any>, tripType: FlightTripType) {
+  if (values.trip_type === tripType) return values;
+  const next: Record<string, any> = { ...values, trip_type: tripType };
+  const segments = Array.isArray(values.segments) ? values.segments : [];
+  if (values.trip_type === 'Multi-City' && segments.length) {
+    const first = segments[0] || {};
+    const last = segments[segments.length - 1] || {};
+    if (String(first.origin || '').trim()) next.origin = String(first.origin).trim();
+    if (String(first.destination || '').trim()) next.destination = String(first.destination).trim();
+    if (String(first.date || '').trim()) next.travel_start = String(first.date).trim();
+    if (next.origin || next.destination) {
+      next.route = [next.origin, next.destination].filter(Boolean).join('-');
+    }
+    if (tripType === 'Round Trip') {
+      const lastDate = String(last.date || '').trim();
+      const start = String(next.travel_start || '').trim();
+      if (lastDate && lastDate !== start) next.travel_end = lastDate;
+    }
+  }
+  if (tripType === 'One Way') {
+    next.travel_end = '';
+    return next;
+  }
+  if (tripType === 'Round Trip') return next;
+  const filled = segments.some((s) =>
+    String(s?.origin || s?.destination || s?.date || '').trim(),
+  );
+  if (filled) {
+    next.segments = segments;
+    return next;
+  }
+  const ends = flightEndpoints(values);
+  const depart = String(values.travel_start || '').trim();
+  const ret = String(values.travel_end || '').trim();
+  const outbound = {
+    origin: ends.origin || '',
+    destination: ends.destination || '',
+    date: depart,
+  };
+  if (
+    values.trip_type === 'Round Trip' &&
+    ends.origin &&
+    ends.destination &&
+    ret &&
+    ret !== depart
+  ) {
+    next.segments = [
+      outbound,
+      { origin: ends.destination, destination: ends.origin, date: ret },
+    ];
+  } else {
+    next.segments = [outbound];
+  }
+  return next;
 }
 
 export function flightEndpointChange(values: Record<string, any>, key: string, value: string) {

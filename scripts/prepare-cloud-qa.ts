@@ -46,12 +46,14 @@ export async function cloudQASchema() {
       type text NOT NULL CHECK(type IN ('Bug','Confusing','Missing','Too Slow','Suggestion')),
       section text NOT NULL, booking text NOT NULL DEFAULT '',
       expected text NOT NULL, happened text NOT NULL, notes text NOT NULL DEFAULT '',
+      status text NOT NULL DEFAULT 'Open' CHECK(status IN ('Open','Looking','Fixed','Won''t fix')),
       created_at timestamptz NOT NULL DEFAULT now()
     );
     ALTER TABLE padova.qa_issues ENABLE ROW LEVEL SECURITY;
-    GRANT SELECT,INSERT ON padova.qa_issues TO padova_app_server;
+    GRANT SELECT,INSERT,UPDATE ON padova.qa_issues TO padova_app_server;
     CREATE POLICY qa_issue_server_read ON padova.qa_issues FOR SELECT TO padova_app_server USING(true);
     CREATE POLICY qa_issue_server_insert ON padova.qa_issues FOR INSERT TO padova_app_server WITH CHECK(true);
+    CREATE POLICY qa_issue_server_update ON padova.qa_issues FOR UPDATE TO padova_app_server USING(true) WITH CHECK(true);
     REVOKE ALL ON padova.qa_environment,padova.qa_issues FROM PUBLIC,anon,authenticated,service_role;
     DO $$ DECLARE f record; BEGIN
       FOR f IN SELECT p.oid::regprocedure signature FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace

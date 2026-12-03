@@ -10,6 +10,11 @@ import { lazySupabaseAuth } from './supabase-auth';
 import { padovaStorage } from './padova-storage';
 import { assertQAIsolation } from './qa';
 import { PADOVA_QA_PROJECT } from './project';
+import {
+  isQueryProfileActive,
+  recordConnectTiming,
+  recordQueryTiming,
+} from './query-profile';
 
 export type Row = Record<string, any>;
 export interface SQL {
@@ -20,6 +25,8 @@ export interface SQL {
 }
 export interface Database extends SQL {
   transaction<T>(fn: (tx: SQL) => Promise<T>): Promise<T>;
+  /** Hold one pooled connection (SET ROLE once) for many read queries. */
+  withSession?<T>(fn: (session: SQL) => Promise<T>): Promise<T>;
   close(): Promise<void>;
   dump?: () => Promise<Blob>;
 }
@@ -44,8 +51,16 @@ function wrap(client: {
 }): SQL {
   return {
     async query<T extends Row = Row>(q: string, v?: any[]) {
-      const r = await client.query(q, v);
-      return { rows: normalizeRows<T>(r.rows) };
+      const profile = isQueryProfileActive();
+      const t0 = profile ? Date.now() : 0;
+      try {
+        const r = await client.query(q, v);
+        if (profile) recordQueryTiming(q, Date.now() - t0, r.rows?.length ?? 0);
+        return { rows: normalizeRows<T>(r.rows) };
+      } catch (error) {
+        if (profile) recordQueryTiming(q, Date.now() - t0, 0, true);
+        throw error;
+      }
     },
     async exec(q: string) {
       if (client.exec) await client.exec(q);
@@ -59,7 +74,7 @@ export async function createDatabase(memory = false, loadDataDir?: Blob): Promis
   if (connectionString) {
     const pool = new Pool({
       connectionString,
-      max: process.env.PADOVA_QA === '1' ? 2 : 5,
+      max: 5,
       idleTimeoutMillis: 5000,
       maxLifetimeSeconds: 60,
       connectionTimeoutMillis: 15000,
@@ -72,9 +87,12 @@ export async function createDatabase(memory = false, loadDataDir?: Blob): Promis
       console.error('Padova idle database connection closed', error.code ?? 'connection'),
     );
     const connect = async () => {
+      const profile = isQueryProfileActive();
+      const t0 = profile ? Date.now() : 0;
       const client = await pool.connect();
       try {
         await client.query('SET ROLE padova_app_server');
+        if (profile) recordConnectTiming(Date.now() - t0);
         return client;
       } catch (error) {
         client.release();
@@ -94,6 +112,14 @@ export async function createDatabase(memory = false, loadDataDir?: Blob): Promis
         const c = await connect();
         try {
           await wrap(c).exec(q);
+        } finally {
+          c.release();
+        }
+      },
+      async withSession(fn) {
+        const c = await connect();
+        try {
+          return await fn(wrap(c));
         } finally {
           c.release();
         }
@@ -205,6 +231,12 @@ export async function migrate(db: Database) {
       '022_partnership_refresh',
       '023_hotel_directory',
       '024_commission_iata_partner',
+      '025_fee_settings',
+      '026_invoice_drafts',
+      '027_held_reservation_status',
+      '028_booking_relations',
+      '029_referral_payable_confirmed',
+      '030_invoice_send_fields',
     ]) {
       if (
         !(await tx.query('SELECT version FROM schema_migrations WHERE version=$1', [version])).rows

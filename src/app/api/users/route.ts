@@ -10,6 +10,7 @@ import {
   issueRecovery,
   changePassword,
   regeneratePersonalCodes,
+  userAdminError,
 } from '@/lib/users';
 export const dynamic = 'force-dynamic';
 export async function GET() {
@@ -45,20 +46,6 @@ export async function POST(request: Request) {
   }
 }
 function failure(e: unknown) {
-  return NextResponse.json(
-    {
-      error:
-        e instanceof AccessError
-          ? e.message
-          : 'Unable to update user. Check the fields and ensure the email is unique.',
-    },
-    {
-      status:
-        e instanceof AccessError
-          ? e.status
-          : e instanceof Error && e.message.startsWith('Permission required:')
-            ? 403
-            : 400,
-    },
-  );
+  const { error, status } = userAdminError(e);
+  return NextResponse.json({ error }, { status });
 }

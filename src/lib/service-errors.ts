@@ -15,7 +15,7 @@ export function databaseUnavailable(error: unknown): boolean {
       '08003',
       '08006',
     ].includes(e?.code ?? '') ||
-    /EMAXCONNSESSION|max clients reached|too many clients|connection terminated|connection timeout|timeout exceeded when trying to connect/i.test(
+    /EMAXCONNSESSION|max clients reached|too many clients|connection terminated|connection timeout|timeout exceeded when trying to connect|Local database is already open|Local database lock is invalid/i.test(
       e?.message ?? '',
     )
   );

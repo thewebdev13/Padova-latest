@@ -11,14 +11,14 @@ export async function financialActivity(
   },
 ): Promise<Row[]> {
   const { bookings, payments, refunds, accounts, can } = context;
-  const raw = (
-    await db.query(
+  const [rawResult, fundingResult] = await Promise.all([
+    db.query(
       "SELECT j.id,j.command_id,j.booking_id,j.effective_on,j.debit-j.credit amount,c.kind,c.payload,c.result,COALESCE(s.name,c.actor) actor_name FROM journal_lines j JOIN commands c ON c.id=j.command_id LEFT JOIN staff s ON s.id::text=c.actor WHERE j.account='cash' ORDER BY j.effective_on DESC,c.created_at DESC,j.id",
-    )
-  ).rows;
-  const funding = (
-    await db.query('SELECT id,booking_id,command_id,account_id,cost FROM funding_components')
-  ).rows;
+    ),
+    db.query('SELECT id,booking_id,command_id,account_id,cost FROM funding_components'),
+  ]);
+  const raw = rawResult.rows;
+  const funding = fundingResult.rows;
   return raw.flatMap((row) => {
     const d = row.payload,
       p = payments.find((p) => p.id === (d.payment_id ?? row.result?.payment_id ?? row.result?.id));

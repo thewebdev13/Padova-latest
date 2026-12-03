@@ -1,17 +1,199 @@
 'use client';
 import TravelCalendar from '@/components/travel-calendar';
-import { tripTitle } from '@/lib/travel-presentation';
+import { bookingShortName, calendarBookingSharePath, tripTitle } from '@/lib/travel-presentation';
+import { flightRouteChain, isTravelDateSpan } from '@/lib/booking-ux';
 import QAReports from '@/components/qa-reports';
 import Partnerships from '@/components/partnerships/workspace';
 import TravelerSourceReview from '@/components/traveler-source-review';
 import SourceAccount from '@/components/source-account';
-import { bookingSearchTerms } from '@/lib/booking-search';
-import { draftKind } from '@/lib/draft-kind';
+import {
+  bookingMatchesSearch,
+  bookingSearchTerms,
+  saleMatchesSearch,
+} from '@/lib/booking-search';
+import { draftKind, draftMatchesSearch } from '@/lib/draft-kind';
 import { transactionList, transactionIndicators } from '@/lib/transaction-list';
-import { dateLabel } from '@/lib/display-date';
+import { dateLabel, dateTimeLabel } from '@/lib/display-date';
+import { auditMatchesSearch } from '@/lib/audit-channel';
+import { countLabel } from '@/lib/count-label';
+import { travelDatesDisplay } from '@/lib/travel-dates-display';
+import {
+  paymentAllocationStatus,
+  paymentMatchesAllocationFilter,
+  paymentMatchesSearch,
+  paymentUnallocatedCents,
+  paymentUnallocatedColumnLabel,
+} from '@/lib/expected-commissions';
+import {
+  buildApplyHeldCreditDefaults,
+  heldCustomerCreditCents,
+  pickBookingForHeldCreditApply,
+} from '@/lib/customer-wallet';
+import { buildPayReferralPaymentDefaults } from '@/lib/referrer-payout-defaults';
+import { authorizedPayersEmptyHint } from '@/lib/booking-payers';
+import {
+  customerTaxesDisplay,
+  standingDealNeedsTaxesHint,
+  standingDealUnknownAmountHint,
+} from '@/lib/booking-customer-taxes';
+import {
+  buildInvoicePreview,
+  canApproveInvoice,
+  canMarkInvoiceSent,
+  canSendInvoiceEmail,
+  canVoidInvoice,
+  formatInvoicePaymentReceiptLines,
+  formatInvoicePreviewPlainText,
+  formatInvoiceWhatsAppOwnerCopy,
+  invoiceStatusLabel,
+  pickInvoicePaymentReceipt,
+  type InvoicePreview,
+} from '@/lib/invoice-preview';
+import {
+  buildCustomerStatementPreview,
+  formatCustomerStatementPlainText,
+  type CustomerStatementPreview,
+} from '@/lib/customer-statement';
+import { customerOwesListLabel, partyCustomerOwes } from '@/lib/customer-owes';
+import {
+  cardFeeCentsByPaymentId,
+  customerPaymentsForParty,
+} from '@/lib/customer-payments';
+import {
+  paymentLooksRepeated,
+  paymentLooksRepeatedLabel,
+  possibleDuplicatePaymentPeers,
+} from '@/lib/payment-duplicate-flag';
+import { assetSaleEconomics } from '@/lib/asset-sale-economics';
+import {
+  chargebackStatusLabel,
+  customerRefundStatus,
+  customerRefundStatusLabel,
+  parseChargebackStatus,
+} from '@/lib/customer-refund-status';
+import {
+  refundIsOutstanding,
+  refundOutstandingStatusLabel,
+} from '@/lib/refund-outstanding-status';
+import {
+  companyAlsoKnownAsLabel,
+  companyMergedBadgeLabel,
+  companyMergeHistoryLength,
+  companySearchAliases,
+} from '@/lib/company-merge';
+import {
+  assetMatchesCap1ProfileFilter,
+  cap1CreditHolderLabel,
+  cap1ProfileBalanceLabel,
+  listCap1ProfileBalances,
+  toggleCap1ProfileFilter,
+} from '@/lib/credit-ledger';
+import { buildAddReferrerDefaults } from '@/lib/add-referrer-defaults';
+import {
+  editPartyContactDefaults,
+  personContactSubtitle,
+} from '@/lib/edit-party-contact';
+import { pointsBatchListLabel, pointsBatchSummary } from '@/lib/points-batch';
+import { formatReferralRateLabel, partyReferralRateBps } from '@/lib/referrer-defaults';
+import { formatStandingDealLabel, partyStandingDeals } from '@/lib/standing-deals';
+import {
+  buildProfitByMonth,
+  buildYearEndExportPack,
+  rowsToCsv,
+  yearEndFileNames,
+} from '@/lib/year-end-export';
+import { bookingTicketingDeadline, heldDeadlineUrgency } from '@/lib/held-pnr';
+import {
+  buildSidebarNavModel,
+  sidebarCapsFromActor,
+  sidebarPageIsActive,
+  sidebarPageLabel,
+} from '@/lib/sidebar-nav';
+import { reservationStatusLabel } from '@/lib/booking-status';
+import {
+  SUPPLIER_REFUND_DENIED_FORM,
+  supplierRefundStatus,
+  supplierRefundStatusLabel,
+} from '@/lib/supplier-refund-status';
+import {
+  bookingDocumentKindLabel,
+  bookingItineraryDrafts,
+  bookingStoredFiles,
+  hiddenBookingDocuments,
+  visibleBookingDocuments,
+} from '@/lib/booking-documents';
+import BookingDocumentsPanel from '@/components/booking-documents-panel';
+import MessagesPanel from '@/components/messages-panel';
+import {
+  buildInternalNote,
+  isInternalCommunicationNote,
+  taskFromMessage,
+} from '@/lib/communication-place';
+import {
+  bookingProfitListLabels,
+  bookingProfitPair,
+  buildPlanTodoList,
+  buildPlanTodoOpenList,
+  filterPlanTodoList,
+  planTodoCategoryCounts,
+  planTodoDefaultTab,
+  planTodoMatchesSearch,
+  planTodoRecordUrl,
+  PLAN_TODO_CATEGORIES,
+  PLAN_TODO_CATEGORY_LABELS,
+  teamTaskMatchesSearch,
+  type PlanTodoCategory,
+  type PlanTodoTab,
+} from '@/lib/dashboard-todo';
+import {
+  buildDashboardAnalytics,
+  type DashboardRangePreset,
+} from '@/lib/dashboard-analytics';
+import {
+  DashboardAnalyticsPanel,
+  DashboardDateFilter,
+} from '@/components/dashboard-analytics';
 import { incompleteProfitReason, supplierCostIncomplete } from '@/lib/financial-display';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import CommandForm from '@/components/command-form';
+import BookingEntry from '@/components/booking-entry';
+import MoneyCameIn from '@/components/money-came-in';
+import MatchQueue from '@/components/match-queue';
+import {
+  readMoneyCameInMode,
+  readMoneyCameInSeed,
+  withMoneyCameInMode,
+  type MoneyCameInSeed,
+} from '@/lib/money-came-in';
+import {
+  MATCH_PAGE_COPY,
+  buildMatchQueue,
+  matchReviewSeed,
+  matchSourceIdsAlreadyPosted,
+  syntheticMatchSources,
+  type MatchReviewSeed,
+  type MatchRow,
+} from '@/lib/match-queue';
+import {
+  UNRESOLVED_PAGE_COPY,
+  UNRESOLVED_SECTION_LABELS,
+  buildUnresolvedRegister,
+  type UnresolvedRow,
+  type UnresolvedSectionId,
+} from '@/lib/unresolved-register';
+import {
+  UNLINKED_GAP_LABEL,
+  findSourceForGap,
+  linkCandidateMatchSource,
+  linkCandidatesFromMatchSources,
+  oneBookingLinkOnly,
+  type LinkCandidate,
+} from '@/lib/sale-unlinked';
+import {
+  BOOKING_DETAIL_TABS,
+  bookingDetailTabCount,
+  type BookingDetailTabId,
+} from '@/lib/booking-detail-tabs';
 import HistoricalDraftDetails from '@/components/historical-draft-details';
 import HistoricalRecordEditor from '@/components/historical-record-editor';
 import { historicalRecordPresentation } from '@/lib/historical-record-presentation';
@@ -19,14 +201,31 @@ import HistoricalSourceDetails from '@/components/historical-source-details';
 import { csvCell } from '@/lib/csv';
 import { travelsBetween, upcomingBookings, nextTravelDate } from '@/lib/travel-schedule';
 import { assetUnit, formatQuantity, refundQuantityUnit } from '@/lib/asset-units';
+import { cancelFormMoneyDefaults } from '@/lib/refund-card-fee';
+import {
+  compareRefundFollowUpDue,
+  refundFollowUpDueOn,
+  refundFollowUpUrgency,
+  refundFollowUpUrgencyLabel,
+  refundMatchesSearch,
+} from '@/lib/refund-follow-up-due';
 import { latestCreditRequests, sourceConfirmationLabel } from '@/lib/v1-entry';
 import AuthScreen from '@/components/auth-screen';
 import { FormAlert } from '@/components/form-feedback';
 import CommissionsPage from '@/components/commissions-page';
 import OperationalViews from '@/components/operational-views';
 import {
+  attentionMoneyCount,
+  filterAttentionByScope,
+  type AttentionScope,
+} from '@/lib/attention-scope';
+import { followupRowMatchesSearch } from '@/lib/operational-views';
+import {
+  bookingRecoveryContinueDefaults,
   clearBookingRecovery,
   clearBookingRecoverySnooze,
+  localBookingRecoveryOffer,
+  type LocalBookingRecoveryOffer,
   readBookingRecovery,
   shouldAutoOpenBookingRecovery,
 } from '@/lib/booking-recovery';
@@ -52,19 +251,176 @@ import {
   INTAKE_REQUIRED_ROWS,
   INTAKE_SAMPLE_PASTE,
   UNREAD_FILE_MESSAGE,
+  intakePreviewMark,
+  intakePreviewMarkLabel,
   type IntakeFieldOverrides,
   type IntakeMappingPreview,
 } from '@/lib/intake-preview';
 import {
   bookingCommissionsEmptyMessage,
-  expectedCommissionDisplay,
-  expectedCommissionPanelLabel,
-  recordedCommissionTotals,
   hasExpectedCommissionOnBooking,
-  receivableCommissionLabel,
 } from '@/lib/commission-line-label';
-import { readWorkspaceLocation, workspaceUrl } from '@/lib/workspace-routes';
-import ListPager, { pageSlice } from '@/components/list-pager';
+import { commissionOutstandingCents } from '@/lib/expected-commissions';
+import {
+  buildMoneyBackLines,
+  moneyBackAmountBasisLabel,
+  moneyBackFormLabel,
+  moneyBackIsAdmCorrection,
+  moneyBackStatusLabel,
+} from '@/lib/money-back';
+import { buildConfirmCommissionDefaults } from '@/lib/confirm-commission';
+import {
+  isTravelerLockedVoucher,
+  voucherLockDisplayLabel,
+} from '@/lib/voucher-traveler-lock';
+import { isVoucherAsset } from '@/lib/voucher-ledger';
+import { fundingCostKindLabel, fundingVoucherNote } from '@/lib/funding-cost-label';
+import {
+  BOOKING_COST_QUICK_ADDS,
+  BOOKING_COST_CANCEL_DISPOSITIONS,
+  bookingCostHasDetailLines,
+  bookingCostSimpleSummaryCents,
+} from '@/lib/booking-cost-quick-adds';
+import {
+  bookingTravelerAddReviseDefaults,
+  bookingTravelerPasteMatch,
+  bookingTravelerTags,
+} from '@/lib/booking-travelers-tab';
+import {
+  bookingVoucherCreditAddDefaults,
+  bookingVoucherCreditCount,
+  bookingVoucherCreditRows,
+} from '@/lib/booking-vouchers-tab';
+import {
+  bookingExtraAddDefaults,
+  bookingExtraTabCount,
+  bookingExtraTabRows,
+} from '@/lib/booking-extras-tab';
+import { bookingHistoryRows } from '@/lib/booking-documents-tab';
+import { bookingMoneySumItems } from '@/lib/booking-money-sum';
+import { bookingFactsStripItems } from '@/lib/booking-facts-strip';
+import { bookingHowBookedCostFacts } from '@/lib/booking-how-booked-facts';
+import {
+  bookingReferrerStatusLabel,
+  bookingReferrerTabRows,
+} from '@/lib/booking-referrer-tab';
+import { buildBookingReviseEntryDefaults } from '@/lib/booking-revise-entry';
+import { bookingPaymentsFooter } from '@/lib/booking-payments-footer';
+import {
+  bookingPaymentInlineDefaultAmount,
+  bookingPaymentTabRows,
+} from '@/lib/booking-payments-tab';
+import { PAYMENT_METHODS } from '@/lib/entry-options';
+import {
+  fundingCostLineSettlement,
+  fundingSettlementBadgeTone,
+  fundingSettlementSummary,
+  fundingSellerPayPaymentDefaults,
+  fundingSellerPayDetailItems,
+} from '@/lib/funding-settlement';
+import { fundingCostNumberRows } from '@/lib/funding-cost-numbers';
+import { fundingCostCardTitle, fundingCostFactItems } from '@/lib/funding-cost-facts';
+import {
+  tripSharedChargeSummary,
+  type TripSharedCharge,
+} from '@/lib/trip-shared-charges';
+import { parseExpiryRuleFromRestrictions } from '@/lib/expiry-rules';
+import {
+  parsePointsBatchSourceFromRestrictions,
+  pointsBatchSourceLabel,
+} from '@/lib/points-batch-source';
+import { pointsOwningAccountLabel } from '@/lib/points-owning-account';
+import {
+  assetMatchesSearch,
+  expectedEventBookingSharePath,
+  expectedEventMatchesSearch,
+  filterCreditsAndPointsAssets,
+} from '@/lib/credits-points';
+import {
+  listTradesToComplete,
+  parseTradeStatus,
+  parseTradeToComplete,
+  tradeStatusLabel,
+  tradeToCompleteMatchesSearch,
+} from '@/lib/trade-desk';
+import {
+  buildExpireAssetDefaults,
+  canExpireAsset,
+  expireAssetLossLabel,
+} from '@/lib/expire-asset';
+import { assetSourceBookingLabel } from '@/lib/asset-chain';
+import {
+  bookingListBookedOn,
+  bookingListColumnCount,
+  bookingListExpandFacts,
+  bookingListHowBooked,
+  bookingListBookingSubline,
+  BOOKING_LIST_SORT_OPTIONS,
+  bookingListActiveCount,
+  bookingListCancelledCount,
+  bookingListCompletedCount,
+  bookingListHeldCount,
+  bookingListHowBookedOptions,
+  bookingListIsCancelled,
+  BOOKING_PRIMARY_FILTERS,
+  bookingListNeedsReviewCount,
+  bookingListOwedCount,
+  bookingListOwedTotal,
+  bookingListOwedTotalLabel,
+  bookingListPrimaryFollowUp,
+  bookingListPnr,
+  bookingListRefundPendingCount,
+  bookingListSellerUnpaidCount,
+  bookingListYearOptions,
+  bookingMatchesHowBookedFilter,
+  bookingMatchesPrimaryFilter,
+  bookingMatchesYearFilter,
+  compareBookingsForList,
+  draftListBookingSummary,
+  draftListCostCents,
+  draftListPaidCents,
+  draftListSaleCents,
+  draftListSourceChip,
+  draftListStatusLabel,
+  toggleBookingActiveFilter,
+  toggleBookingCancelledFilter,
+  toggleBookingCompletedFilter,
+  toggleBookingHeldFilter,
+  toggleBookingRefundPendingFilter,
+  toggleExpandedBookingId,
+  type BookingListSort,
+  type BookingPrimaryFilter,
+} from '@/lib/booking-list';
+import {
+  listPageForRecordId,
+  readWorkspaceInvoiceId,
+  readWorkspaceLocation,
+  readWorkspaceRecord,
+  WORKSPACE_HOME_PAGE,
+  workspaceInvoiceUrl,
+  workspacePageForRecord,
+  workspaceRecordUrl,
+  workspaceUrl,
+} from '@/lib/workspace-routes';
+import ListPager, { DEFAULT_LIST_PAGE_SIZE, pageSlice } from '@/components/list-pager';
+import {
+  FilterPills,
+  ListBootLoading,
+  ListEmpty,
+  ListEnter,
+  ListSearch,
+} from '@/components/list-chrome';
+import {
+  directoryEmptyMessage,
+  directoryFilterLabel,
+  directoryFilterOptions,
+  directoryPageSubtitle,
+  directoryPageTitle,
+  directoryRoleLabels,
+  filterDirectoryParties,
+  isDirectoryPage,
+  type DirectoryPage,
+} from '@/lib/directory-list';
 import { useConfirmDialog } from '@/components/confirm-dialog';
 import UserAdministration, {
   PasswordChange,
@@ -89,9 +445,11 @@ import {
   Bell,
   Plus,
   ChevronRight,
+  ChevronDown,
   ChevronLeft,
   ArrowUpRight,
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -109,6 +467,9 @@ import {
   Upload,
   ShieldCheck,
   Landmark,
+  Handshake,
+  Store,
+  UserCog,
   Coins,
   Mail,
   MessageCircle,
@@ -184,21 +545,25 @@ function Card({
   children,
   className,
 }: {
-  title: string;
+  /** Omit for mock Expanded tab panels (tab label is the only section title). */
+  title?: string;
   count?: number;
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
+  const showHeader = Boolean(title) || count !== undefined || action != null;
   return (
     <section className={className ? `card ${className}` : 'card'}>
-      <div className="card-header">
-        <div className="title">
-          <h2>{title}</h2>
-          {count !== undefined && <span className="count">{count}</span>}
+      {showHeader ? (
+        <div className="card-header">
+          <div className="title">
+            {title ? <h2>{title}</h2> : null}
+            {count !== undefined && <span className="count">{count}</span>}
+          </div>
+          {action}
         </div>
-        {action}
-      </div>
+      ) : null}
       {children}
     </section>
   );
@@ -236,21 +601,31 @@ function Metric({
 const nav = [
   ['Dashboard', LayoutDashboard],
   ['Bookings', Plane],
+  ['New booking', Plus],
   ['People & Families', Users],
   ['Companies', Building2],
   ['Suppliers', Landmark],
-  ['Sources & Brokers', Users],
-  ['Partnerships', Building2],
+  ['Sources & Brokers', Store],
+  ['Partnerships', Handshake],
   ['Payments', Wallet],
+  ['Credits & points', Ticket],
+  ['Trade desk', ArrowLeftRight],
   ['Travel Assets', Ticket],
-  ['Commissions', Coins],
+  ['Expected commissions', Coins],
   ['Refunds', ArrowDownLeft],
   ['Calendar', CalendarDays],
+  ['To-do', ClipboardList],
+  ['Unresolved', ClipboardList],
   ['Tasks', ClipboardList],
   ['Accounting', ChartNoAxesCombined],
+  ['Users & Permissions', UserCog],
   ['Activity', History],
   ['Settings', Settings],
 ] as const;
+const navIconByPage = Object.fromEntries(nav) as Record<
+  (typeof nav)[number][0],
+  (typeof nav)[number][1]
+>;
 
 export default function Workspace({ synthetic = false }: { synthetic?: boolean }) {
   const { confirm: askConfirm, dialog: confirmDialog } = useConfirmDialog();
@@ -259,11 +634,32 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
   );
   const [s, setS] = useState<R | null>(null),
     [page, setPage] = useState(() =>
-      typeof window === 'undefined' ? 'Dashboard' : (readWorkspaceLocation().page ?? 'Dashboard'),
+      typeof window === 'undefined'
+        ? WORKSPACE_HOME_PAGE
+        : (readWorkspaceLocation().page ?? WORKSPACE_HOME_PAGE),
     ),
     [selected, setSelected] = useState<R | null>(null),
     [detail, setDetail] = useState<R | null>(null),
     [modal, setModal] = useState<R | null>(null),
+    [bookingEntry, setBookingEntry] = useState<R | null>(null),
+    [bookingRevise, setBookingRevise] = useState<R | null>(null),
+    [bookingDetailTab, setBookingDetailTab] = useState<BookingDetailTabId>('payments'),
+    [personDetailTab, setPersonDetailTab] = useState<'bookings' | 'payments' | 'more'>(
+      'bookings',
+    ),
+    [bookingTravelerPaste, setBookingTravelerPaste] = useState(''),
+    [bookingPayDraft, setBookingPayDraft] = useState({
+      amount: '',
+      method: 'Zelle',
+      reference: '',
+      date: '',
+    }),
+    [invoicePreview, setInvoicePreview] = useState<{
+      customer_id: string;
+      preview: InvoicePreview;
+    } | null>(null),
+    [statementPreview, setStatementPreview] = useState<CustomerStatementPreview | null>(null),
+    [invoiceBusy, setInvoiceBusy] = useState(false),
     [query, setQuery] = useState(''),
     [historicalQuery, setHistoricalQuery] = useState(''),
     [directoryQuery, setDirectoryQuery] = useState(''),
@@ -271,20 +667,77 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     [directoryType, setDirectoryType] = useState('All'),
     [directorySort, setDirectorySort] = useState('name'),
     [bookingStatus, setBookingStatus] = useState('All'),
+    [bookingPrimaryFilter, setBookingPrimaryFilter] = useState<BookingPrimaryFilter>('All'),
+    [bookingHowBooked, setBookingHowBooked] = useState('All'),
+    [bookingYear, setBookingYear] = useState('All'),
+    [bookingQuery, setBookingQuery] = useState(''),
+    [bookingSort, setBookingSort] = useState<BookingListSort>('booked_desc'),
+    [expandedBookingId, setExpandedBookingId] = useState<string | null>(null),
+    [focusPaymentId, setFocusPaymentId] = useState<string | null>(null),
+    [focusRefundId, setFocusRefundId] = useState<string | null>(null),
+    [focusInvoiceId, setFocusInvoiceId] = useState<string | null>(null),
     [historicalStatus, setHistoricalStatus] = useState('Prepared booking'),
     [filter, setFilter] = useState('All'),
+    [cap1ProfileFilter, setCap1ProfileFilter] = useState('All'),
+    [assetQuery, setAssetQuery] = useState(''),
+    [paymentQuery, setPaymentQuery] = useState(''),
+    /** Payments page: Receipts (allocate) vs ledger activity — tabs avoid stacked scroll. */
+    [paymentsListTab, setPaymentsListTab] = useState<'receipts' | 'activity'>('receipts'),
+    [moneyCameInMode, setMoneyCameInMode] = useState(() =>
+      typeof window === 'undefined' ? false : readMoneyCameInMode(),
+    ),
+    [moneyCameInSeed, setMoneyCameInSeed] = useState<MoneyCameInSeed | null>(() =>
+      typeof window === 'undefined' ? null : (() => {
+        const seed = readMoneyCameInSeed();
+        return seed.booking_id || seed.party_id ? seed : null;
+      })(),
+    ),
+    [matchDismissed, setMatchDismissed] = useState<string[]>([]),
+    [matchHeld, setMatchHeld] = useState<string[]>([]),
+    [matchPosted, setMatchPosted] = useState<string[]>([]),
+    [bookingMatchSeed, setBookingMatchSeed] = useState<MatchReviewSeed | null>(null),
+    [matchSourceFilter, setMatchSourceFilter] = useState<string[] | null>(null),
+    [linkAllocateSeed, setLinkAllocateSeed] = useState<{
+      payment_id: string;
+      booking_id: string;
+      amount_cents: number;
+      source_id: string;
+      date: string;
+    } | null>(null),
+    [saleUnlinkedReview, setSaleUnlinkedReview] = useState<string[]>([]),
+    [unresolvedSection, setUnresolvedSection] = useState<'default' | UnresolvedSectionId>('default'),
+    [refundQuery, setRefundQuery] = useState(''),
+    [activityQuery, setActivityQuery] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [toast, setToast] = useState(''),
+    [recoveryOffer, setRecoveryOffer] = useState<LocalBookingRecoveryOffer | null>(null),
     [mobile, setMobile] = useState(false),
     [unauth, setUnauth] = useState(false),
     [horizon, setHorizon] = useState(7),
+    [travelTab, setTravelTab] = useState<'today' | 'upcoming'>('today'),
+    [dashboardTravelQuery, setDashboardTravelQuery] = useState(''),
+    [dashboardRangePreset, setDashboardRangePreset] = useState<DashboardRangePreset>('all'),
+    [dashboardCustomStart, setDashboardCustomStart] = useState(''),
+    [dashboardCustomEnd, setDashboardCustomEnd] = useState(''),
     [month, setMonth] = useState(new Date().toISOString().slice(0, 7)),
     [followupSelected, setFollowupSelected] = useState('Needs Attention'),
+    /** null = Feedback #7 auto-pick highest-priority non-empty tab on land. */
+    [todoCategory, setTodoCategory] = useState<PlanTodoTab | null>(null),
+    [todoQuery, setTodoQuery] = useState(''),
+    [todoPage, setTodoPage] = useState(1),
+    /** null = follow role default (Super Admin open; Admin collapsed). */
+    [sidebarMoreOpen, setSidebarMoreOpen] = useState<boolean | null>(null),
+    [taskQuery, setTaskQuery] = useState(''),
+    [attentionQuery, setAttentionQuery] = useState(''),
+    /** Plan QA #8: default money-critical; soft practice noise under All. */
+    [attentionScope, setAttentionScope] = useState<AttentionScope>('money'),
+    [tradeQuery, setTradeQuery] = useState(''),
     [bookingPage, setBookingPage] = useState(1),
     [tablePage, setTablePage] = useState(1),
     [activityPage, setActivityPage] = useState(1),
     [expectedPage, setExpectedPage] = useState(1),
+    [expectedQuery, setExpectedQuery] = useState(''),
     [calendarMonth, setCalendarMonth] = useState(new Date().toISOString().slice(0, 7)),
     [day, setDay] = useState(''),
     [intakeOpen, setIntakeOpen] = useState(false),
@@ -295,6 +748,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     [intakeRemapRow, setIntakeRemapRow] = useState<string | null>(null),
     [intakeStatus, setIntakeStatus] = useState(''),
     [intakeBusy, setIntakeBusy] = useState(false),
+    intakeAbortRef = useRef<AbortController | null>(null),
     [intakeDrag, setIntakeDrag] = useState(false),
     [intakeProgress, setIntakeProgress] = useState<{
       processed: number;
@@ -315,23 +769,8 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       whatsapp?: string;
     } | null>(null),
     [draftChannelFilter, setDraftChannelFilter] = useState('All'),
-    [draftPage, setDraftPage] = useState(1),
-    [draftsOpen, setDraftsOpen] = useState(() => {
-      if (typeof window === 'undefined') return true;
-      try {
-        return window.localStorage.getItem('padova.transactions.draftsOpen') !== '0';
-      } catch {
-        return true;
-      }
-    });
-  const setDraftsOpenPersist = (open: boolean) => {
-    setDraftsOpen(open);
-    try {
-      window.localStorage.setItem('padova.transactions.draftsOpen', open ? '1' : '0');
-    } catch {
-      /* ignore */
-    }
-  };
+    [draftQuery, setDraftQuery] = useState(''),
+    [draftPage, setDraftPage] = useState(1);
   const resetIntakeChannels = (clearText = false) => {
     setIntakeFile(null);
     setIntakePreview(null);
@@ -349,7 +788,15 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     if (clearText) setIntakeText('');
   };
   const closeIntake = () => {
-    if (intakeBusy) return;
+    // Plan v1: Escape/Cancel must always abort — never trap the user during file read.
+    try {
+      intakeAbortRef.current?.abort();
+    } catch {
+      /* ignore */
+    }
+    intakeAbortRef.current = null;
+    setIntakeBusy(false);
+    setIntakeProgress(null);
     setIntakeOpen(false);
     // Keep pasted text on cancel; clear channel toggles / file so reopen is clean.
     resetIntakeChannels(false);
@@ -360,13 +807,11 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       if (e.key !== 'Escape') return;
       e.preventDefault();
       e.stopPropagation();
-      // While a file is reading or a draft is saving, Escape must not close the modal.
-      if (intakeBusy) return;
       closeIntake();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [intakeOpen, intakeBusy]);
+  }, [intakeOpen]);
   // Draft card ⋮ menus: close on outside click / Escape (do not leave open).
   useEffect(() => {
     const closeDraftMenus = () => {
@@ -429,13 +874,19 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       setIntakeText('');
       setIntakePreview(null);
       setIntakeBusy(true);
+      const abort = new AbortController();
+      intakeAbortRef.current = abort;
       const previewOnce = async () => {
         const data = new FormData();
         data.append('preview_only', '1');
         data.append('source', 'staff_upload');
         data.append('file', file);
         data.append('filename', file.name);
-        const response = await fetch('/api/booking-intake', { method: 'POST', body: data });
+        const response = await fetch('/api/booking-intake', {
+          method: 'POST',
+          body: data,
+          signal: abort.signal,
+        });
         const raw = await response.text();
         let result: Record<string, any> = {};
         try {
@@ -474,30 +925,39 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           );
         }
       } catch (err) {
-        // One more attempt after a compile/network blip (matches “works after refresh”).
-        try {
-          await new Promise((r) => setTimeout(r, 600));
-          const result = await previewOnce();
-          if (result.unread) throw new Error(result.unread_message || UNREAD_FILE_MESSAGE);
-          const extracted = String(result.text || '');
-          setIntakeText(extracted);
-          setIntakePreview(
-            result.mapping ||
-              buildIntakeMappingPreview(extracted, { parties: s?.parties ?? [] }),
-          );
-        } catch (retryErr) {
-          setIntakeText('');
-          setIntakeStatus(
-            retryErr instanceof Error ? retryErr.message : UNREAD_FILE_MESSAGE,
-          );
-          setIntakePreview(
-            buildIntakeMappingPreview('', {
-              unread: true,
-              unreadMessage: UNREAD_FILE_MESSAGE,
-            }),
-          );
+        if ((err as Error)?.name === 'AbortError') {
+          setIntakeStatus('Cancelled.');
+        } else {
+          // One more attempt after a compile/network blip (matches “works after refresh”).
+          try {
+            await new Promise((r) => setTimeout(r, 600));
+            const result = await previewOnce();
+            if (result.unread) throw new Error(result.unread_message || UNREAD_FILE_MESSAGE);
+            const extracted = String(result.text || '');
+            setIntakeText(extracted);
+            setIntakePreview(
+              result.mapping ||
+                buildIntakeMappingPreview(extracted, { parties: s?.parties ?? [] }),
+            );
+          } catch (retryErr) {
+            if ((retryErr as Error)?.name === 'AbortError') {
+              setIntakeStatus('Cancelled.');
+            } else {
+              setIntakeText('');
+              setIntakeStatus(
+                retryErr instanceof Error ? retryErr.message : UNREAD_FILE_MESSAGE,
+              );
+              setIntakePreview(
+                buildIntakeMappingPreview('', {
+                  unread: true,
+                  unreadMessage: UNREAD_FILE_MESSAGE,
+                }),
+              );
+            }
+          }
         }
       } finally {
+        if (intakeAbortRef.current === abort) intakeAbortRef.current = null;
         setIntakeBusy(false);
       }
       return;
@@ -521,35 +981,60 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     }
   };
   const stateRevision = useRef('');
+  const snapshotRef = useRef<R | null>(null);
   const refreshInFlight = useRef<Promise<void> | null>(null);
   const lastFullRefresh = useRef(0);
   const [historicalPreparation, setHistoricalPreparation] = useState<R | null>(null);
   const [historicalOffset, setHistoricalOffset] = useState(0);
   const loadState = useCallback(async () => {
-    const r = await fetch('/api/state', { cache: 'no-store' });
-    if (r.status === 401) {
-      setS(null);
-      setSelected(null);
-      setDetail(null);
-      setModal(null);
-      setQuery('');
-      setPage('Dashboard');
-      setUnauth(true);
-      if (typeof window !== 'undefined') {
-        const next = workspaceUrl('Dashboard', window.location.hash);
-        const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-        if (current !== next) window.history.replaceState(null, '', next);
+    const attempt = async () => {
+      const r = await fetch('/api/state', {
+        cache: 'no-store',
+        // Prefer a clear retry over an endless “Opening…” spinner when hosted state is slow.
+        signal: AbortSignal.timeout(55000),
+      });
+      if (r.status === 401) {
+        setS(null);
+        setSelected(null);
+        setDetail(null);
+        setModal(null);
+        setQuery('');
+        setPage(WORKSPACE_HOME_PAGE);
+        setUnauth(true);
+        // Keep booking/person deep link in the URL so it opens after login.
+        return null;
       }
-      return;
+      const data = await r.json().catch(() => {
+        throw new Error('Padova could not load. Please retry shortly.');
+      });
+      if (!r.ok) throw new Error(data.error || 'Unable to load record');
+      return data;
+    };
+    let data;
+    try {
+      data = await attempt();
+    } catch (first) {
+      const timedOut =
+        first instanceof Error &&
+        (first.name === 'TimeoutError' || /timed out|aborted/i.test(first.message));
+      // One quiet retry covers transient local-DB lock races after HMR / second server.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      try {
+        data = await attempt();
+      } catch {
+        throw timedOut
+          ? new Error('Padova is taking too long to open. Please retry shortly.')
+          : first;
+      }
     }
-    const data = await r.json().catch(() => {
-      throw new Error('Padova could not load. Please retry shortly.');
-    });
-    if (!r.ok) throw new Error(data.error);
-    stateRevision.current = data.revision;
+    if (!data) return;
+    const { hydrateWorkspaceSnapshot } = await import('@/lib/snapshot-wire');
+    const hydrated = hydrateWorkspaceSnapshot(data);
+    stateRevision.current = hydrated.revision;
     lastFullRefresh.current = Date.now();
-    setS(data);
+    setS(hydrated);
     setUnauth(false);
+    setError('');
   }, []);
   const refresh = useCallback(async () => {
     // A command must get a read started AFTER its commit, even if a poll was running.
@@ -595,27 +1080,39 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
   }, [page, s?.actor?.id, s?.actor?.role, historicalQuery, historicalStatus, historicalOffset]);
   const initialBusinessMonth = useRef(false);
   useEffect(() => {
-    if (!s?.actor?.id) return;
-    const draft = readBookingRecovery(s.actor.id);
-    // Server "Continue Draft" rows stay in Drafts — do not pop the modal on every /w/… refresh.
-    // New unfinished bookings still auto-restore unless Cancel snoozed this tab session.
-    if (!shouldAutoOpenBookingRecovery(s.actor.id, draft)) {
-      if (draft && draft.values?.draft_id) clearBookingRecovery(s.actor.id);
+    snapshotRef.current = s;
+  }, [s]);
+  const selectedRef = useRef<R | null>(null);
+  const bookingReviseRef = useRef<R | null>(null);
+  const editorSeededRef = useRef('');
+  selectedRef.current = selected;
+  bookingReviseRef.current = bookingRevise;
+  const refreshRecoveryOffer = useCallback(() => {
+    const actorId = s?.actor?.id;
+    if (!actorId) {
+      setRecoveryOffer(null);
       return;
     }
-    setModal({
-      kind: 'booking',
-      key: draft!.commandKey,
-      defaults: {
-        ...draft!.values,
-        components: draft!.components,
-        pending_traveler: draft!.traveler,
-        recovery_paste: draft!.paste,
-        resume_recovery: true,
-      },
-    });
-    setToast('Your unfinished booking has been restored.');
+    const draft = readBookingRecovery(actorId);
+    // Plan Do-now: never auto-popup unfinished booking. Server drafts → Drafts list only.
+    if (draft?.values?.draft_id) {
+      clearBookingRecovery(actorId);
+      setRecoveryOffer(null);
+      return;
+    }
+    // Keep dead-path guard so shouldAutoOpen cannot regress into a popup.
+    if (shouldAutoOpenBookingRecovery(actorId, draft)) return;
+    setRecoveryOffer(localBookingRecoveryOffer(actorId, draft));
   }, [s?.actor?.id]);
+  useEffect(() => {
+    refreshRecoveryOffer();
+  }, [refreshRecoveryOffer]);
+  useEffect(() => {
+    if (page !== 'New booking') return;
+    setBookingEntry((prev) =>
+      prev ?? { kind: 'booking', defaults: {}, key: crypto.randomUUID() },
+    );
+  }, [page]);
   useEffect(() => {
     if (s?.today && !initialBusinessMonth.current) {
       const businessMonth = s.today.slice(0, 7);
@@ -628,10 +1125,12 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     refresh().catch((e) => setError(e.message));
   }, [refresh]);
   useEffect(() => {
-    document.title =
-      synthetic || s?.developmentData ? 'TEST / SYNTHETIC · Padova' : 'Padova · Travel Operations';
-  }, [synthetic, s?.developmentData]);
+    document.title = 'Padova · Travel Operations';
+  }, []);
   useEffect(() => {
+    // Do not poll revision while signed out — avoids /api/state 401 console noise and
+    // competing requests during login.
+    if (unauth || !s) return;
     let checking = false;
     const check = async () => {
       if (document.visibilityState !== 'visible' || checking || refreshInFlight.current) return;
@@ -639,7 +1138,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       try {
         const response = await fetch('/api/state?revision=1', { cache: 'no-store' });
         if (response.status === 401) {
-          await refresh();
+          // Session gone — show sign-in; do not kick another full /api/state storm.
+          setS(null);
+          setUnauth(true);
           return;
         }
         if (!response.ok) return;
@@ -662,29 +1163,269 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       document.removeEventListener('visibilitychange', check);
       clearInterval(timer);
     };
-  }, [refresh]);
+  }, [refresh, unauth, s]);
   useEffect(() => {
     if (toast) {
       const t = setTimeout(() => setToast(''), 4000);
       return () => clearTimeout(t);
     }
   }, [toast]);
-  const openRecord = async (type: string, id: string) => {
-    setSelected({ type, id });
+  const closeRecord = () => {
+    setSelected(null);
+    setDetail(null);
+    setBookingRevise(null);
+    setBookingDetailTab('payments');
+    setBookingTravelerPaste('');
+    setBookingPayDraft({ amount: '', method: 'Zelle', reference: '', date: '' });
+    setFocusPaymentId(null);
+    setFocusRefundId(null);
+    setFocusInvoiceId(null);
+    if (typeof window !== 'undefined') {
+      const loc = readWorkspaceLocation();
+      const page = loc.page || WORKSPACE_HOME_PAGE;
+      const next = workspaceUrl(page, window.location.hash);
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (current !== next) window.history.replaceState(null, '', next);
+    }
+  };
+  const copyWorkspacePath = async (path: string) => {
+    if (!path) return;
+    await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+    setToast('Link copied');
+    if (typeof window !== 'undefined') {
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (current !== path) window.history.replaceState(null, '', path);
+    }
+  };
+  const focusListRecord = (
+    type: 'payment' | 'refund',
+    id: string,
+    opts?: { replaceUrl?: boolean },
+  ) => {
+    setSelected(null);
     setDetail(null);
     setQuery('');
     setError('');
+    setMobile(false);
+    setFilter('All');
+    if (type === 'payment') {
+      setFocusPaymentId(id);
+      setFocusRefundId(null);
+      setFocusInvoiceId(null);
+      setPage('Payments');
+    } else {
+      setFocusRefundId(id);
+      setFocusPaymentId(null);
+      setFocusInvoiceId(null);
+      setPage('Refunds');
+    }
+    if (typeof window !== 'undefined') {
+      const next = workspaceRecordUrl(type, id);
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (current !== next) {
+        if (opts?.replaceUrl) window.history.replaceState(null, '', next);
+        else window.history.pushState(null, '', next);
+      }
+    }
+  };
+  const openRecord = async (
+    type: string,
+    id: string,
+    opts?: {
+      replaceUrl?: boolean;
+      keepTab?: boolean;
+      /** Prompt 25: open BookingEntry Simple/Expand (same chrome as New booking). */
+      entryDepth?: 'simple' | 'expand';
+      /** Refresh this booking in place. Do not blank the form or change page. */
+      keepVisible?: boolean;
+    },
+  ): Promise<R | null> => {
+    // Plan: payment/refund deep-links focus the list row (no separate detail fetch).
+    if (type === 'payment' || type === 'refund') {
+      focusListRecord(type, id, opts);
+      return null;
+    }
+    setFocusPaymentId(null);
+    setFocusRefundId(null);
+    const hashPerson =
+      typeof window !== 'undefined' ? readWorkspaceRecord() : null;
+    const invoiceFocus =
+      type === 'person' &&
+      hashPerson?.type === 'person' &&
+      hashPerson.id === id
+        ? readWorkspaceInvoiceId()
+        : null;
+    setFocusInvoiceId(invoiceFocus);
+    const stayOnBooking =
+      !!opts?.keepVisible &&
+      type === 'booking' &&
+      selected?.type === 'booking' &&
+      String(selected.id) === id;
+    setSelected({ type, id });
+    if (!stayOnBooking) setDetail(null);
+    if (type === 'booking') {
+      if (!stayOnBooking) {
+        if (!opts?.keepTab) setBookingDetailTab('payments');
+        setBookingTravelerPaste('');
+        // Fresh open into entry shell clears a stale revise; keepTab refreshes keep it.
+        if (!opts?.keepTab && !opts?.entryDepth) setBookingRevise(null);
+      }
+    } else setBookingRevise(null);
+    if (type === 'person' && !opts?.keepTab) {
+      setPersonDetailTab(invoiceFocus ? 'more' : 'bookings');
+    }
+    setQuery('');
+    setError('');
+    if (
+      !stayOnBooking &&
+      typeof window !== 'undefined' &&
+      (type === 'booking' || type === 'person' || type === 'asset' || type === 'draft')
+    ) {
+      const page = workspacePageForRecord(type);
+      setPage(page);
+      const next =
+        type === 'person' && invoiceFocus
+          ? workspaceInvoiceUrl(id, invoiceFocus)
+          : workspaceRecordUrl(type as 'booking' | 'person' | 'asset' | 'draft', id);
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (current !== next) {
+        if (opts?.replaceUrl) window.history.replaceState(null, '', next);
+        else window.history.pushState(null, '', next);
+      }
+    }
     try {
       const r = await fetch(`/api/state?type=${type}&id=${id}`);
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       setDetail(d);
+      // Prompt 25: list/hash/Save-and-open → same BookingEntry chrome as New booking.
+      if (
+        type === 'booking' &&
+        opts?.entryDepth &&
+        d?.booking &&
+        s?.actor &&
+        hasPermission(s.actor, commandPermission('revise'))
+      ) {
+        const booking = d.booking as R;
+        const todayIso = String(s.today || new Date().toISOString().slice(0, 10));
+        const travelEnd = String(booking.travel_end || '');
+        const completedLocked =
+          (booking.reservation_status === 'Traveled' ||
+            (travelEnd !== '' && travelEnd < todayIso)) &&
+          !hasPermission(s.actor, 'edit_completed_bookings');
+        if (
+          !completedLocked &&
+          booking.reservation_status !== 'Cancelled'
+        ) {
+          const travelerIds = (Array.isArray(d.travelers) ? d.travelers : [])
+            .map((t: R) => String(t.id || t.person_id || ''))
+            .filter(Boolean);
+          const primaryTravel =
+            (Array.isArray(d.travelComponents) ? d.travelComponents : []).find(
+              (t: R) => t && t.status !== 'Cancelled',
+            ) ||
+            (Array.isArray(d.travelComponents) ? d.travelComponents[0] : null) ||
+            null;
+          const seeded = buildBookingReviseEntryDefaults({
+            booking,
+            travelerIds,
+            primaryTravel,
+            allocations: d.allocations,
+          });
+          setBookingRevise({
+            kind: 'revise',
+            defaults: { ...seeded, entry_depth: opts.entryDepth },
+            key: crypto.randomUUID(),
+            title: 'Edit booking',
+          });
+        }
+      }
+      return d as R;
+    } catch (e) {
+      setError((e as Error).message);
+      return null;
+    }
+  };
+  const openRecordFromHash = useCallback(async (opts?: { replaceUrl?: boolean }) => {
+    const record = readWorkspaceRecord();
+    if (!record) return false;
+    if (record.type === 'payment' || record.type === 'refund') {
+      focusListRecord(record.type, record.id, opts);
+      return true;
+    }
+    setFocusPaymentId(null);
+    setFocusRefundId(null);
+    const invoiceFocus =
+      record.type === 'person' ? readWorkspaceInvoiceId() : null;
+    setFocusInvoiceId(invoiceFocus);
+    setPage(workspacePageForRecord(record.type));
+    setSelected({ type: record.type, id: record.id });
+    setDetail(null);
+    if (record.type !== 'booking') setBookingRevise(null);
+    setQuery('');
+    setError('');
+    setMobile(false);
+    if (opts?.replaceUrl && typeof window !== 'undefined') {
+      const next =
+        record.type === 'person' && invoiceFocus
+          ? workspaceInvoiceUrl(record.id, invoiceFocus)
+          : workspaceRecordUrl(record.type, record.id);
+      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (current !== next) window.history.replaceState(null, '', next);
+    }
+    try {
+      const r = await fetch(`/api/state?type=${record.type}&id=${record.id}`);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setDetail(d);
+      // Prompt 25: shared booking URL opens the same BookingEntry chrome as list click.
+      if (record.type === 'booking' && d?.booking) {
+        const snap = snapshotRef.current;
+        const actor = snap?.actor;
+        if (actor && hasPermission(actor, commandPermission('revise'))) {
+          const booking = d.booking as R;
+          const todayIso = String(snap?.today || new Date().toISOString().slice(0, 10));
+          const travelEnd = String(booking.travel_end || '');
+          const completedLocked =
+            (booking.reservation_status === 'Traveled' ||
+              (travelEnd !== '' && travelEnd < todayIso)) &&
+            !hasPermission(actor, 'edit_completed_bookings');
+          if (!completedLocked && booking.reservation_status !== 'Cancelled') {
+            const travelerIds = (Array.isArray(d.travelers) ? d.travelers : [])
+              .map((t: R) => String(t.id || t.person_id || ''))
+              .filter(Boolean);
+            const primaryTravel =
+              (Array.isArray(d.travelComponents) ? d.travelComponents : []).find(
+                (t: R) => t && t.status !== 'Cancelled',
+              ) ||
+              (Array.isArray(d.travelComponents) ? d.travelComponents[0] : null) ||
+              null;
+            const seeded = buildBookingReviseEntryDefaults({
+              booking,
+              travelerIds,
+              primaryTravel,
+              allocations: d.allocations,
+            });
+            setBookingRevise({
+              kind: 'revise',
+              defaults: { ...seeded, entry_depth: 'simple' },
+              key: crypto.randomUUID(),
+              title: 'Edit booking',
+            });
+          } else {
+            setBookingRevise(null);
+          }
+        } else {
+          setBookingRevise(null);
+        }
+      }
     } catch (e) {
       setError((e as Error).message);
     }
-  };
+    return true;
+  }, []);
   useEffect(() => {
-    const applyLocation = (opts?: { replaceLegacy?: boolean; initial?: boolean }) => {
+    const applyLocation = async (opts?: { replaceLegacy?: boolean; initial?: boolean }) => {
       const loc = readWorkspaceLocation();
       if (loc.reset) {
         setAuthReset(true);
@@ -692,7 +1433,14 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         setSelected(null);
         setDetail(null);
         setModal(null);
-        setPage('Dashboard');
+        setPage(WORKSPACE_HOME_PAGE);
+        return;
+      }
+      const opened = await openRecordFromHash({ replaceUrl: true });
+      if (opened) {
+        if (opts?.replaceLegacy !== false && !loc.reset) {
+          // Record URL already normalized inside openRecordFromHash.
+        }
         return;
       }
       if (loc.page) {
@@ -702,6 +1450,12 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           setDetail(null);
           setMobile(false);
         }
+        const onPayments = loc.page === 'Payments' && readMoneyCameInMode();
+        setMoneyCameInMode(onPayments);
+        if (onPayments) {
+          const seed = readMoneyCameInSeed();
+          setMoneyCameInSeed(seed.booking_id || seed.party_id ? seed : null);
+        } else setMoneyCameInSeed(null);
       }
       // Migrate / and legacy #page= → /w/<slug>; never rewrite while #reset= is present.
       if (opts?.replaceLegacy !== false && loc.page && !loc.reset) {
@@ -712,12 +1466,29 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         }
       }
     };
-    applyLocation({ replaceLegacy: true, initial: true });
-    const onPop = () => applyLocation({ replaceLegacy: false });
+    void applyLocation({ replaceLegacy: true, initial: true });
+    const onPop = () => {
+      void applyLocation({ replaceLegacy: false });
+    };
     const onHash = () => {
       const loc = readWorkspaceLocation();
       if (loc.reset) {
-        applyLocation({ replaceLegacy: false });
+        void applyLocation({ replaceLegacy: false });
+        return;
+      }
+      const record = readWorkspaceRecord();
+      if (record) {
+        const open = selectedRef.current;
+        const revising = bookingReviseRef.current;
+        // Already editing this booking. A hash tweak must not reload or leave the page.
+        if (
+          revising &&
+          open?.type === record.type &&
+          String(open.id) === record.id
+        ) {
+          return;
+        }
+        void openRecordFromHash({ replaceUrl: true });
         return;
       }
       // Legacy bookmark #page=… while already on a path — migrate once.
@@ -728,6 +1499,12 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         setMobile(false);
         window.history.replaceState(null, '', workspaceUrl(loc.page, window.location.hash));
       }
+      const onPayments = loc.page === 'Payments' && readMoneyCameInMode();
+      setMoneyCameInMode(onPayments);
+      if (onPayments) {
+        const seed = readMoneyCameInSeed();
+        setMoneyCameInSeed(seed.booking_id || seed.party_id ? seed : null);
+      } else setMoneyCameInSeed(null);
     };
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onHash);
@@ -735,21 +1512,94 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('hashchange', onHash);
     };
-  }, []);
+  }, [openRecordFromHash]);
+  useEffect(() => {
+    if (!s?.actor?.id) return;
+    // After login, open a bookmarked booking/person/asset/payment/refund deep link once.
+    const record = readWorkspaceRecord();
+    if (!record) return;
+    if (record.type === 'payment') {
+      if (focusPaymentId !== record.id) void openRecordFromHash({ replaceUrl: true });
+      return;
+    }
+    if (record.type === 'refund') {
+      if (focusRefundId !== record.id) void openRecordFromHash({ replaceUrl: true });
+      return;
+    }
+    if (!selected) {
+      void openRecordFromHash({ replaceUrl: true });
+      return;
+    }
+    // Hash open can finish before the signed-in user is loaded and leave the read-only view.
+    // Once the user is known, open the same booking's edit page instead of staying on that view.
+    const bookingNeedsEditor =
+      record.type === 'booking' &&
+      selected.type === 'booking' &&
+      String(selected.id) === record.id &&
+      !bookingRevise;
+    const seedKey = `${s.actor.id}:${record.id}`;
+    if (bookingNeedsEditor && editorSeededRef.current !== seedKey) {
+      editorSeededRef.current = seedKey;
+      void openRecordFromHash({ replaceUrl: true });
+    }
+  }, [s?.actor?.id, selected, bookingRevise, focusPaymentId, focusRefundId, openRecordFromHash]);
+  useEffect(() => {
+    if (page !== 'Payments' || !focusPaymentId || !s?.payments) return;
+    setPaymentsListTab('receipts');
+    const ids = (s.payments as R[]).map((p) => String(p.id));
+    setTablePage(listPageForRecordId(ids, focusPaymentId, 12));
+  }, [page, focusPaymentId, s?.payments]);
+  useEffect(() => {
+    if (page !== 'Payments' || !focusPaymentId || paymentsListTab !== 'receipts') return;
+    const el = document.getElementById(`payment-row-${focusPaymentId}`);
+    el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [page, focusPaymentId, tablePage, paymentsListTab]);
+  useEffect(() => {
+    if (page !== 'Refunds' || !focusRefundId || !s?.refunds) return;
+    const ids = (s.refunds as R[]).map((r) => String(r.id));
+    setTablePage(listPageForRecordId(ids, focusRefundId, 12));
+  }, [page, focusRefundId, s?.refunds]);
+  useEffect(() => {
+    if (page !== 'Refunds' || !focusRefundId) return;
+    const el = document.getElementById(`refund-row-${focusRefundId}`);
+    el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [page, focusRefundId, tablePage]);
+  useEffect(() => {
+    if (!focusInvoiceId || !detail?.invoiceDrafts) return;
+    const el = document.getElementById(`invoice-row-${focusInvoiceId}`);
+    el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [focusInvoiceId, detail?.invoiceDrafts, selected?.id]);
   const go = (name: string) => {
     setDirectoryQuery('');
     setDirectoryPage(1);
     setDirectoryType('All');
+    setDirectorySort('name');
     setPage(name);
     setSelected(null);
     setDetail(null);
+    setFocusPaymentId(null);
+    setFocusRefundId(null);
+    setFocusInvoiceId(null);
     setFilter(name === 'Refunds' ? 'Outstanding' : 'All');
     setQuery('');
     setMobile(false);
     setError('');
+    if (name !== 'New booking') setBookingEntry(null);
+    if (name !== 'Payments') {
+      setMoneyCameInMode(false);
+      setMoneyCameInSeed(null);
+    }
+    setBookingMatchSeed(null);
+    setBookingRevise(null);
     if (name === 'Bookings') {
       setDraftPage(1);
       setBookingPage(1);
+    }
+    // Feedback #7: re-land on a non-empty To-do tab each time the page is opened.
+    if (name === 'To-do') {
+      setTodoCategory(null);
+      setTodoQuery('');
+      setTodoPage(1);
     }
     setTablePage(1);
     if (typeof window !== 'undefined') {
@@ -768,22 +1618,24 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       setError('This action requires an Owner-granted permission.');
       return;
     }
-    if (kind === 'revise') {
-      const trips = (s?.travelComponents ?? []).filter(
-        (t: R) => t.booking_id === defaults.booking_id && t.status !== 'Cancelled',
-      );
-      if (trips.length === 1)
-        defaults = {
-          ...defaults,
-          provider_id: trips[0].provider_id,
-          itinerary: {
-            ...trips[0].details,
-            ...defaults.itinerary,
-            ...(trips[0].product === 'Flight' && trips[0].provider_id
-              ? { airline_id: trips[0].provider_id }
-              : {}),
-          },
-        };
+    if (kind === 'revise' || kind === 'booking_change') {
+      if (kind === 'revise') {
+        const trips = (s?.travelComponents ?? []).filter(
+          (t: R) => t.booking_id === defaults.booking_id && t.status !== 'Cancelled',
+        );
+        if (trips.length === 1)
+          defaults = {
+            ...defaults,
+            provider_id: trips[0].provider_id,
+            itinerary: {
+              ...trips[0].details,
+              ...defaults.itinerary,
+              ...(trips[0].product === 'Flight' && trips[0].provider_id
+                ? { airline_id: trips[0].provider_id }
+                : {}),
+            },
+          };
+      }
       const sources = [
         ...new Set(
           (s?.fundingComponents ?? [])
@@ -800,34 +1652,45 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       const r = s?.refunds.find((r: R) => r.id === defaults.refund_id);
       if (r) {
         const f = s?.fundingComponents.find((f: R) => f.id === r.funding_component_id);
+        const remainingSupplier = Number(r.supplier_expected) - Number(r.received);
+        const amountCents =
+          defaults.amount != null && defaults.amount !== ''
+            ? Number(defaults.amount)
+            : kind === 'pay_refund'
+              ? Number(r.customer_due) - Number(r.paid) - Number(r.handed_over ?? 0)
+              : remainingSupplier;
         defaults = {
           ...defaults,
           amount: (
-            (kind === 'pay_refund'
-              ? Number(r.customer_due) - Number(r.paid) - Number(r.handed_over ?? 0)
-              : Number(r.supplier_expected) - Number(r.received)) /
+            amountCents /
             (kind === 'receive_refund' && ['points', 'count'].includes(r.unit) ? 1 : 100)
           ).toFixed(2),
           ...(kind === 'receive_refund'
             ? {
                 form:
-                  r.unit === 'points'
+                  defaults.form ||
+                  (r.unit === 'points'
                     ? 'points'
                     : r.unit === 'count'
                       ? 'Certificate'
                       : f?.asset_id
                         ? 'Voucher'
-                        : 'cash',
-                asset_id: f?.asset_id,
-                account_id: f?.account_id,
-                ...(f?.account_id
-                  ? {
-                      method:
-                        s?.paymentAccounts.find((a: R) => a.id === f.account_id)?.kind === 'Card'
-                          ? 'Card'
-                          : 'ACH',
-                    }
-                  : {}),
+                        : 'cash'),
+                ...(defaults.form === SUPPLIER_REFUND_DENIED_FORM
+                  ? {}
+                  : {
+                      asset_id: f?.asset_id,
+                      account_id: f?.account_id,
+                      ...(f?.account_id
+                        ? {
+                            method:
+                              s?.paymentAccounts.find((a: R) => a.id === f.account_id)?.kind ===
+                              'Card'
+                                ? 'Card'
+                                : 'ACH',
+                          }
+                        : {}),
+                    }),
               }
             : {}),
         };
@@ -842,20 +1705,29 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         const f = funding.length === 1 ? funding[0] : null;
         const unit = f ? refundQuantityUnit(f) : 'money';
         const recoverable = f ? (f.asset_id ? f.face_amount : f.cost) : null;
+        const supplierExpected =
+          recoverable == null
+            ? null
+            : Number(recoverable);
+        const money = cancelFormMoneyDefaults(b, {
+          quantity_unit: unit,
+          supplier_expected_cents: unit === 'money' ? supplierExpected : null,
+          original_cost_cents: unit === 'money' ? supplierExpected : null,
+        });
         defaults = {
           ...defaults,
-          charge_reduction: b.sale == null ? '' : (Number(b.sale) / 100).toFixed(2),
-          customer_due:
-            b.customer_balance == null
-              ? ''
-              : (Math.max(0, Number(b.sale) - Number(b.customer_balance)) / 100).toFixed(2),
+          refund_card_fee: false,
+          charge_reduction: money.charge_reduction,
+          customer_due: money.customer_due,
           ...(f
             ? {
                 funding_component_id: f.id,
                 supplier_expected:
                   recoverable == null
                     ? ''
-                    : (Number(recoverable) / (unit === 'money' ? 100 : 1)).toString(),
+                    : unit === 'money'
+                      ? (Number(recoverable) / 100).toFixed(2)
+                      : String(Number(recoverable)),
               }
             : {}),
         };
@@ -871,13 +1743,89 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         Boolean(defaults.intake_raw_text) ||
         Boolean(defaults.recovery_paste) ||
         defaults.resume_recovery === true;
-      if (!continuing) {
-        clearBookingRecovery(s.actor.id);
-        setModal({ kind, defaults, key: crypto.randomUUID() });
+      if (!continuing) clearBookingRecovery(s.actor.id);
+      // Plan/mock: dedicated New booking page — never modal popup.
+      setSelected(null);
+      setDetail(null);
+      setBookingEntry({
+        kind: 'booking',
+        defaults,
+        key: crypto.randomUUID(),
+      });
+      go('New booking');
+      return;
+    }
+    // Plan/mock rule 07: Edit booking stays on #booking=<id> — full page, no popup.
+    if (kind === 'revise') {
+      const bookingId = String(defaults.booking_id || defaults.id || '');
+      if (!bookingId) {
+        setError('Open a booking before editing.');
         return;
       }
+      const bookingRow =
+        (s?.bookings ?? []).find((x: R) => x.id === bookingId) ||
+        (detail?.booking?.id === bookingId ? detail.booking : null) ||
+        defaults;
+      const travelerIds = (
+        detail?.booking?.id === bookingId && Array.isArray(detail.travelers)
+          ? detail.travelers
+          : []
+      )
+        .map((t: R) => String(t.id || t.person_id || ''))
+        .filter(Boolean);
+      const primaryTravel =
+        (detail?.booking?.id === bookingId
+          ? detail.travelComponents?.[0]
+          : (s?.travelComponents ?? []).find(
+              (t: R) => t.booking_id === bookingId && t.status !== 'Cancelled',
+            )) || null;
+      const entryDepth =
+        defaults.entry_depth === 'expand' || defaults.entry_depth === 'simple'
+          ? defaults.entry_depth
+          : 'simple';
+      const seeded = buildBookingReviseEntryDefaults({
+        booking: { ...bookingRow, ...defaults, id: bookingId, booking_id: bookingId },
+        travelerIds,
+        primaryTravel,
+        allocations:
+          detail?.booking?.id === bookingId && Array.isArray(detail.allocations)
+            ? detail.allocations
+            : defaults.allocations,
+        reason: defaults.reason,
+      });
+      setBookingRevise({
+        kind: 'revise',
+        defaults: { ...seeded, entry_depth: entryDepth },
+        key: crypto.randomUUID(),
+        title: 'Edit booking',
+      });
+      void openRecord('booking', bookingId, { entryDepth });
+      return;
     }
-    setModal({ kind, defaults, key: crypto.randomUUID() });
+    const {
+      title: modalTitle,
+      submit_label: modalSubmit,
+      contact_only: modalContactOnly,
+      description: modalDescription,
+      ...modalDefaults
+    } = defaults;
+    setModal({
+      kind,
+      defaults: modalDefaults,
+      key: crypto.randomUUID(),
+      ...(modalTitle ? { title: modalTitle } : {}),
+      ...(modalSubmit ? { submit_label: modalSubmit } : {}),
+      ...(modalContactOnly ? { contact_only: true } : {}),
+      ...(modalDescription ? { description: modalDescription } : {}),
+      ...(kind === 'note' && defaults.call_note
+        ? {
+            title: modalTitle || 'Refund call note',
+            description:
+              modalDescription ||
+              'Plan: chase notes stay on the refund follow-up until it is settled.',
+          }
+        : {}),
+    });
   };
   const command = async (kind: string, data: R, key = crypto.randomUUID()) => {
     const r = await fetch('/api/commands', {
@@ -919,23 +1867,37 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     );
   if (!s)
     return (
-      <div className="loading">
-        <p>{error || 'Opening your Padova workspace…'}</p>
-        {error && (
-          <>
-            <p>Retrying does not clear a saved unfinished booking.</p>
-            <button
-              className="btn primary"
-              onClick={() => {
+      <ListBootLoading
+        title={error ? error : 'Opening your Padova workspace…'}
+        detail={
+          error
+            ? 'Retrying does not clear a saved unfinished booking. If this keeps failing on QA, hard-refresh https://qa.padovatravel.com and sign in again. Locally, open http://127.0.0.1:3000 (not localhost) — a second local server can lock the database.'
+            : 'Loading bookings and balances. On QA this can take up to a minute the first time.'
+        }
+        error={error || null}
+        onRetry={
+          error
+            ? () => {
                 setError('');
                 void refresh().catch((e) => setError(e.message));
+              }
+            : undefined
+        }
+        secondaryAction={
+          error ? (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setError('');
+                setUnauth(true);
               }}
             >
-              Retry loading Padova
+              Back to sign in
             </button>
-          </>
-        )}
-      </div>
+          ) : null
+        }
+      />
     );
   const can = (p: Permission) => hasPermission(s.actor, p);
   const finance = can('view_accounting'),
@@ -959,7 +1921,39 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
   const paymentRows: R[] = Array.isArray(s.payments) ? s.payments : [];
   const commissionRows: R[] = Array.isArray(s.commissions) ? s.commissions : [];
   const taskRows: R[] = Array.isArray(s.tasks) ? s.tasks : [];
+  const attentionAll: R[] = Array.isArray(s.attention) ? s.attention : [];
+  const attentionMoney = filterAttentionByScope(attentionAll, 'money');
+  const attentionMoneyBadge = attentionMoneyCount(attentionAll);
+  // Feedback #7: one Open definition for Dashboard metric, card, badge, Open tab.
+  // Do not also pass Needs Attention as followups — same rows double-counted before.
+  const planTodosOpen = buildPlanTodoOpenList({
+    tasks: taskRows,
+    attention: attentionMoney,
+  });
+  const openTodoCount = planTodosOpen.length;
+  // All = full incomplete inventory (ops views). Never cap — badge uses Open, not All.
+  const planTodosAll = buildPlanTodoList({
+    tasks: taskRows,
+    attention: attentionMoney,
+    operationalViews: (s.operationalViews ?? {}) as Record<string, R[]>,
+  });
+  const planTodoCats = planTodoCategoryCounts(planTodosAll);
   const today = String(s.today || new Date().toISOString().slice(0, 10));
+  /**
+   * Prompt 25: opening a booking uses the same BookingEntry Simple/Expand chrome as New booking.
+   * Falls back to saved View only when revise is not allowed (permissions / completed lock).
+   */
+  const openBookingEntryShell = async (
+    bookingId: string,
+    opts?: { depth?: 'simple' | 'expand'; replaceUrl?: boolean; keepVisible?: boolean },
+  ) => {
+    const depth = opts?.depth === 'expand' ? 'expand' : 'simple';
+    await openRecord('booking', bookingId, {
+      replaceUrl: opts?.replaceUrl,
+      entryDepth: depth,
+      keepVisible: opts?.keepVisible,
+    });
+  };
   const person = (id: string) => parties.find((p) => p.id === id)?.name ?? '—';
   const currentMonth = today.slice(0, 7);
   const owed = bks.reduce((a, b) => a + Math.max(0, Number(b.customer_balance)), 0);
@@ -987,15 +1981,19 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       end,
       product,
     );
-  const todayTravel = bks.filter(
+  const todayTravelAll = bks.filter(
     (b) => b.reservation_status !== 'Traveled' && travelMatches(b, today),
   );
-  const upcoming = upcomingBookings(
+  const upcomingAll = upcomingBookings(
     bks as (R & Parameters<typeof travelsBetween>[0])[],
     s.travelComponents ?? [],
     today,
     new Date(new Date(today).getTime() + horizon * 86400000).toISOString().slice(0, 10),
   );
+  const todayTravel = todayTravelAll.filter((b) =>
+    bookingMatchesSearch(b, s, dashboardTravelQuery),
+  );
+  const upcoming = upcomingAll.filter((b) => bookingMatchesSearch(b, s, dashboardTravelQuery));
   const matches = (r: R) =>
     Object.values(r)
       .filter((v) => typeof v === 'string')
@@ -1062,6 +2060,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           ...loaded.entry,
           draft_id: loaded.id,
           intake_apply_on_open: true,
+          intake_provenance: loaded.entry?.intake_provenance,
+          recovery_paste:
+            loaded.entry?.intake_raw_text || loaded.entry?.recovery_paste || undefined,
         });
     } catch (err) {
       setError((err as Error).message);
@@ -1086,6 +2087,12 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       .join(' ')
       .toLowerCase()
       .includes(query.toLowerCase());
+  const tripView = (b: R) => {
+    const travels = (s.travelComponents ?? []).filter((t: R) => t.booking_id === b.id);
+    return travels.length === 1
+      ? { ...b, details: travels[0].details, provider: person(travels[0].provider_id) }
+      : b;
+  };
   const searchHits = query.trim()
     ? [
         ...(s.bookingDrafts ?? []).filter(draftMatches).map((d: R) => ({
@@ -1108,7 +2115,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         ...bks.filter(matches).map((b) => ({
           type: 'booking',
           id: b.id,
-          label: `${b.code} · ${b.summary}`,
+          label: `${b.code} · ${bookingShortName(tripView(b))}`,
           sub: `${b.customer} · ${b.confirmations}`,
         })),
         ...parties.filter(matches).map((p) => ({
@@ -1135,12 +2142,6 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         })),
       ].slice(0, 14)
     : [];
-  const tripView = (b: R) => {
-    const travels = (s.travelComponents ?? []).filter((t: R) => t.booking_id === b.id);
-    return travels.length === 1
-      ? { ...b, details: travels[0].details, provider: person(travels[0].provider_id) }
-      : b;
-  };
   const transactions = transactionList(
     bks as (R & { id: string })[],
     (s.sales ?? []) as (R & { id: string })[],
@@ -1165,7 +2166,12 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             {items.map(({ kind, record: r, date }) => (
               <tr
                 key={kind + ':' + r.id}
-                className="clickable"
+                className={`clickable${
+                  kind === 'booking' &&
+                  bookingListIsCancelled(r as { reservation_status?: string | null })
+                    ? ' is-cancelled'
+                    : ''
+                }`}
                 onClick={() =>
                   openRecord(
                     kind === 'booking' ? 'booking' : 'asset',
@@ -1237,7 +2243,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                   </span>
                 </td>
                 <td>
-                  <Badge>{kind === 'booking' ? r.reservation_status : 'Sale'}</Badge>
+                  <Badge>
+                    {kind === 'booking' ? reservationStatusLabel(r.reservation_status) : 'Sale'}
+                  </Badge>
                 </td>
                 <td className="transaction-followup-cell">
                   <span className="transaction-indicators">
@@ -1299,142 +2307,702 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     ) : (
       <Empty>No transactions match these filters.</Empty>
     );
-  const bookingTable = (items: R[]) =>
-    items.length ? (
+  const bookingTable = (items: R[], opts?: { layout?: 'home' | 'detail' | 'person' }) => {
+    const home = opts?.layout === 'home';
+    const personLayout = opts?.layout === 'person';
+    if (!items.length) return <Empty>No bookings match these filters.</Empty>;
+    if (personLayout) {
+      return (
+        <div className="table-wrap booking-table booking-table-home person-booking-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking</th>
+                {canSale && <th className="money">Sale</th>}
+                {canSale && <th className="money">Balance</th>}
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((b) => {
+                const follow = bookingListPrimaryFollowUp(b);
+                const tripLabel = bookingShortName(tripView(b));
+                const statusTone =
+                  b.reservation_status === 'Refund Pending'
+                    ? 'amber'
+                    : b.reservation_status === 'Cancelled'
+                      ? 'red'
+                      : '';
+                const followTone = follow.primary
+                  ? /Balance|Seller|Refund|Needs/.test(follow.primary)
+                    ? 'red'
+                    : 'amber'
+                  : '';
+                const booked = bookingListBookedOn(b);
+                const subline =
+                  [b.code, booked ? dateLabel(booked) : null].filter(Boolean).join(' · ') || '—';
+                return (
+                  <tr
+                    key={b.id}
+                    className={`clickable${bookingListIsCancelled(b) ? ' is-cancelled' : ''}`}
+                    onClick={() => void openBookingEntryShell(b.id, { depth: 'simple' })}
+                  >
+                    <td>
+                      <div className="booking-home-stack">
+                        <strong title={tripLabel} className="booking-home-trip">
+                          <Icon name={b.product} /> {tripLabel}
+                        </strong>
+                        <small title={subline}>{subline}</small>
+                      </div>
+                    </td>
+                    {canSale && (
+                      <td className="money">
+                        {b.sale == null ? (
+                          <span className="text-amber">Incomplete</span>
+                        ) : (
+                          money(b.sale)
+                        )}
+                      </td>
+                    )}
+                    {canSale && (
+                      <td className="money">
+                        {b.customer_balance == null ? (
+                          <span className="text-amber">Incomplete</span>
+                        ) : Number(b.customer_balance) > 0 ? (
+                          <span className="booking-home-owed">{money(b.customer_balance)}</span>
+                        ) : (
+                          <span className="text-green">Paid</span>
+                        )}
+                      </td>
+                    )}
+                    <td>
+                      <div className="booking-home-status">
+                        {follow.primary ? (
+                          <Badge tone={followTone}>{follow.primary}</Badge>
+                        ) : (
+                          <Badge tone={statusTone}>
+                            {reservationStatusLabel(b.reservation_status)}
+                          </Badge>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+    if (home) {
+      return (
+        <div className="table-wrap booking-table booking-table-home">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Booking</th>
+                {canSale && <th className="money">Sale</th>}
+                {canCosts && <th className="money">Cost</th>}
+                {canSale && <th className="money">Paid</th>}
+                {canSale && <th className="money">Balance</th>}
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((b) => {
+                const follow = bookingListPrimaryFollowUp(b);
+                const span = travelDatesDisplay(
+                  b,
+                  (s?.travelComponents ?? []).find(
+                    (t: R) => t.booking_id === b.id && t.status !== 'Cancelled',
+                  ),
+                );
+                const customer = String(b.customer || '—');
+                const travelers = String(b.travelers || '').trim();
+                const travelersSame =
+                  travelers && travelers.toLowerCase() === customer.toLowerCase();
+                const booked = bookingListBookedOn(b);
+                const subline = [
+                  bookingListBookingSubline(b),
+                  booked ? `Booked ${dateLabel(booked)}` : 'Booked Unknown',
+                  span.missing ? span.missing : span.label,
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                const statusTone =
+                  b.reservation_status === 'Refund Pending'
+                    ? 'amber'
+                    : b.reservation_status === 'Cancelled'
+                      ? 'red'
+                      : '';
+                const followTone = follow.primary
+                  ? /Balance|Seller|Refund|Needs/.test(follow.primary)
+                    ? 'red'
+                    : 'amber'
+                  : '';
+                return (
+                  <tr
+                    key={b.id}
+                    className={`clickable${bookingListIsCancelled(b) ? ' is-cancelled' : ''}`}
+                    onClick={() => void openBookingEntryShell(b.id, { depth: 'simple' })}
+                  >
+                    <td>
+                      <div className="booking-home-stack">
+                        <strong title={customer}>{customer}</strong>
+                        <small className={!travelers ? 'text-amber' : undefined}>
+                          {travelers && !travelersSame
+                            ? travelers
+                            : travelers
+                              ? null
+                              : 'Traveler missing'}
+                        </small>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="booking-home-stack">
+                        <strong title={b.summary} className="booking-home-trip">
+                          <Icon name={b.product} /> {bookingShortName(tripView(b))}
+                        </strong>
+                        <small title={subline}>{subline}</small>
+                      </div>
+                    </td>
+                    {canSale && (
+                      <td className="money">
+                        {b.sale == null ? (
+                          <span className="text-amber">Incomplete</span>
+                        ) : (
+                          money(b.sale)
+                        )}
+                      </td>
+                    )}
+                    {canCosts && (
+                      <td className="money">
+                        {supplierCostIncomplete(b) ? (
+                          <span className="text-amber">Incomplete</span>
+                        ) : (
+                          money(b.funding_cost)
+                        )}
+                      </td>
+                    )}
+                    {canSale && (
+                      <td className="money">
+                        {b.paid == null ? (
+                          <span className="muted">—</span>
+                        ) : (
+                          money(b.paid)
+                        )}
+                      </td>
+                    )}
+                    {canSale && (
+                      <td className="money">
+                        {b.customer_balance == null ? (
+                          <span className="text-amber">Incomplete</span>
+                        ) : Number(b.customer_balance) > 0 ? (
+                          <span className="booking-home-owed">{money(b.customer_balance)}</span>
+                        ) : (
+                          <span className="text-green">Paid</span>
+                        )}
+                      </td>
+                    )}
+                    <td>
+                      <div className="booking-home-status">
+                        {follow.primary ? (
+                          <Badge tone={followTone}>{follow.primary}</Badge>
+                        ) : (
+                          <Badge tone={statusTone}>
+                            {reservationStatusLabel(b.reservation_status)}
+                          </Badge>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+    return (
       <div className="table-wrap booking-table">
         <table>
           <thead>
             <tr>
+              <th>Date booked</th>
               <th>Trip / booking</th>
               <th>Customer / traveler</th>
               <th>Travel date</th>
+              <th>PNR</th>
+              <th>How booked</th>
               <th>Status</th>
               {canSale && (
                 <>
                   <th className="money">Price / balance</th>
                 </>
               )}
-              {canBookingProfit && <th className="money">Expected profit</th>}
+              {canCosts && <th className="money">Cost</th>}
+              {canBookingProfit && <th className="money">Confirmed / expected</th>}
               <th />
             </tr>
           </thead>
           <tbody>
-            {items.map((b) => (
-              <tr className="clickable" key={b.id} onClick={() => openRecord('booking', b.id)}>
-                <td>
-                  <strong className="booking-trip">
-                    <Icon name={b.product} />{' '}
-                    <span title={b.summary}>{tripTitle(tripView(b))}</span>
-                  </strong>
-                  <small className="booking-code">
-                    {tripView(b).provider && tripView(b).provider !== '—'
-                      ? `${tripView(b).provider} · `
-                      : b.supplier
-                        ? `${b.supplier} · `
-                        : ''}
-                    {b.code} · {b.confirmations || 'Confirmation missing'}
-                  </small>
-                </td>
-                <td>
-                  <strong>{b.customer}</strong>
-                  <small>{b.travelers || <Badge tone="amber">Traveler missing</Badge>}</small>
-                </td>
-                <td>
-                  {b.travel_start ? dateLabel(b.travel_start) : 'No date'}
-                  {b.travel_end && b.travel_end !== b.travel_start
-                    ? ` – ${dateLabel(b.travel_end)}`
-                    : ''}
-                  <small>{b.itinerary?.trip_type || b.product}</small>
-                </td>
-                <td>
-                  <Badge
-                    tone={
-                      b.reservation_status === 'Refund Pending'
-                        ? 'amber'
-                        : b.reservation_status === 'Cancelled'
-                          ? 'red'
-                          : ''
+            {items.map((b) => {
+              const expanded = expandedBookingId === b.id;
+              const colCount = bookingListColumnCount({
+                canSale,
+                canCosts,
+                canBookingProfit,
+              });
+              return (
+                <Fragment key={b.id}>
+                  <tr
+                    className={`clickable${bookingListIsCancelled(b) ? ' is-cancelled' : ''}${expanded ? ' is-expanded' : ''}`}
+                    aria-expanded={expanded}
+                    onClick={() =>
+                      setExpandedBookingId((cur) => toggleExpandedBookingId(cur, b.id))
                     }
                   >
-                    {b.reservation_status}
-                  </Badge>
-                </td>
-                {canSale && (
-                  <>
-                    {' '}
-                    <td className="money">
-                      <strong>{money(b.sale)}</strong>
-                      <small>
-                        Balance:{' '}
-                        {b.customer_balance == null ? (
-                          money(b.customer_balance)
-                        ) : Number(b.customer_balance) > 0 ? (
-                          <span style={{ color: '#ae8553' }}>{money(b.customer_balance)}</span>
-                        ) : (
-                          <span className="text-green">{money(b.customer_balance)}</span>
-                        )}
+                    <td className="booking-booked-on">
+                      <small className="mobile-cell-label">Date booked</small>
+                      {bookingListBookedOn(b) ? (
+                        dateLabel(bookingListBookedOn(b))
+                      ) : (
+                        <span className="muted">Unknown</span>
+                      )}
+                    </td>
+                    <td>
+                      <strong className="booking-trip">
+                        <Icon name={b.product} />{' '}
+                        <span title={b.summary}>{tripTitle(tripView(b))}</span>
+                      </strong>
+                      <small className="booking-code">
+                        {tripView(b).provider && tripView(b).provider !== '—'
+                          ? `${tripView(b).provider} · `
+                          : b.supplier
+                            ? `${b.supplier} · `
+                            : ''}
+                        {b.code || '—'}
                       </small>
                     </td>
-                  </>
-                )}
-                {canBookingProfit && (
-                  <td
-                    className={`money ${b.cost_incomplete || b.profit == null ? 'text-amber' : 'text-green'}`}
-                  >
-                    <small className="mobile-cell-label">Expected profit</small>
-                    {incompleteProfitReason(b) ?? money(b.profit)}
-                  </td>
-                )}
-                <td>
-                  <ChevronRight size={14} />
-                </td>
-              </tr>
-            ))}
+                    <td>
+                      <strong>{b.customer}</strong>
+                      <small>{b.travelers || <Badge tone="amber">Traveler missing</Badge>}</small>
+                    </td>
+                    <td>
+                      {(() => {
+                        const primary = (s?.travelComponents ?? []).find(
+                          (t: R) => t.booking_id === b.id && t.status !== 'Cancelled',
+                        );
+                        const span = travelDatesDisplay(b, primary);
+                        return (
+                          <>
+                            {span.label}
+                            {span.missing ? (
+                              <>
+                                {' '}
+                                <Badge tone="amber">{span.missing}</Badge>
+                              </>
+                            ) : null}
+                            <small>{b.itinerary?.trip_type || b.product}</small>
+                          </>
+                        );
+                      })()}
+                    </td>
+                    <td className="booking-pnr">
+                      <small className="mobile-cell-label">PNR</small>
+                      {(() => {
+                        const pnr = bookingListPnr(b);
+                        return pnr ? (
+                          <span className="booking-pnr-value">{pnr}</span>
+                        ) : (
+                          <span className="muted">Unknown</span>
+                        );
+                      })()}
+                    </td>
+                    <td>
+                      <small className="mobile-cell-label">How booked</small>
+                      {bookingListHowBooked(b) || (
+                        <span className="muted">—</span>
+                      )}
+                    </td>
+                    <td>
+                      <Badge
+                        tone={
+                          b.reservation_status === 'Refund Pending'
+                            ? 'amber'
+                            : b.reservation_status === 'Cancelled'
+                              ? 'red'
+                              : ''
+                        }
+                      >
+                        {reservationStatusLabel(b.reservation_status)}
+                      </Badge>
+                    </td>
+                    {canSale && (
+                      <>
+                        {' '}
+                        <td className="money">
+                          <strong>{money(b.sale)}</strong>
+                          <small>
+                            Balance:{' '}
+                            {b.customer_balance == null ? (
+                              money(b.customer_balance)
+                            ) : Number(b.customer_balance) > 0 ? (
+                              <span style={{ color: '#ae8553' }}>{money(b.customer_balance)}</span>
+                            ) : (
+                              <span className="text-green">{money(b.customer_balance)}</span>
+                            )}
+                          </small>
+                        </td>
+                      </>
+                    )}
+                    {canCosts && (
+                      <td className="money">
+                        <small className="mobile-cell-label">Cost</small>
+                        {supplierCostIncomplete(b) ? (
+                          <span className="text-amber">Incomplete</span>
+                        ) : (
+                          money(b.funding_cost)
+                        )}
+                      </td>
+                    )}
+                    {canBookingProfit &&
+                      (() => {
+                        const pair = bookingProfitPair({
+                          profit: b.profit == null ? null : Number(b.profit),
+                          current_profit:
+                            b.current_profit == null ? null : Number(b.current_profit),
+                          expected_commission:
+                            b.expected_commission == null ? null : Number(b.expected_commission),
+                          received_commission:
+                            b.received_commission == null ? null : Number(b.received_commission),
+                          cost_incomplete: b.cost_incomplete,
+                          itinerary: b.itinerary,
+                        });
+                        const labels = bookingProfitListLabels(
+                          pair,
+                          incompleteProfitReason(b) ?? 'Incomplete',
+                          money,
+                        );
+                        return (
+                          <td className={`money ${pair.incomplete ? 'text-amber' : 'text-green'}`}>
+                            <small className="mobile-cell-label">Confirmed / expected</small>
+                            <strong>{labels.confirmed}</strong>
+                            <small>Exp {labels.expected}</small>
+                          </td>
+                        );
+                      })()}
+                    <td>{expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</td>
+                  </tr>
+                  {expanded ? (
+                    <tr className="booking-expand-row">
+                      <td colSpan={colCount}>
+                        <div className="booking-expand-panel">
+                          {(() => {
+                            const primary = (s?.travelComponents ?? []).find(
+                              (t: R) => t.booking_id === b.id && t.status !== 'Cancelled',
+                            );
+                            const travel = travelDatesDisplay(b, primary);
+                            const booked = bookingListBookedOn(b);
+                            const facts = bookingListExpandFacts({
+                              code: b.code || 'Booking',
+                              customer: b.customer || null,
+                              travelers: b.travelers || null,
+                              travelLabel: travel.label || null,
+                              bookedOnLabel: booked ? dateLabel(booked) : null,
+                              howBooked: bookingListHowBooked(b),
+                              pnr: bookingListPnr(b),
+                              statusLabel: reservationStatusLabel(b.reservation_status),
+                              priceLabel: canSale ? money(b.sale) : null,
+                              balanceLabel: canSale ? money(b.customer_balance) : null,
+                              costLabel: canCosts
+                                ? supplierCostIncomplete(b)
+                                  ? 'Incomplete'
+                                  : money(b.funding_cost)
+                                : null,
+                            });
+                            return (
+                              <dl className="booking-expand-facts">
+                                {facts.map((f) => (
+                                  <div key={f.label} className="booking-expand-fact">
+                                    <dt>{f.label}</dt>
+                                    <dd>{f.value}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            );
+                          })()}
+                          <div className="booking-expand-actions">
+                            <button
+                              type="button"
+                              className="btn primary small"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void openBookingEntryShell(b.id, { depth: 'simple' });
+                              }}
+                            >
+                              Open booking
+                            </button>
+                            <button
+                              type="button"
+                              className="btn small ghost"
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                const path = workspaceRecordUrl('booking', b.id);
+                                await navigator.clipboard.writeText(
+                                  `${window.location.origin}${path}`,
+                                );
+                                setToast('Booking link copied');
+                                if (typeof window !== 'undefined') {
+                                  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                                  if (current !== path)
+                                    window.history.replaceState(null, '', path);
+                                }
+                              }}
+                            >
+                              Copy link
+                            </button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
-    ) : (
-      <Empty>No bookings match this view.</Empty>
     );
+  };
   const attentionRows = (items: R[], limit = 100) =>
-    items.slice(0, limit).map((a) => (
-      <div className="attention-row" key={a.key}>
-        <span className="alert-icon">
-          <AlertCircle size={15} />
-        </span>
-        <div className="attention-text">
+    items.slice(0, limit).map((a) => {
+      const sharePath = planTodoRecordUrl({
+        booking_id: a.booking_id,
+        record_type: a.record_type,
+        record_id: a.record_id,
+      });
+      return (
+        <div className="attention-row" key={a.key}>
+          <span className="alert-icon">
+            <AlertCircle size={15} />
+          </span>
+          <div className="attention-text">
+            <button
+              style={{ textAlign: 'left', padding: 0 }}
+              onClick={() =>
+                a.booking_id
+                  ? openRecord('booking', a.booking_id)
+                  : a.record_type && a.record_id
+                    ? openRecord(a.record_type, a.record_id)
+                    : go(
+                        a.kind === 'Payment allocation'
+                          ? 'Payments'
+                          : 'Credits & points',
+                      )
+              }
+            >
+              <strong>{a.title}</strong>
+              <small>{a.detail}</small>
+            </button>
+          </div>
+          {a.amount !== undefined && <span className="row-amount">{money(a.amount)}</span>}
+          {sharePath ? (
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={async () => {
+                await navigator.clipboard.writeText(`${window.location.origin}${sharePath}`);
+                setToast('Link copied');
+                if (typeof window !== 'undefined') {
+                  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                  if (current !== sharePath)
+                    window.history.replaceState(null, '', sharePath);
+                }
+              }}
+            >
+              Copy link
+            </button>
+          ) : null}
           <button
-            style={{ textAlign: 'left', padding: 0 }}
-            onClick={() =>
-              a.booking_id
-                ? openRecord('booking', a.booking_id)
-                : go(a.kind === 'Payment allocation' ? 'Payments' : 'Travel Assets')
-            }
+            className="icon-button"
+            title="Acknowledge with a note; outstanding balances remain open"
+            onClick={() => action('resolve_attention', { key: a.key, fingerprint: a.fingerprint })}
           >
-            <strong>{a.title}</strong>
-            <small>{a.detail}</small>
+            <Check size={14} />
           </button>
         </div>
-        {a.amount !== undefined && <span className="row-amount">{money(a.amount)}</span>}
-        <button
-          className="icon-button"
-          title="Acknowledge with a note; outstanding balances remain open"
-          onClick={() => action('resolve_attention', { key: a.key, fingerprint: a.fingerprint })}
-        >
-          <Check size={14} />
-        </button>
-      </div>
-    ));
+      );
+    });
   const heading = (title: string, sub: string, button?: React.ReactNode) => (
     <div className="page-heading">
       <div>
         <div className="eyebrow">PADOVA WORKSPACE</div>
         <h1>{title}</h1>
-        <p className="subtitle">{sub}</p>
+        {sub.trim() ? <p className="subtitle">{sub}</p> : null}
       </div>
       <div className="heading-actions">{button}</div>
     </div>
   );
+  const setMoneyCameIn = (on: boolean, seed?: MoneyCameInSeed | null) => {
+    setMoneyCameInMode(on);
+    const nextSeed =
+      on && seed && (String(seed.booking_id || '').trim() || String(seed.party_id || '').trim())
+        ? {
+            booking_id: String(seed.booking_id || '').trim() || undefined,
+            party_id: String(seed.party_id || '').trim() || undefined,
+          }
+        : on
+          ? moneyCameInSeed
+          : null;
+    if (!on || seed !== undefined) setMoneyCameInSeed(on ? nextSeed : null);
+    if (typeof window === 'undefined') return;
+    const hashSeed = !on ? null : seed !== undefined ? nextSeed : undefined;
+    const next = workspaceUrl('Payments', withMoneyCameInMode(window.location.hash, on, hashSeed));
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (current !== next) window.history.replaceState(null, '', next);
+  };
+  /** Match Review: Money came in stays on this booking. Nothing is posted here. */
+  const reviewMatchSuggestion = (row: MatchRow) => {
+    const seed = matchReviewSeed(row);
+    if (!seed?.booking_id) return;
+    setLinkAllocateSeed(null);
+    setBookingMatchSeed(seed);
+    setBookingDetailTab('payments');
+    void openRecord('booking', seed.booking_id);
+  };
+  const markSaleUnlinkedReview = (bookingId: string) => {
+    setSaleUnlinkedReview((ids) => (ids.includes(bookingId) ? ids : [...ids, bookingId]));
+  };
+  /** Find source opens one booking’s candidates. It does not post. */
+  const openSaleUnlinkedSource = (bookingId: string) => {
+    const only = oneBookingLinkOnly([bookingId]);
+    if (only) {
+      setToast(only);
+      return;
+    }
+    const row = bks.find((item: R) => String(item.id) === bookingId);
+    if (!row) {
+      markSaleUnlinkedReview(bookingId);
+      setToast('This booking is not on the list. It stays in review.');
+      return;
+    }
+    const matchBookings = bks.map((item: R) => ({
+      id: String(item.id),
+      code: item.code == null ? null : String(item.code),
+      customer: item.customer == null ? null : String(item.customer),
+      customer_id: item.customer_id == null ? null : String(item.customer_id),
+      customer_balance: item.customer_balance,
+      booked_on: item.booked_on == null ? null : String(item.booked_on),
+      confirmation: item.confirmations || item.pnr || null,
+    }));
+    const candidates: LinkCandidate[] = linkCandidatesFromMatchSources(
+      syntheticMatchSources(matchBookings),
+      matchBookings,
+    ).map((candidate) => {
+      const pay = paymentRows.find((payment: R) => {
+        if (String(payment.direction || '') !== 'customer') return false;
+        const reference = payment.reference == null ? '' : String(payment.reference);
+        return reference === candidate.id || reference === String(candidate.reference || '');
+      });
+      return pay ? { ...candidate, existing_receipt_id: String(pay.id) } : candidate;
+    });
+    const found = findSourceForGap(
+      { id: bookingId, code: row.code == null ? null : String(row.code) },
+      candidates,
+    );
+    if (found.action !== 'open') {
+      markSaleUnlinkedReview(bookingId);
+      setToast(found.reason);
+      return;
+    }
+    if (found.candidates.length !== 1) {
+      setMatchSourceFilter(found.candidates.map((candidate) => candidate.id));
+      setSelected(null);
+      setDetail(null);
+      setPage('Match');
+      return;
+    }
+    const candidate = found.candidates[0];
+    if (candidate.existing_receipt_id) {
+      const pay = paymentRows.find((payment: R) => String(payment.id) === candidate.existing_receipt_id);
+      const current = Number(pay?.current_amount);
+      const allocated = Number(pay?.allocated);
+      const commission = Number(pay?.commission_allocated || 0);
+      const left = current - allocated - commission;
+      const sale = row.sale == null ? null : Number(row.sale);
+      const paid = row.paid == null ? null : Number(row.paid);
+      const gap =
+        sale == null || paid == null || !Number.isFinite(sale) || !Number.isFinite(paid)
+          ? null
+          : sale - paid;
+      const amount =
+        gap == null
+          ? null
+          : Math.min(left, gap, candidate.amount_cents == null ? left : Number(candidate.amount_cents));
+      const paidOn = String(pay?.paid_on || candidate.date || '').slice(0, 10);
+      if (
+        !pay ||
+        gap == null ||
+        gap <= 0 ||
+        !Number.isFinite(left) ||
+        left <= 0 ||
+        amount == null ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(paidOn)
+      ) {
+        markSaleUnlinkedReview(bookingId);
+        setToast('This receipt is already fully allocated. A second receipt is not created.');
+        return;
+      }
+      setBookingMatchSeed(null);
+      setLinkAllocateSeed({
+        payment_id: String(pay.id),
+        booking_id: bookingId,
+        amount_cents: Math.trunc(amount),
+        source_id: candidate.id,
+        date: paidOn,
+      });
+      setBookingDetailTab('payments');
+      void openRecord('booking', bookingId);
+      return;
+    }
+    const source = linkCandidateMatchSource(candidate);
+    const suggestion = source ? buildMatchQueue([source], matchBookings)[0] : null;
+    if (!suggestion || !matchReviewSeed(suggestion)) {
+      markSaleUnlinkedReview(bookingId);
+      setToast('No source payment, bank line, or owner-confirmed invoice. This row stays in review.');
+      return;
+    }
+    reviewMatchSuggestion(suggestion);
+  };
+  // Navigation only — never posts.
+  const openUnresolvedRow = (row: UnresolvedRow) => {
+    const target = row.target;
+    if (target.kind === 'booking') {
+      setBookingDetailTab(target.tab || 'payments');
+      void openRecord('booking', target.booking_id);
+      return;
+    }
+    if (target.kind === 'payment') {
+      void openRecord('payment', target.payment_id);
+      return;
+    }
+    if (target.kind === 'credits') go('Credits & points');
+    else if (target.kind === 'refunds') go('Refunds');
+    else if (target.kind === 'todo') go('To-do');
+  };
+  /** Payments Money came in mode; optional booking seed (never a second ledger). */
+  const openMoneyCameIn = (seed?: MoneyCameInSeed | null) => {
+    setSelected(null);
+    setDetail(null);
+    setFocusPaymentId(null);
+    setFocusRefundId(null);
+    setPage('Payments');
+    setMoneyCameIn(true, seed ?? null);
+  };
   const newButton = (label: string, kind: string, defaults: R = {}) =>
     canAction(kind) ? (
       <button className="btn primary" onClick={() => action(kind, defaults)}>
@@ -1455,7 +3023,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             }}
           >
             <ChevronLeft size={14} />
-            Back to {page === 'Bookings' ? 'Transactions' : page}
+            Back to {page}
           </button>
           <Empty>{error || 'Loading record…'}</Empty>
         </>
@@ -1469,9 +3037,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         }) === 'voucher_sale';
       view = (
         <>
-          <button className="back" onClick={() => setSelected(null)}>
+          <button className="back" onClick={closeRecord}>
             <ChevronLeft size={14} />
-            Back to Transactions
+            Back to Bookings
           </button>
           {heading(
             heldSale ? 'Voucher sale' : held.route ? `Flight · ${held.route}` : 'Booking details',
@@ -1480,6 +3048,19 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
               .join(' · '),
             <Badge tone="amber">Needs review</Badge>,
           )}
+          <div className="detail-actions">
+            <button
+              className="btn"
+              onClick={async () => {
+                const path = workspaceRecordUrl('draft', detail.id);
+                await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+                setToast('Draft link copied');
+              }}
+            >
+              <Copy size={13} />
+              Copy link
+            </button>
+          </div>
           <Card title={heldSale ? 'Sale details' : 'Trip details'}>
             <dl className="historical-facts section-body">
               <div>
@@ -1579,9 +3160,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       const m = detail.mapping;
       view = (
         <>
-          <button className="back" onClick={() => setSelected(null)}>
+          <button className="back" onClick={closeRecord}>
             <ChevronLeft size={14} />
-            Back to {page === 'Bookings' ? 'Transactions' : page}
+            Back to {page}
           </button>
           {heading(
             'Historical booking preparation',
@@ -1617,14 +3198,66 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         </>
       );
     } else if (selected.type === 'booking') {
-      if (!detail?.booking) {
+      if (bookingRevise) {
+        // Same page shell as New booking (BookingEntry) — no extra Back/× chrome.
+        view = (
+          <div className="page-stack booking-revise-route booking-entry-route">
+            <CommandForm
+              key={bookingRevise.key}
+              presentation="page"
+              config={bookingRevise}
+              state={s}
+              onClose={() => {
+                // Prompt 25: leave entry shell → Bookings list (not the old Messages View).
+                setBookingRevise(null);
+                closeRecord();
+                go('Bookings');
+              }}
+              onCreateParty={async (data: R, key: string) => command('party', data, key)}
+              onInlineCommand={async (kind: string, data: R, key: string) => {
+                const result = await command(kind, data, key);
+                if (kind !== 'party') await refresh();
+                return result;
+              }}
+              onSubmit={async (data: R) => {
+                const bookingId = String(bookingRevise.defaults.booking_id);
+                const depth = data.entry_depth === 'expand' ? 'expand' : 'simple';
+                const followups = Array.isArray(data.money_followups)
+                  ? data.money_followups
+                  : [];
+                const {
+                  money_followups: _moneyFollowups,
+                  entry_depth: _entryDepth,
+                  ...reviseBody
+                } = data;
+                await command('revise', reviseBody, bookingRevise.key);
+                for (const step of followups) {
+                  const row = step as R;
+                  const kind = String(row.kind || '');
+                  if (!kind) continue;
+                  await command(kind, (row.data ?? {}) as R, crypto.randomUUID());
+                }
+                await refresh();
+                // Same booking, same Simple/Expand. New receipts are already posted,
+                // so the re-seed shows them without a trip back to the list.
+                await openBookingEntryShell(bookingId, {
+                  depth,
+                  replaceUrl: true,
+                  keepVisible: true,
+                });
+                setToast('Saved. Linked balances and history updated.');
+              }}
+            />
+          </div>
+        );
+      } else if (!detail?.booking) {
         view = (
           <>
-            <button className="back" onClick={() => setSelected(null)}>
+            <button className="back" onClick={closeRecord}>
               <ChevronLeft size={14} />
               Back
             </button>
-            <Empty>Booking details unavailable. Reload, or go back to Transactions.</Empty>
+            <Empty>Booking details unavailable. Reload, or go back to Bookings.</Empty>
           </>
         );
       } else {
@@ -1632,329 +3265,763 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
       const b = detail.booking,
         c = bks.find((x) => x.id === b.id) ?? b;
       const recordedHistoricalCost = historicalRecordPresentation(b).recordedCost;
-      const overview = [
-        ['Product', b.product],
-        ...(b.referring_organization_name || b.referring_organization_id
-          ? [
-              [
-                'Referring organization',
-                b.referring_organization_name || b.referring_organization_id,
-              ],
-            ]
-          : []),
-        ...(b.itinerary?.operational_entry
-          ? [
-              ['Booked Through', b.channel],
-              ...(s.bookingSourceMethods?.find(
-                (m: R) => m.id === b.itinerary.operational_entry.source_method_id,
-              )?.award
-                ? [
-                    [
-                      'Loyalty Program',
-                      s.programs.find(
-                        (p: R) => p.id === b.itinerary.operational_entry.award_program_id,
-                      )?.name || 'Unknown',
-                    ],
-                  ]
-                : []),
-              [
-                b.product === 'Flight'
-                  ? 'Airline'
-                  : b.product === 'Hotel'
-                    ? 'Property / Hotel'
-                    : b.product === 'Car'
-                      ? 'Rental company'
-                      : 'Travel provider',
-                person(primaryTravel?.provider_id),
-              ],
-              [
-                b.product === 'Flight'
-                  ? 'Airline PNR'
-                  : b.product === 'Hotel'
-                    ? 'Hotel/property confirmation'
-                    : 'Primary confirmation',
-                primaryTravel?.details?.confirmations?.join(' · ') || 'Unknown',
-              ],
-              [
-                sourceConfirmationLabel(b.channel),
-                primaryTravel?.details?.booking_source_confirmation?.join(' · ') || 'Unknown',
-              ],
-              [
-                'Account / Profile',
-                s.bookingSourceProfiles?.find(
-                  (p: R) => p.id === b.itinerary.operational_entry.source_profile_id,
-                )?.name || 'Not specified',
-              ],
-              ...(b.product === 'Flight'
-                ? [
-                    ['Route', primaryTravel?.details?.route || 'Unknown'],
-                    [
-                      'Flight numbers',
-                      primaryTravel?.details?.flight_numbers?.join(' · ') || 'Not specified',
-                    ],
-                    [
-                      'Ticket numbers',
-                      primaryTravel?.details?.ticket_numbers?.join(' · ') || 'Not specified',
-                    ],
-                    [
-                      'Ticketing status',
-                      primaryTravel?.details?.ticketing_status || 'Not Ticketed / Unknown',
-                    ],
-                  ]
-                : []),
-            ]
-          : [
-              ['Booking channel', b.channel],
-              ['Supplier', person(b.supplier_id)],
-              [
-                'Operating airline',
-                b.itinerary?.airline_id ? person(b.itinerary.airline_id) : 'Not specified',
-              ],
-              [
-                'Acquisition source',
-                b.itinerary?.acquisition_source_status === 'Unknown'
-                  ? 'Unknown outside source'
-                  : b.itinerary?.acquisition_source_id
-                    ? person(b.itinerary.acquisition_source_id)
-                    : 'Not applicable / not specified',
-              ],
-              [
-                'Route',
-                [b.itinerary?.origin, b.itinerary?.destination].filter(Boolean).join(' → ') ||
-                  'See summary',
-              ],
-              ['Flight numbers', b.itinerary?.flight_numbers?.join(', ') || 'Not specified'],
-              [
-                'Ticket numbers',
-                b.itinerary?.ticket_numbers?.join(', ') || 'Not issued / not specified',
-              ],
-              [
-                'Property',
-                [b.itinerary?.hotel_name, b.itinerary?.hotel_address, b.itinerary?.room_type]
-                  .filter(Boolean)
-                  .join(' · ') || 'Not applicable / not specified',
-              ],
-            ]),
-        [
-          'Travel dates',
-          b.itinerary?.operational_entry?.trip_type === 'One Way'
-            ? dateLabel(b.travel_start)
-            : `${dateLabel(b.travel_start)} – ${dateLabel(b.travel_end)}`,
-        ],
-        ['Booked on', dateLabel(b.booked_on)],
-        ['Reservation', b.reservation_status],
-        ...(b.itinerary?.operational_entry
-          ? []
-          : [['Confirmation / ticketing', b.confirmation_status]]),
-        ['Itinerary / documents', b.document_status],
-        [
-          'Traveler(s)',
-          (Array.isArray(detail.travelers) ? detail.travelers : [])
-            .map((p: R) => `${p.name}${p.status === 'Cancelled' ? ' (cancelled)' : ''}`)
-            .join(', ') || 'Not linked',
-        ],
-      ];
-      const overviewGroup = (label: string) =>
-        /ticket|document|confirmation|PNR|Flight numbers/i.test(label)
-          ? 'Tickets & documents'
-          : /Product|Airline|Property|Hotel|Rental|Travel|Route|Trip|Operating airline|Provider/i.test(
-                label,
-              ) && !/Booked Through|Booking/.test(label)
-            ? 'Trip'
-            : 'Booking';
+      const travelerTags = bookingTravelerTags(
+        Array.isArray(detail.travelers) ? detail.travelers : [],
+      );
+      const openBookingTravelerAdd = () => {
+        const match = bookingTravelerPasteMatch({
+          paste: bookingTravelerPaste,
+          parties,
+          linkedIds: travelerTags.map((t) => t.id),
+        });
+        if (match.message) setToast(match.message);
+        if (!canAction('revise')) {
+          setError('Edit booking requires permission.');
+          return;
+        }
+        const seed = bookingTravelerAddReviseDefaults(b.id, match.traveler_ids);
+        action('revise', { ...b, ...seed });
+      };
+      const travelersPanel = (
+        <div className="detail-section">
+          <div className="section-body">
+            {travelerTags.length ? (
+              <div className="booking-traveler-tags" aria-label="Travelers on this booking">
+                {travelerTags.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`booking-traveler-tag${t.cancelled ? ' is-cancelled' : ''}`}
+                    onClick={() => openRecord('person', t.id)}
+                  >
+                    {t.name}
+                    {t.cancelled ? ' (cancelled)' : ''}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <Empty>No travelers linked yet.</Empty>
+            )}
+            {canAction('revise') && b.reservation_status !== 'Cancelled' ? (
+              <div className="booking-traveler-add">
+                <label className="booking-traveler-paste-label">
+                  Add travelers
+                  <textarea
+                    rows={2}
+                    value={bookingTravelerPaste}
+                    placeholder="Paste a list"
+                    onChange={(e) => setBookingTravelerPaste(e.target.value)}
+                    onBlur={() => {
+                      if (!String(bookingTravelerPaste || '').trim()) return;
+                      openBookingTravelerAdd();
+                    }}
+                  />
+                </label>
+              </div>
+            ) : null}
+            <p className="muted booking-traveler-hint">
+              Passport, date of birth, frequent flyer numbers are optional and go here, one traveler
+              at a time.
+            </p>
+          </div>
+        </div>
+      );
+      const customerName = person(b.customer_id) || 'Customer';
+      const storedRoute = String(primaryTravel?.details?.route || '').trim();
+      const summaryText = String(b.summary || '').trim();
+      const routeOrStay =
+        (storedRoute && !isTravelDateSpan(storedRoute) ? storedRoute : '') ||
+        (summaryText && !isTravelDateSpan(summaryText) ? summaryText : '');
       view = (
         <>
-          <button className="back" onClick={() => setSelected(null)}>
-            <ChevronLeft size={14} />
-            Back to {page === 'Bookings' ? 'Transactions' : page}
-          </button>
-          {heading(
-            b.summary,
-            `${b.code} · ${c.confirmations || 'No confirmation'} · ${person(b.customer_id)}`,
-            <Badge>{b.reservation_status}</Badge>,
-          )}
-          <div className="metrics">
-            {canSale && (
-              <>
-                <Metric
-                  label="Customer charged"
-                  value={money(b.sale)}
-                  foot="Current charges after adjustments"
-                  icon={Wallet}
-                />
-                <Metric
-                  label="Customer receipts recorded"
-                  value={money(b.paid)}
-                  foot="Allocated payments"
-                  icon={CheckCircle2}
-                />
-                <Metric
-                  label="Customer balance"
-                  value={money(b.customer_balance)}
-                  foot="Negative balance is a refund liability"
-                  icon={ArrowDownLeft}
-                />
-              </>
-            )}
-            {canBookingProfit && (
-              <Metric
-                label="Expected final profit"
-                value={incompleteProfitReason(b) ?? money(b.profit)}
-                foot="Includes expected commission and referrals"
-                icon={ChartNoAxesCombined}
-              />
-            )}
-          </div>
-          <div className="detail-actions">
-            {b.itinerary?.sale_known === false && can('edit_customer_charges') && (
-              <button className="btn" onClick={() => action('confirm_sale', { booking_id: b.id })}>
-                Set Customer Sale Price
-              </button>
-            )}
-            {canPay && (
-              <button
-                className="btn primary"
-                onClick={() => action('payment', { party_id: b.customer_id, booking_id: b.id })}
-              >
-                <Plus size={14} />
-                Add payment
-              </button>
-            )}
-            <button
-              className="btn"
-              disabled={
-                (b.reservation_status === 'Traveled' || b.travel_end < today) &&
-                !can('edit_completed_bookings')
-              }
-              title="Completed bookings require a separate permission"
-              onClick={() => action('revise', { ...b, booking_id: b.id })}
-            >
-              Edit booking
+          <div className="booking-expanded-head">
+            <button type="button" className="back" onClick={closeRecord}>
+              <ChevronLeft size={14} />
+              Back
             </button>
-            {canAction('fund') && b.reservation_status !== 'Cancelled' && (
-              <button className="btn" onClick={() => action('fund', { booking_id: b.id })}>
-                Record cost
+            <h1 className="booking-expanded-customer">{customerName}</h1>
+            <span className="booking-expanded-meta">
+              {routeOrStay ? `${b.product || 'Booking'} · ${routeOrStay}` : b.product || 'Booking'}
+            </span>
+            <div
+              className="booking-expanded-depth"
+              role="group"
+              aria-label="Booking view depth"
+            >
+              <button
+                type="button"
+                className="booking-expanded-seg"
+                aria-pressed={false}
+                disabled={
+                  !canAction('revise') ||
+                  ((b.reservation_status === 'Traveled' || b.travel_end < today) &&
+                    !can('edit_completed_bookings'))
+                }
+                title="Open Simple booking entry (same shell as New booking)"
+                onClick={() =>
+                  action('revise', { ...b, booking_id: b.id, entry_depth: 'simple' })
+                }
+              >
+                Simple
               </button>
-            )}
-            <details className="action-menu booking-action-menu">
-              <summary className="btn">More actions</summary>
-              <div className="action-menu-panel">
-                {['Customer money', 'Cost & source', 'Commissions', 'Booking'].map((group) => (
-                  <div className="action-menu-group" key={group}>
-                    <strong>{group}</strong>
-                    {[
-                      ['fund', 'Record cost / payment'],
-                      ...(['Cancelled', 'Refund Pending'].includes(b.reservation_status)
-                        ? [['cancellation_cost', 'Add cancellation cost']]
-                        : []),
-                      ['charge', 'Adjust charge'],
-                      ['authorize_payer', 'Authorize payer'],
-                      ['voucherize', 'Voucherize'],
-                      ['benefit', 'Price match credit'],
-                      ['price_match_event', 'Price match case'],
-                      ['booking_source_profile_link', 'Set source account/profile'],
-                      ['commission', 'Add commission'],
-                      ['referral', 'Add Commission Payable'],
-                    ]
-                      .filter(([kind]) => {
-                        const actionGroup = ['charge', 'authorize_payer'].includes(kind)
-                          ? 'Customer money'
-                          : ['commission', 'referral'].includes(kind)
-                            ? 'Commissions'
-                            : [
-                                  'fund',
-                                  'cancellation_cost',
-                                  'voucherize',
-                                  'benefit',
-                                  'price_match_event',
-                                  'booking_source_profile_link',
-                                ].includes(kind)
-                              ? 'Cost & source'
-                              : 'Booking';
-                        return (
-                          actionGroup === group &&
-                          canAction(kind) &&
-                          !(kind === 'fund' && b.reservation_status === 'Cancelled')
-                        );
-                      })
-                      .map(([kind, label]) => (
-                        <button
-                          key={kind}
-                          className="btn"
-                          onClick={() => action(kind, { booking_id: b.id })}
+              <button
+                type="button"
+                className="booking-expanded-seg on"
+                aria-pressed={true}
+                disabled={
+                  !canAction('revise') ||
+                  ((b.reservation_status === 'Traveled' || b.travel_end < today) &&
+                    !can('edit_completed_bookings'))
+                }
+                title="Open Expanded booking entry (same shell as New booking)"
+                onClick={() =>
+                  action('revise', { ...b, booking_id: b.id, entry_depth: 'expand' })
+                }
+              >
+                Expanded
+              </button>
+            </div>
+          </div>
+          {(() => {
+            const pair = canBookingProfit
+              ? bookingProfitPair({
+                  profit: b.profit == null ? null : Number(b.profit),
+                  current_profit:
+                    b.current_profit == null ? null : Number(b.current_profit),
+                  expected_commission:
+                    b.expected_commission == null ? null : Number(b.expected_commission),
+                  received_commission:
+                    b.received_commission == null ? null : Number(b.received_commission),
+                  cost_incomplete: b.cost_incomplete,
+                  itinerary: b.itinerary,
+                })
+              : null;
+            const incompleteLabel = incompleteProfitReason(b) ?? 'Incomplete';
+            const sumItems = bookingMoneySumItems({
+              sale: b.sale,
+              paid: b.paid,
+              funding_cost: b.funding_cost,
+              customer_balance: b.customer_balance,
+              sale_known: b.itinerary?.sale_known,
+              cost_incomplete: supplierCostIncomplete(b),
+              profit_cents: pair?.confirmed_cents,
+              expected_profit_cents: pair?.expected_cents,
+              profit_incomplete: !canBookingProfit || Boolean(pair?.incomplete),
+              profit_incomplete_label: incompleteLabel,
+              canSale,
+              canCosts,
+              canProfit: canBookingProfit,
+            });
+            if (!sumItems.length) return null;
+            return (
+              <div className="booking-money-sum-wrap">
+                <div
+                  className="booking-money-sum"
+                  aria-label="Booking money summary — Confirmed and Expected profit"
+                >
+                  {sumItems.map((item) => {
+                    const value =
+                      item.display === 'Paid'
+                        ? 'Paid'
+                        : item.display === 'Incomplete' || item.display === '—'
+                          ? item.display
+                          : item.cents == null
+                            ? item.display || 'Incomplete'
+                            : money(item.cents);
+                    return (
+                      <div
+                        key={item.id}
+                        className={`booking-money-sum-item tone-${item.tone}${
+                          item.tone === 'loss' ||
+                          (item.id === 'profit' && item.cents != null && item.cents < 0)
+                            ? ' is-loss'
+                            : ''
+                        }`}
+                      >
+                        <span className="booking-money-sum-label">{item.label}</span>{' '}
+                        <strong>{value}</strong>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+          {(() => {
+            const facts = bookingFactsStripItems({
+              product: b.product,
+              trip_type:
+                primaryTravel?.details?.trip_type ||
+                b.itinerary?.trip_type ||
+                b.itinerary?.operational_entry?.trip_type,
+              channel: b.channel,
+              // Travel supplier (airline/property) — separate from Booked through.
+              // Prefer list row (joined name); fall back to detail enrichment.
+              travel_supplier: c.supplier || b.supplier,
+              route: primaryTravel?.details?.route || b.itinerary?.route,
+              travel_start: b.travel_start,
+              travel_end: b.travel_end,
+              source_confirmation:
+                primaryTravel?.details?.booking_source_confirmation ||
+                b.itinerary?.booking_source_confirmation,
+              type_confirmation:
+                primaryTravel?.details?.primary_reference ||
+                primaryTravel?.details?.confirmations ||
+                b.itinerary?.primary_reference ||
+                b.itinerary?.confirmations ||
+                (Array.isArray(b.confirmations) ? b.confirmations : null),
+            });
+            return (
+              <div
+                className={
+                  facts.some((f) => /return|check-out|drop-off/i.test(f.label))
+                    ? 'booking-facts-strip has-return'
+                    : 'booking-facts-strip'
+                }
+                aria-label="Booking facts"
+              >
+                {facts.map((item) => (
+                  <span
+                    key={item.id}
+                    className={
+                      item.incomplete
+                        ? 'booking-facts-strip-item is-incomplete is-empty'
+                        : 'booking-facts-strip-item'
+                    }
+                  >
+                    <span className="booking-facts-strip-label">{item.label}</span>
+                    <b>{item.value}</b>
+                  </span>
+                ))}
+              </div>
+            );
+          })()}
+          {/* Code / Copy after facts — mock is money → facts → tabs (no mid-strip chrome). */}
+          <details className="booking-expanded-more muted">
+            <summary>
+              {b.code}
+              {c.confirmations ? ` · ${c.confirmations}` : ''}
+              {' · '}
+              {reservationStatusLabel(b.reservation_status)}
+            </summary>
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={async () => {
+                const path = workspaceRecordUrl('booking', b.id);
+                await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+                setToast('Booking link copied');
+              }}
+            >
+              Copy link
+            </button>
+          </details>
+          {/* Prompt 25: Payments first (same order as New Expand). Messages stay available below. */}
+          <div className="booking-expanded-card">
+          {(() => {
+            const paymentCount = (Array.isArray(detail.allocations) ? detail.allocations : []).filter(
+              (r: R) => r.direction === 'customer',
+            ).length;
+            const travelerCount = (Array.isArray(detail.travelers) ? detail.travelers : []).length;
+            const voucherCount = bookingVoucherCreditCount(
+              Array.isArray(detail.funding) ? detail.funding : [],
+              s.assets,
+            );
+            const extraCount = bookingExtraTabCount({
+              charges: Array.isArray(detail.charges) ? detail.charges : [],
+              funding: Array.isArray(detail.funding) ? detail.funding : [],
+              tripShared: detail.bookingFamily?.trip_shared_charges ?? [],
+            });
+            // Prefer this booking's payables from detail (critical boot defers s.referrals).
+            const referrerCount = bookingReferrerTabRows(
+              [
+                ...(Array.isArray(b.commission_payables) ? b.commission_payables : []),
+                ...(Array.isArray(s.referrals) ? s.referrals : []),
+              ],
+              String(b.id),
+            ).length;
+            const moneyBackCount =
+              (Array.isArray(detail.commissions) ? detail.commissions.length : 0) +
+              referrerCount;
+            const docCount =
+              visibleBookingDocuments(b.itinerary?.operational_entry).length +
+              bookingStoredFiles(b.itinerary?.operational_entry).length +
+              bookingItineraryDrafts(b.itinerary?.operational_entry).length +
+              (Array.isArray(detail.notes) ? detail.notes.length : 0);
+            const tabCounts: Partial<Record<BookingDetailTabId, number>> = {
+              payments: paymentCount,
+              costs: (Array.isArray(detail.fundingComponents) ? detail.fundingComponents : []).filter(
+                (f: R) => f.booking_id === b.id && !f.reversed,
+              ).length,
+              travelers: travelerCount,
+              vouchers: voucherCount,
+              extras: extraCount,
+              referrer: referrerCount,
+              money_back: moneyBackCount,
+              documents: docCount,
+            };
+            return (
+              <div className="booking-detail-tabs" role="tablist" aria-label="Booking sections">
+                {BOOKING_DETAIL_TABS.filter((tab) => {
+                  // Plan Money Back — hide empty tab when staff lacks commission/refund ACL.
+                  if (tab.id === 'money_back') return canCommissions || canRefunds;
+                  return true;
+                }).map((tab) => {
+                  const count = bookingDetailTabCount(tab.id, tabCounts);
+                  const on = bookingDetailTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      className={on ? 'booking-detail-tab is-active' : 'booking-detail-tab'}
+                      onClick={() => setBookingDetailTab(tab.id)}
+                    >
+                      {tab.label}
+                      {count != null ? <span className="booking-detail-tab-count">{count}</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
+          {bookingDetailTab === 'payments' ? (
+          <div className="booking-expanded-tab-body" role="tabpanel" aria-label="Payments">
+                {(() => {
+                  const payRows = bookingPaymentTabRows(
+                    Array.isArray(detail.allocations) ? detail.allocations : [],
+                  );
+                  const defaultAmt = bookingPaymentInlineDefaultAmount(b.customer_balance);
+                  const amountValue = bookingPayDraft.amount || defaultAmt;
+                  return (
+                    <>
+                      <div className="table-wrap booking-payments-table-wrap">
+                        <table className="booking-payments-table">
+                          <thead>
+                            <tr>
+                              <th>Date</th>
+                              <th className="num">Amount</th>
+                              <th>Method</th>
+                              <th>Reference</th>
+                              <th>Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {payRows.length ? (
+                              payRows.map((row) => (
+                                <tr key={row.id}>
+                                  <td>
+                                    {row.date
+                                      ? dateLabel(row.date)
+                                      : 'Not added'}
+                                  </td>
+                                  <td className="num">
+                                    {row.amount_cents == null
+                                      ? 'Incomplete'
+                                      : money(row.amount_cents)}
+                                  </td>
+                                  <td>{row.method}</td>
+                                  <td>{row.reference || '—'}</td>
+                                  <td>
+                                    {canPay && row.payment_id ? (
+                                      <button
+                                        type="button"
+                                        className="btn small"
+                                        onClick={() =>
+                                          action('correct_payment', {
+                                            payment_id: row.payment_id,
+                                            amount:
+                                              row.amount_cents == null
+                                                ? undefined
+                                                : Number(row.amount_cents) / 100,
+                                          })
+                                        }
+                                      >
+                                        Correct
+                                      </button>
+                                    ) : (
+                                      '—'
+                                    )}
+                                  </td>
+                                </tr>
+                              ))
+                            ) : (
+                              <tr>
+                                <td colSpan={5} className="muted">
+                                  No payments yet. Use + Add payment to record a receipt.
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                      {canPay && linkAllocateSeed?.booking_id === String(b.id) ? (
+                        <div
+                          className="booking-payments-inline-mci"
+                          data-link-allocate="open"
+                          aria-label="Allocate existing receipt"
                         >
-                          {label}
-                        </button>
-                      ))}
-                    {group === 'Booking' && (
-                      <>
+                          <p className="muted">{MATCH_PAGE_COPY}</p>
+                          <p>
+                            This source is already one receipt. Save allocates it to this booking. A
+                            second receipt is not created.
+                          </p>
+                          <div className="heading-actions">
+                            <button
+                              type="button"
+                              className="btn primary"
+                              data-link-allocate-save={linkAllocateSeed.source_id}
+                              disabled={busy}
+                              onClick={async () => {
+                                const seed = linkAllocateSeed;
+                                const result = await command('allocate', {
+                                  payment_id: seed.payment_id,
+                                  booking_id: seed.booking_id,
+                                  amount: seed.amount_cents,
+                                  date: seed.date,
+                                  link_source_id: seed.source_id,
+                                });
+                                setLinkAllocateSeed(null);
+                                await refresh();
+                                await openRecord('booking', seed.booking_id);
+                                setToast(
+                                  result?.link_source_replayed
+                                    ? 'This source was already allocated. No second receipt.'
+                                    : 'Allocated the existing receipt. No second receipt.',
+                                );
+                              }}
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              className="btn"
+                              onClick={() => setLinkAllocateSeed(null)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+                      {canPay && bookingMatchSeed?.booking_id === String(b.id) ? (
+                        <div
+                          className="booking-payments-inline-mci"
+                          data-match-confirm="open"
+                          aria-label="Money came in"
+                        >
+                          <p className="muted">{MATCH_PAGE_COPY}</p>
+                          <MoneyCameIn
+                            key={`match:${bookingMatchSeed.source_id}:${b.id}`}
+                            embeddedOnBooking
+                            today={s.today || new Date().toISOString().slice(0, 10)}
+                            parties={(s.parties as R[])
+                              .filter(
+                                (p) =>
+                                  p?.id &&
+                                  Array.isArray(p.roles) &&
+                                  p.roles.includes('customer'),
+                              )
+                              .map((p) => ({
+                                id: String(p.id),
+                                name: p.name == null ? null : String(p.name),
+                              }))}
+                            bookings={bks.map((row: R) => ({
+                              id: String(row.id),
+                              booked_on: row.booked_on,
+                              code: row.code,
+                              customer: row.customer,
+                              customer_id: row.customer_id,
+                              customer_balance: row.customer_balance,
+                              confirmation: row.confirmations || row.pnr || null,
+                            }))}
+                            seed={bookingMatchSeed}
+                            methodExtras={(s.payments as R[]).map((p) => p.method)}
+                            feeSettings={s.feeSettings}
+                            money={money}
+                            onCancel={() => setBookingMatchSeed(null)}
+                            onSave={async (data) => {
+                              const sourceId = bookingMatchSeed.source_id;
+                              const result = await command('payment', {
+                                party_id: data.party_id,
+                                direction: 'customer',
+                                amount: data.amount,
+                                date: data.date,
+                                method: data.method,
+                                reference: data.reference,
+                                allocations: data.allocations,
+                                match_source_id: sourceId,
+                                ...(data.customer_card_fee != null
+                                  ? { customer_card_fee: data.customer_card_fee }
+                                  : {}),
+                                ...(data.padova_card_cost != null
+                                  ? { padova_card_cost: data.padova_card_cost }
+                                  : {}),
+                                ...(data.card_fee_splits?.length
+                                  ? { card_fee_splits: data.card_fee_splits }
+                                  : {}),
+                              });
+                              setMatchPosted((ids) =>
+                                ids.includes(sourceId) ? ids : [...ids, sourceId],
+                              );
+                              setBookingMatchSeed(null);
+                              await refresh();
+                              await openRecord('booking', String(b.id));
+                              setToast(
+                                result?.match_source_replayed
+                                  ? 'This bank or ScanPay line was already saved as one receipt.'
+                                  : data.allocations.length
+                                    ? 'Receipt saved and allocated. Leftover (if any) is customer credit.'
+                                    : 'Receipt saved as customer credit — allocate when a booking is ready.',
+                              );
+                            }}
+                          />
+                        </div>
+                      ) : canPay ? (
+                        <div
+                          className="booking-payments-inline"
+                          aria-label="Add payment on this booking"
+                        >
+                          <label className="booking-pay-field">
+                            <span>Amount $</span>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              aria-label="Payment amount"
+                              value={amountValue}
+                              onChange={(e) =>
+                                setBookingPayDraft((old) => ({
+                                  ...old,
+                                  amount: e.target.value,
+                                }))
+                              }
+                            />
+                          </label>
+                          <label className="booking-pay-field">
+                            <span>Method</span>
+                            <select
+                              aria-label="Payment method"
+                              value={bookingPayDraft.method}
+                              onChange={(e) =>
+                                setBookingPayDraft((old) => ({
+                                  ...old,
+                                  method: e.target.value,
+                                }))
+                              }
+                            >
+                              {PAYMENT_METHODS.map((m) => (
+                                <option key={m} value={m}>
+                                  {m}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="booking-pay-field">
+                            <span>Reference</span>
+                            <input
+                              type="text"
+                              aria-label="Payment reference"
+                              placeholder="optional"
+                              value={bookingPayDraft.reference}
+                              onChange={(e) =>
+                                setBookingPayDraft((old) => ({
+                                  ...old,
+                                  reference: e.target.value,
+                                }))
+                              }
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="btn primary booking-pay-add"
+                            title="Opens Money came in for this booking (receipt + allocate)"
+                            onClick={() => {
+                              // Plan/mock: full Payments Money came in (receipt + allocate), not a second ledger.
+                              openMoneyCameIn({
+                                booking_id: String(b.id),
+                                party_id: b.customer_id ? String(b.customer_id) : undefined,
+                                amount_text: String(amountValue || '').trim() || undefined,
+                                method: bookingPayDraft.method || undefined,
+                                reference: String(bookingPayDraft.reference || '').trim() || undefined,
+                                date:
+                                  String(bookingPayDraft.date || s.today || '').trim() || undefined,
+                              });
+                              setBookingPayDraft({
+                                amount: '',
+                                method: bookingPayDraft.method,
+                                reference: '',
+                                date: bookingPayDraft.date || s.today || '',
+                              });
+                            }}
+                          >
+                            + Add payment
+                          </button>
+                        </div>
+                      ) : null}
+                    </>
+                  );
+                })()}
+                {(() => {
+                  const foot = bookingPaymentsFooter({
+                    paid: b.paid,
+                    customer_balance: b.customer_balance,
+                    canSale,
+                  });
+                  if (!foot) return null;
+                  const paidLabel =
+                    foot.paid_display === 'Incomplete'
+                      ? 'Incomplete'
+                      : foot.paid_cents == null
+                        ? 'Incomplete'
+                        : money(foot.paid_cents);
+                  const balanceLabel =
+                    foot.balance_display === 'Paid'
+                      ? 'Paid'
+                      : foot.balance_display === 'Incomplete'
+                        ? 'Incomplete'
+                        : foot.balance_cents == null
+                          ? 'Incomplete'
+                          : money(foot.balance_cents);
+                  return (
+                    <p className="muted booking-payments-footer">
+                      Paid <strong>{paidLabel}</strong>
+                      {' · '}
+                      Balance{' '}
+                      <strong className={`booking-payments-balance tone-${foot.balance_tone}`}>
+                        {balanceLabel}
+                      </strong>
+                      . {foot.credit_hint}
+                    </p>
+                  );
+                })()}
+                <details className="optional-block booking-payments-plan-more">
+                  <summary>Sale, payers &amp; charges</summary>
+                  <div className="heading-actions booking-payments-plan-actions">
+                  {canPay &&
+                    canAction('allocate') &&
+                    (() => {
+                      const apply = buildApplyHeldCreditDefaults({
+                        payments: s.payments,
+                        partyId: b.customer_id,
+                        bookingId: b.id,
+                        bookingBalanceCents: b.customer_balance,
+                      });
+                      if (!apply) return null;
+                      return (
                         <button
-                          className="btn"
+                          type="button"
+                          className="btn small"
+                          title="Apply oldest held customer credit to this booking’s balance"
                           onClick={() =>
-                            action('note', { record_type: 'booking', record_id: b.id })
+                            action('allocate', {
+                              payment_id: apply.payment_id,
+                              booking_id: apply.booking_id,
+                              amount: apply.amount,
+                            })
                           }
                         >
-                          Add note
+                          Apply held credit
                         </button>
-                        {canAction('cancel') && (
-                          <button
-                            className="btn danger"
-                            onClick={() => action('cancel', { booking_id: b.id })}
-                          >
-                            Cancel / partial cancel
-                          </button>
-                        )}
-                      </>
-                    )}
+                      );
+                    })()}
+                  {b.itinerary?.sale_known === false && can('edit_customer_charges') && (
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => action('confirm_sale', { booking_id: b.id })}
+                    >
+                      Set sale price
+                    </button>
+                  )}
+                  {canAction('charge') &&
+                    newButton('Adjust charge', 'charge', { booking_id: b.id })}
+                  {canAction('authorize_payer') &&
+                    newButton('Authorize payer', 'authorize_payer', { booking_id: b.id })}
                   </div>
-                ))}
-              </div>
-            </details>
-          </div>
-          <div className="detail-section">
-            <Card
-              title="Booking overview"
-              action={
-                can('operations') && (
-                  <button
-                    className="btn small"
-                    disabled={
-                      (b.reservation_status === 'Traveled' || b.travel_end < today) &&
-                      !can('edit_completed_bookings')
-                    }
-                    onClick={() => action('revise', { ...b, booking_id: b.id })}
-                  >
-                    Edit details
-                  </button>
-                )
-              }
-            >
-              <div className="section-body overview-groups">
-                {['Trip', 'Booking', 'Tickets & documents'].map((group) => (
-                  <section className="overview-group" key={group}>
-                    <h3>{group}</h3>
-                    {overview
-                      .filter(([label]) => overviewGroup(String(label)) === group)
-                      .map(([k, v]) => (
-                        <div className="overview-fact" key={String(k)}>
-                          <span className="detail-label">{k}</span>
-                          <strong className="detail-value">{v}</strong>
+                <div className="detail-label">Authorized payers</div>
+                {(Array.isArray(detail.authorizedPayers) ? detail.authorizedPayers : []).length ===
+                0 ? (
+                  <p className="muted" style={{ fontSize: 11, marginBottom: 12 }}>
+                    {authorizedPayersEmptyHint()}
+                  </p>
+                ) : (
+                  <ul className="plain-list" style={{ marginBottom: 12 }}>
+                    {(detail.authorizedPayers as R[]).map((p: R) => (
+                      <li key={p.party_id}>
+                        <button
+                          type="button"
+                          className="booking-code"
+                          onClick={() => openRecord('person', p.party_id)}
+                        >
+                          {p.name}
+                        </button>
+                        {p.reason ? <small> · {p.reason}</small> : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {can('view_sale_price') &&
+                  (() => {
+                    const tax = customerTaxesDisplay({
+                      taxes: b.itinerary?.operational_entry?.taxes,
+                      saleCents: b.sale,
+                    });
+                    const taxHint = standingDealNeedsTaxesHint(
+                      b.itinerary?.operational_entry?.standing_deals,
+                      b.itinerary?.operational_entry?.taxes,
+                    );
+                    const canEditTaxes = canAction('booking_taxes');
+                    if (!tax && !taxHint && !canEditTaxes) return null;
+                    return (
+                      <div style={{ marginBottom: 12 }}>
+                        <div
+                          className="detail-label"
+                          style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}
+                        >
+                          <span>Taxes (part of customer price)</span>
+                          {canEditTaxes ? (
+                            <button
+                              type="button"
+                              className="btn small ghost"
+                              onClick={() =>
+                                action('booking_taxes', {
+                                  booking_id: b.id,
+                                  tax_amount:
+                                    tax?.amount_cents != null
+                                      ? (tax.amount_cents / 100).toFixed(2)
+                                      : '',
+                                })
+                              }
+                            >
+                              Edit taxes
+                            </button>
+                          ) : null}
                         </div>
-                      ))}
-                  </section>
-                ))}
-              </div>
-            </Card>
-          </div>
-          <div className="grid-2">
-            <Card
-              title="Customer charges & payments"
-              action={
-                canPay &&
-                newButton('Add payment', 'payment', { party_id: b.customer_id, booking_id: b.id })
-              }
-            >
-              <div className="section-body">
+                        {tax ? (
+                          <p style={{ margin: '0 0 4px' }}>
+                            <strong>{money(tax.amount_cents)}</strong>
+                            <small>
+                              {' '}
+                              · Included in price
+                              {tax.sale_ex_tax_cents != null
+                                ? ` · Sale excluding taxes ${money(tax.sale_ex_tax_cents)}`
+                                : ''}
+                            </small>
+                          </p>
+                        ) : (
+                          <p className="muted" style={{ fontSize: 11, margin: '0 0 4px' }}>
+                            Not entered
+                          </p>
+                        )}
+                        {taxHint ? (
+                          <p className="note" style={{ fontSize: 11, margin: 0 }}>
+                            {taxHint}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })()}
                 <ul className="plain-list">
                   {(Array.isArray(detail.charges) ? detail.charges : []).map((r: R) => (
                     <li key={r.id} style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1965,320 +4032,1571 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                     </li>
                   ))}
                 </ul>
-                {(Array.isArray(detail.allocations) ? detail.allocations : [])
-                  .filter((r: R) => r.direction === 'customer')
-                  .map((r: R) => (
-                    <div className="note" key={r.id}>
-                      Payment · {r.method} · {money(r.amount)}
-                      <small> · {r.reference}</small>
-                    </div>
-                  ))}
-              </div>
-            </Card>
-            <Card
-              title={b.itinerary?.operational_entry ? 'Seller & cost' : 'Supplier & cost'}
-              className="seller-cost-card"
-              action={
-                canAction('fund') &&
-                b.reservation_status !== 'Cancelled' &&
-                newButton('Record cost', 'fund', { booking_id: b.id })
-              }
-            >
-              {canCosts || can('manage_funding') || can('issue_refunds') ? (
-                <div className="section-body seller-cost-body">
-                  <div className="details-grid seller-cost-grid">
-                    {b.itinerary?.operational_entry?.source_profile_id && (
-                      <div>
-                        <div className="detail-label">Booking source account / profile</div>
-                        <strong>
-                          {
-                            s.bookingSourceProfiles?.find(
-                              (p: R) => p.id === b.itinerary.operational_entry.source_profile_id,
-                            )?.name
-                          }
-                        </strong>
-                      </div>
-                    )}
-                    <div>
-                      <div className="detail-label">Acquisition cost</div>
-                      <strong>
-                        {supplierCostIncomplete(b) ? 'Unknown / incomplete' : money(b.funding_cost)}
-                      </strong>
-                    </div>
-                    {supplierCostIncomplete(b) && recordedHistoricalCost && (
-                      <div>
-                        <div className="detail-label">Recorded historical cost</div>
-                        <strong>{recordedHistoricalCost}</strong>
-                        <small>From the accounting sheet; reconciliation pending</small>
-                      </div>
-                    )}
-                    {canCosts && (
-                      <div>
-                        <div className="detail-label">Generated credit / recovered value</div>
-                        <strong>{money(b.generated_value)}</strong>
-                      </div>
-                    )}
-                    {canCosts && (
-                      <div>
-                        <div className="detail-label">Actual Net Cost</div>
-                        <strong>
-                          {supplierCostIncomplete(b)
-                            ? 'Cost incomplete'
-                            : money(b.net_economic_cost)}
-                        </strong>
-                      </div>
-                    )}
-                    {canCosts &&
-                      latestCreditRequests(b.itinerary?.price_match_history).some((r) =>
-                        ['Pending', 'Approved'].includes(r.status),
-                      ) && (
-                        <div>
-                          <div className="detail-label">Expected Net Cost (unreceived credits)</div>
-                          <strong>
-                            {supplierCostIncomplete(b)
-                              ? 'Cost incomplete'
-                              : money(
-                                  Number(b.net_economic_cost) -
-                                    latestCreditRequests(b.itinerary?.price_match_history)
-                                      .filter((r) => ['Pending', 'Approved'].includes(r.status))
-                                      .reduce(
-                                        (sum, r) =>
-                                          sum +
-                                          Number(
-                                            r.expected_credit ??
-                                              r.approved_amount ??
-                                              r.requested_amount ??
-                                              0,
-                                          ),
-                                        0,
-                                      ),
-                                )}
-                          </strong>
-                        </div>
-                      )}
-                    <div>
-                      <div className="detail-label">
-                        {b.itinerary?.operational_entry
-                          ? 'Recorded seller balance'
-                          : 'Supplier payable'}
-                      </div>
-                      <strong>{money(b.supplier_balance)}</strong>
-                    </div>
-                    {canCosts && b.itinerary?.operational_entry?.taxes && (
-                      <div style={{ gridColumn: '1 / -1' }}>
-                        <div className="detail-label">Taxes / customer recovery</div>
-                        <p style={{ margin: 0 }}>
-                          <strong>{money(b.itinerary.operational_entry.taxes.amount)}</strong> ·{' '}
-                          Paid by {b.itinerary.operational_entry.taxes.bearer} · Cost borne by{' '}
-                          {b.itinerary.operational_entry.taxes.economic_bearer ?? 'Not specified'}
-                          {b.itinerary.operational_entry.taxes.customer_recovery !== undefined && (
-                            <>
-                              {' '}
-                              · Included in customer price:{' '}
-                              {money(b.itinerary.operational_entry.taxes.customer_recovery)}
-                            </>
-                          )}
-                        </p>
-                      </div>
-                    )}
-                    {b.current_profit !== undefined && can('view_booking_profit') && (
-                      <div>
-                        <div className="detail-label">
-                          Current profit · received commission only
-                        </div>
-                        <strong>{money(b.current_profit)}</strong>
-                      </div>
-                    )}
-                  </div>
-                  {(() => {
-                    const primary = expectedCommissionDisplay(
-                      b.itinerary?.operational_entry?.commission,
-                    );
-                    const secondary = expectedCommissionDisplay(
-                      b.itinerary?.operational_entry?.secondary_commission,
-                    );
-                    const recorded = recordedCommissionTotals(
-                      s.commissions.filter((r: R) => r.booking_id === b.id),
-                      b.itinerary?.operational_entry,
-                    );
-                    const referral = (s.referrals ?? []).find((r: R) => r.booking_id === b.id);
-                    const primaryValue =
-                      recorded.primaryCents != null
-                        ? money(recorded.primaryCents)
-                        : primary.status === 'unknown'
-                          ? 'Unknown'
-                          : primary.status === 'none' && b.expected_commission == null
-                            ? '—'
-                            : money(
-                                primary.amount != null
-                                  ? primary.amount
-                                  : b.expected_commission,
-                              );
-                    const secondaryValue =
-                      recorded.secondaryCents != null
-                        ? money(recorded.secondaryCents)
-                        : secondary.status === 'unknown'
-                          ? 'Unknown'
-                          : secondary.status === 'none'
-                            ? '—'
-                            : secondary.amount != null
-                              ? money(secondary.amount)
-                              : 'Expected (amount TBD)';
+                {can('view_sale_price') &&
+                  detail.cardFeeSpread?.has_any &&
+                  (() => {
+                    const fee = detail.cardFeeSpread as {
+                      customer_charged_cents: number | null;
+                      padova_cost_cents: number | null;
+                      spread_cents: number | null;
+                      incomplete: boolean;
+                    };
                     return (
-                      <div className="seller-commission-row">
-                        <div className="seller-metric">
-                          <div className="detail-label">
-                            {recorded.primaryCents != null
-                              ? 'Primary IATA / partner · recorded'
-                              : expectedCommissionPanelLabel('primary')}
-                          </div>
-                          <strong>{primaryValue}</strong>
-                          <small className="seller-metric-hint">
-                            {recorded.primaryCents != null
-                              ? 'Recorded receivable. Not cash until a receipt is allocated.'
-                              : 'Expected only. Not received until Add commission posts a receivable.'}
-                          </small>
-                        </div>
-                        <div className="seller-metric">
-                          <div className="detail-label">
-                            {recorded.secondaryCents != null
-                              ? 'Secondary commission · recorded'
-                              : expectedCommissionPanelLabel('secondary')}
-                          </div>
-                          <strong>{secondaryValue}</strong>
-                          <small className="seller-metric-hint">
-                            {recorded.secondaryCents != null
-                              ? 'Recorded receivable (separate from primary). Cash after receipt.'
-                              : 'Expected only (separate from primary). Use Add commission to post.'}
-                          </small>
-                        </div>
-                        <div className="seller-metric">
-                          <div className="detail-label">Referring-org commission payable</div>
-                          <strong>
-                            {referral
-                              ? money(referral.expected_due)
-                              : b.referring_organization_name
-                                ? 'Linked (see payables)'
-                                : '—'}
-                          </strong>
-                          <small className="seller-metric-hint">
-                            Padova pays out, not the same as who owes Padova.
-                          </small>
-                        </div>
+                      <div style={{ marginTop: 10 }}>
+                        <div className="detail-label">Card fee (separate line)</div>
+                        <p style={{ margin: '0 0 4px', fontSize: 12 }}>
+                          Customer charged{' '}
+                          {fee.customer_charged_cents == null
+                            ? 'Unknown'
+                            : money(fee.customer_charged_cents)}
+                          {' · '}
+                          Padova cost{' '}
+                          {fee.padova_cost_cents == null
+                            ? 'Unknown'
+                            : money(fee.padova_cost_cents)}
+                          {' · '}
+                          Spread{' '}
+                          {fee.incomplete || fee.spread_cents == null
+                            ? 'Incomplete'
+                            : money(fee.spread_cents)}
+                        </p>
+                        <p className="muted" style={{ fontSize: 11, margin: 0 }}>
+                          Difference is Padova profit on the card fee. Unknown stays Incomplete — never
+                          $0 invented.
+                        </p>
                       </div>
                     );
                   })()}
-                  <ul className="plain-list">
-                    {(Array.isArray(detail.funding) ? detail.funding : []).map((f: R) => (
-                      <li key={f.id}>
-                        {f.kind} {f.asset && `· ${f.asset}`}
-                        {f.seller_id && (
-                          <small>Purchased from / payable to {person(f.seller_id)}</small>
-                        )}
-                        <div style={{ marginTop: 6 }}>
-                          <small>
-                            {formatQuantity(
-                              f.face_amount,
-                              f.unit ??
-                                assetUnit(s.assets.find((a: R) => a.id === f.asset_id) ?? f),
-                            )}{' '}
-                            · {f.reversed ? 'Original reversed cost' : 'Cost basis'}:{' '}
-                            {money(f.cost)}
-                            {f.reversed && (
-                              <Badge tone="gray">Reversed · excluded from current cost</Badge>
-                            )}
-                          </small>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {canCosts &&
-                    (b.itinerary?.price_match_history ?? []).map((event: R) => (
-                      <div className="note" key={event.id}>
-                        <strong>Price match · {event.status}</strong> · {dateLabel(event.date)}
-                        {event.request_id && (
-                          <>
-                            <p>
-                              Request ·{' '}
-                              {s.bookingSourceProfiles?.find((p: R) => p.id === event.profile_id)
-                                ?.name || 'Profile unknown'}{' '}
-                              · Expected{' '}
-                              {money(event.expected_credit ?? event.requested_amount ?? 0)} ·
-                              Received {money(event.received_amount ?? 0)}
-                            </p>
-                            {latestCreditRequests(b.itinerary.price_match_history).some(
-                              (r) =>
-                                r.id === event.id &&
-                                !['Received', 'Denied', 'Cancelled'].includes(r.status),
-                            ) &&
-                              can('manage_funding') && (
-                                <button
-                                  className="btn small"
-                                  onClick={() =>
-                                    action('price_match_event', {
-                                      ...event,
-                                      ...Object.fromEntries(
-                                        [
-                                          'requested_amount',
-                                          'expected_credit',
-                                          'approved_amount',
-                                          'original_rate',
-                                          'final_rate',
-                                        ]
-                                          .filter((key) => event[key] !== undefined)
-                                          .map((key) => [key, (event[key] / 100).toFixed(2)]),
-                                      ),
-                                      booking_id: b.id,
-                                      request_id: event.request_id,
-                                      date: s.today,
-                                      reason: '',
-                                    })
-                                  }
-                                >
-                                  Update this request
-                                </button>
-                              )}
-                          </>
-                        )}
-                        {event.original_rate !== undefined && (
-                          <p>
-                            Original rate {money(event.original_rate)} · New rate{' '}
-                            {money(event.final_rate)}
+                {can('view_sale_price') &&
+                  detail.retainedCardFee?.visible &&
+                  (() => {
+                    const fee = detail.retainedCardFee as {
+                      retained_cents: number | null;
+                      refunded: boolean;
+                      incomplete: boolean;
+                    };
+                    return (
+                      <div style={{ marginTop: 10 }}>
+                        <div className="detail-label">Retained card fee (after cancel)</div>
+                        {fee.refunded ? (
+                          <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+                            Card fee was refunded to the customer — nothing retained as profit.
+                          </p>
+                        ) : (
+                          <p style={{ margin: 0, fontSize: 12 }}>
+                            Padova keeps{' '}
+                            <strong>
+                              {fee.incomplete || fee.retained_cents == null
+                                ? 'Incomplete'
+                                : money(fee.retained_cents)}
+                            </strong>
+                            <small> · Booking profit (not refunded)</small>
                           </p>
                         )}
-                        {event.amount !== undefined && (
-                          <p>Verified generated value {money(event.amount)}</p>
-                        )}
-                        <p>
-                          {event.reference} {event.reason}
-                        </p>
                       </div>
-                    ))}
+                    );
+                  })()}
+                </details>
+          </div>
+          ) : null}
+          {bookingDetailTab === 'costs' ? (
+          <div className="detail-section seller-cost-card">
+              {canCosts || can('manage_funding') || can('issue_refunds') ? (
+                <div className="section-body seller-cost-body">
+                  {supplierCostIncomplete(b) && recordedHistoricalCost ? (
+                    <p className="muted booking-cost-historical-note">
+                      Recorded historical cost {recordedHistoricalCost} — reconciliation pending
+                      (Unknown ≠ invent).
+                    </p>
+                  ) : null}
+                  <ul className="plain-list booking-cost-lines">
+                    {(Array.isArray(detail.funding) ? detail.funding : []).map((f: R, costIndex: number) => {
+                      const linkedAsset = s.assets.find((a: R) => a.id === f.asset_id);
+                      const costKind = fundingCostKindLabel({
+                        kind: f.kind,
+                        asset_kind: linkedAsset?.kind ?? f.asset_kind,
+                        notes: f.notes,
+                      });
+                      const voucherNote = fundingVoucherNote({
+                        kind: f.kind,
+                        asset_kind: linkedAsset?.kind ?? f.asset_kind,
+                        asset_id: f.asset_id,
+                        notes: f.notes,
+                      });
+                      const sellerLabel =
+                        f.seller_name ||
+                        (f.seller_id ? person(f.seller_id) : null);
+                      const inventoryUse = Boolean(
+                        f.asset_id &&
+                          (linkedAsset?.ownership || f.asset_ownership) === 'Padova' &&
+                          f.obligation_amount == null &&
+                          f.obligation_remaining == null,
+                      );
+                      const settlement = fundingCostLineSettlement({
+                        cost_cents: f.cost,
+                        reversed: f.reversed,
+                        asset_id: f.asset_id,
+                        inventory_use: inventoryUse,
+                        seller_name: sellerLabel,
+                        effective_on: f.effective_on,
+                        obligation_amount_cents: f.obligation_amount,
+                        obligation_remaining_cents: f.obligation_remaining,
+                        paid_on: f.paid_on,
+                      });
+                      const sellerPayDefaults = fundingSellerPayPaymentDefaults({
+                        settlement,
+                        seller_id: f.seller_id,
+                        booking_id: String(b.id),
+                        obligation_remaining_cents: f.obligation_remaining,
+                      });
+                      const costFacts = fundingCostFactItems({
+                        kind_label: costKind,
+                        effective_on: f.effective_on,
+                        seller_name: sellerLabel,
+                        program: f.asset || linkedAsset?.name || null,
+                        inventory_use: inventoryUse,
+                        formatDate: dateLabel,
+                      });
+                      return (
+                      <li key={f.id} className="booking-cost-line">
+                        <div className="booking-cost-line-head">
+                          <strong>{fundingCostCardTitle(costIndex, costKind)}</strong>
+                          <span className="muted booking-cost-on-booking">
+                            On this booking{' '}
+                            <b>
+                              {f.cost == null || !Number.isFinite(Number(f.cost))
+                                ? 'Incomplete'
+                                : money(f.cost)}
+                            </b>
+                          </span>
+                        </div>
+                        {voucherNote && (
+                          <Badge tone="amber">{voucherNote}</Badge>
+                        )}
+                        <Badge tone={fundingSettlementBadgeTone(settlement.status)}>
+                          {fundingSettlementSummary(settlement)}
+                        </Badge>
+                        {f.reversed && (
+                          <Badge tone="gray">Reversed · excluded from current cost</Badge>
+                        )}
+                        <dl className="booking-cost-facts" aria-label="Cost facts">
+                          {costFacts.map((item) => (
+                            <div key={item.id} className="booking-cost-facts-item">
+                              <dt>{item.label}</dt>
+                              <dd className={item.incomplete ? 'incomplete' : undefined}>
+                                {item.value}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                        {(() => {
+                          const numberRows = fundingCostNumberRows({
+                            kind: f.kind,
+                            asset_kind: linkedAsset?.kind ?? f.asset_kind,
+                            face_amount: f.face_amount,
+                            cost_cents: f.cost,
+                            unit: f.unit ?? linkedAsset?.unit,
+                            asset_balance: f.asset_id
+                              ? linkedAsset?.balance ?? null
+                              : undefined,
+                            asset_remaining_basis_cents: f.asset_id
+                              ? linkedAsset?.remaining_basis ?? null
+                              : undefined,
+                            asset_unit: linkedAsset?.unit ?? f.unit,
+                            reversed: f.reversed,
+                          });
+                          if (!numberRows.length) return null;
+                          return (
+                            <div className="booking-cost-numbers">
+                              <p className="muted booking-cost-numbers-title">The numbers</p>
+                              <dl className="booking-cost-numbers-grid">
+                                {numberRows.map((row) => (
+                                  <div key={row.label} className="booking-cost-numbers-item">
+                                    <dt>{row.label}</dt>
+                                    <dd>{row.value}</dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            </div>
+                          );
+                        })()}
+                        {!f.reversed ? (
+                          <div className="booking-cost-seller-pay">
+                            <p className="muted booking-cost-seller-pay-title">
+                              Paying the seller
+                            </p>
+                            <div className="booking-cost-seller-pay-row">
+                              <span>
+                                Status <strong>{settlement.status}</strong>
+                                {settlement.paid_to ? ` · ${settlement.paid_to}` : ''}
+                              </span>
+                              {can('manage_funding') && sellerPayDefaults ? (
+                                <button
+                                  type="button"
+                                  className="btn small"
+                                  onClick={() => action('payment', sellerPayDefaults)}
+                                >
+                                  Pay seller
+                                </button>
+                              ) : null}
+                            </div>
+                            <dl
+                              className="booking-cost-seller-pay-details"
+                              aria-label="Seller payment details"
+                            >
+                              {fundingSellerPayDetailItems({
+                                settlement,
+                                obligation_remaining_cents: f.obligation_remaining,
+                                paid_amount_cents: f.paid_amount_cents,
+                                paid_method: f.paid_method,
+                                paid_reference: f.paid_reference,
+                                formatMoney: money,
+                                formatDate: dateLabel,
+                              }).map((item) => (
+                                <div key={item.id} className="booking-cost-seller-pay-detail">
+                                  <dt>{item.label}</dt>
+                                  <dd className={item.incomplete ? 'incomplete' : undefined}>
+                                    {item.value}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </div>
+                        ) : null}
+                      </li>
+                      );
+                    })}
+                  </ul>
+                  {(() => {
+                    const hasDetail = bookingCostHasDetailLines(
+                      Array.isArray(detail.funding) ? detail.funding : [],
+                    );
+                    const simpleCents = bookingCostSimpleSummaryCents(
+                      hasDetail,
+                      b.funding_cost,
+                      supplierCostIncomplete(b),
+                    );
+                    if (hasDetail) return null;
+                    return (
+                      <p className="muted booking-cost-simple-note">
+                        {supplierCostIncomplete(b) ? (
+                          <>
+                            No detail cost lines yet. Cost is Incomplete — add lines only if you
+                            want the detail.
+                          </>
+                        ) : simpleCents != null ? (
+                          <>
+                            Cost on the simple screen: <strong>{money(simpleCents)}</strong>. No
+                            detail lines. Add them only if you want the detail.
+                          </>
+                        ) : (
+                          <>No detail cost lines yet. Add them only if you want the detail.</>
+                        )}
+                      </p>
+                    );
+                  })()}
+                  {canAction('fund') && b.reservation_status !== 'Cancelled' ? (
+                    <div className="booking-cost-quick-adds" role="group" aria-label="Add cost">
+                      {BOOKING_COST_QUICK_ADDS.map((q) => (
+                        <button
+                          key={q.id}
+                          type="button"
+                          className="btn small"
+                          onClick={() =>
+                            action('fund', { booking_id: b.id, ...q.fundDefaults })
+                          }
+                        >
+                          {q.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                  <details className="booking-tab-plan-more">
+                    <summary>How booked, more cost actions</summary>
+                    <div className="details-grid seller-cost-grid" aria-label="How booked">
+                      {bookingHowBookedCostFacts({
+                        how_booked: b.itinerary?.operational_entry?.how_booked,
+                        hotel_paid_by: b.itinerary?.operational_entry?.hotel_paid_by,
+                        gds_commissionable: b.itinerary?.operational_entry?.gds_commissionable,
+                        program_rate_name: b.itinerary?.operational_entry?.program_rate_name,
+                        program_perks: b.itinerary?.operational_entry?.program_perks,
+                        source_profile_name: s.bookingSourceProfiles?.find(
+                          (p: R) => p.id === b.itinerary?.operational_entry?.source_profile_id,
+                        )?.name,
+                        award_program_name: s.programs?.find(
+                          (p: R) => p.id === b.itinerary?.operational_entry?.award_program_id,
+                        )?.name,
+                      }).map((fact) => (
+                        <div key={fact.id}>
+                          <div className="detail-label">{fact.label}</div>
+                          <strong className={fact.incomplete ? 'is-incomplete' : undefined}>
+                            {fact.value}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="heading-actions booking-cost-plan-actions">
+                      {canAction('fund') &&
+                        b.reservation_status !== 'Cancelled' &&
+                        newButton('Record cost', 'fund', { booking_id: b.id })}
+                      {['Cancelled', 'Refund Pending'].includes(b.reservation_status) &&
+                        canAction('cancellation_cost') &&
+                        newButton('Add cancellation cost', 'cancellation_cost', {
+                          booking_id: b.id,
+                        })}
+                      {canAction('booking_source_profile_link') &&
+                        newButton('Set source profile', 'booking_source_profile_link', {
+                          booking_id: b.id,
+                        })}
+                    </div>
+                    {(canAction('fund') ||
+                      canAction('sell_asset') ||
+                      canAction('cancel') ||
+                      canAction('note')) && (
+                      <div className="booking-cost-cancel-disposition">
+                        <p className="muted booking-cost-cancel-disposition-title">
+                          If the booking is cancelled
+                        </p>
+                        <p className="muted booking-cost-cancel-disposition-hint">
+                          Purchase stays in stock at its cost. Pick a next step — amounts stay
+                          Incomplete until you enter them (Unknown ≠ $0).
+                        </p>
+                        <div
+                          className="booking-cost-quick-adds"
+                          role="group"
+                          aria-label="After cancel cost options"
+                        >
+                          {BOOKING_COST_CANCEL_DISPOSITIONS.map((d) => {
+                            const allowed =
+                              (d.kind === 'fund' && canAction('fund')) ||
+                              (d.kind === 'sell_asset' && canAction('sell_asset')) ||
+                              (d.kind === 'cancel' && canAction('cancel')) ||
+                              (d.kind === 'note' && canAction('note'));
+                            if (!allowed) return null;
+                            return (
+                              <button
+                                key={d.id}
+                                type="button"
+                                className="btn small"
+                                title={d.hint}
+                                onClick={() => action(d.kind, d.defaults(String(b.id)))}
+                              >
+                                {d.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                    {canCosts &&
+                      (b.itinerary?.price_match_history ?? []).map((event: R) => (
+                        <div className="note" key={event.id}>
+                          <strong>Price match · {event.status}</strong> · {dateLabel(event.date)}
+                          {event.request_id && (
+                            <>
+                              <p>
+                                Request ·{' '}
+                                {s.bookingSourceProfiles?.find((p: R) => p.id === event.profile_id)
+                                  ?.name || 'Profile unknown'}{' '}
+                                · Expected{' '}
+                                {money(event.expected_credit ?? event.requested_amount ?? 0)} ·
+                                Received {money(event.received_amount ?? 0)}
+                              </p>
+                              {latestCreditRequests(b.itinerary.price_match_history).some(
+                                (r) =>
+                                  r.id === event.id &&
+                                  !['Received', 'Denied', 'Cancelled'].includes(r.status),
+                              ) &&
+                                can('manage_funding') && (
+                                  <button
+                                    className="btn small"
+                                    onClick={() =>
+                                      action('price_match_event', {
+                                        ...event,
+                                        ...Object.fromEntries(
+                                          [
+                                            'requested_amount',
+                                            'expected_credit',
+                                            'approved_amount',
+                                            'original_rate',
+                                            'final_rate',
+                                          ]
+                                            .filter((key) => event[key] !== undefined)
+                                            .map((key) => [key, (event[key] / 100).toFixed(2)]),
+                                        ),
+                                        booking_id: b.id,
+                                        request_id: event.request_id,
+                                        date: s.today,
+                                        reason: '',
+                                      })
+                                    }
+                                  >
+                                    Update this request
+                                  </button>
+                                )}
+                            </>
+                          )}
+                          {event.original_rate !== undefined && (
+                            <p>
+                              Original rate {money(event.original_rate)} · New rate{' '}
+                              {money(event.final_rate)}
+                            </p>
+                          )}
+                          {event.amount !== undefined && (
+                            <p>Verified generated value {money(event.amount)}</p>
+                          )}
+                          <p>
+                            {event.reference} {event.reason}
+                          </p>
+                        </div>
+                      ))}
+                  </details>
                 </div>
               ) : (
                 <Empty>Financial details require permission.</Empty>
               )}
-            </Card>
           </div>
-          {s.fulfillmentEnabled && (
+          ) : null}
+          {bookingDetailTab === 'travelers' ? travelersPanel : null}
+          {bookingDetailTab === 'referrer' ? (
+            <div className="detail-section">
+              <div className="section-body" data-booking-panel="referrer">
+                {(() => {
+                  // Detail economics carries this booking's payables; s.referrals is deferred.
+                  const referralSource = [
+                    ...(Array.isArray(b.commission_payables) ? b.commission_payables : []),
+                    ...(Array.isArray(s.referrals) ? s.referrals : []),
+                  ];
+                  const rows = bookingReferrerTabRows(referralSource, String(b.id));
+                  const primary = rows[0] ?? null;
+                  const openAddReferrer = () => {
+                    if (!canAction('referral') || b.reservation_status === 'Cancelled') {
+                      setError('Add referrer requires permission.');
+                      return;
+                    }
+                    action('referral', buildAddReferrerDefaults(b.id));
+                  };
+                  return (
+                    <>
+                      <div className="booking-referrer-fields" aria-label="Referrer">
+                        <label className="booking-referrer-field">
+                          Referrer
+                          <input
+                            readOnly
+                            value={primary?.name ?? ''}
+                            placeholder="Off by default"
+                            onClick={primary ? undefined : openAddReferrer}
+                            onFocus={primary ? undefined : openAddReferrer}
+                          />
+                        </label>
+                        <label className="booking-referrer-field">
+                          Share of profit
+                          <input
+                            readOnly
+                            value={primary ? primary.share : ''}
+                            placeholder="—"
+                            className={primary?.shareIncomplete ? 'is-incomplete' : undefined}
+                            onClick={primary ? undefined : openAddReferrer}
+                            onFocus={primary ? undefined : openAddReferrer}
+                          />
+                        </label>
+                        <label className="booking-referrer-field">
+                          Amount
+                          <input
+                            readOnly
+                            className="booking-referrer-amount"
+                            value={
+                              !canCommissions
+                                ? '—'
+                                : !primary
+                                  ? ''
+                                  : primary.amountCents == null
+                                    ? 'Incomplete'
+                                    : money(primary.amountCents)
+                            }
+                            placeholder="—"
+                            onClick={primary ? undefined : openAddReferrer}
+                            onFocus={primary ? undefined : openAddReferrer}
+                          />
+                        </label>
+                      </div>
+                      <p className="muted booking-referrer-hint">
+                        Shown in the referrer’s statement. Off by default.
+                      </p>
+                      {primary ? (
+                        <details className="booking-tab-plan-more">
+                          <summary>Status and pay</summary>
+                          <div className="table-wrap">
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>Referrer</th>
+                                  <th>Share of profit</th>
+                                  {canCommissions ? <th className="num">Amount</th> : null}
+                                  <th>When payable</th>
+                                  <th>Status</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {rows.map((row) => {
+                                  const source = referralSource.find(
+                                    (r: R) => String(r.id) === row.id,
+                                  );
+                                  const pay = buildPayReferralPaymentDefaults({
+                                    referral_id: row.id,
+                                    payable_now: source?.payable_now,
+                                    outstanding: source?.outstanding,
+                                    today,
+                                  });
+                                  return (
+                                    <tr key={row.id}>
+                                      <td>{row.name}</td>
+                                      <td className={row.shareIncomplete ? 'muted' : undefined}>
+                                        {row.share}
+                                      </td>
+                                      {canCommissions ? (
+                                        <td className="num">
+                                          {row.amountCents == null
+                                            ? 'Incomplete'
+                                            : money(row.amountCents)}
+                                        </td>
+                                      ) : null}
+                                      <td>{row.payableWhen}</td>
+                                      <td>
+                                        {bookingReferrerStatusLabel(row.status)}
+                                        {pay && can('manage_commissions') ? (
+                                          <>
+                                            {' '}
+                                            <button
+                                              type="button"
+                                              className="btn small"
+                                              onClick={() =>
+                                                action('pay_referral', {
+                                                  referral_id: pay.referral_id,
+                                                  amount: pay.amount,
+                                                  date: pay.date,
+                                                })
+                                              }
+                                            >
+                                              Pay
+                                            </button>
+                                          </>
+                                        ) : null}
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                          {canAction('referral') && b.reservation_status !== 'Cancelled' ? (
+                            <button
+                              type="button"
+                              className="btn small"
+                              onClick={openAddReferrer}
+                            >
+                              + Add referrer
+                            </button>
+                          ) : null}
+                        </details>
+                      ) : null}
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+          ) : null}
+          {bookingDetailTab === 'money_back' && (canCommissions || canRefunds) ? (
             <div className="detail-section">
               <Card
-                title="Travel & payment details"
+                title="Money Back"
                 action={
-                  <div className="heading-actions">
-                    {newButton('Add flight / stay', 'travel_component', {
-                      booking_id: b.id,
-                      travel_start: b.travel_start,
-                      travel_end: b.travel_end,
-                    })}
-                    {can('manage_funding') &&
-                      newButton('Add cost / payment', 'fulfill', {
+                  <>
+                    {canAction('commission') &&
+                      newButton('Add commission', 'commission', { booking_id: b.id })}
+                    {canAction('price_match_event') &&
+                      newButton('Add price match', 'price_match_event', {
                         booking_id: b.id,
-                        unit: 'money',
+                        status: 'Pending',
+                        ...(b.itinerary?.operational_entry?.source_profile_id
+                          ? {
+                              profile_id: b.itinerary.operational_entry.source_profile_id,
+                            }
+                          : {}),
                       })}
-                  </div>
+                    {canAction('benefit') &&
+                      newButton('Price match credit', 'benefit', {
+                        booking_id: b.id,
+                        ...(b.itinerary?.operational_entry?.source_profile_id
+                          ? {
+                              profile_id: b.itinerary.operational_entry.source_profile_id,
+                            }
+                          : {}),
+                      })}
+                  </>
                 }
               >
+                <div className="section-body">
+                  <p className="money-back-intro">
+                    Commissions, price matches, and extra income. A referrer share stays on this
+                    list as money out and is added on the Referrer tab. It becomes payable when the
+                    commission is confirmed. Unknown stays Unknown.
+                  </p>
+                  {(() => {
+                    const partyName = (id: string | null | undefined) => {
+                      if (!id) return 'Unknown';
+                      const p = (s.parties ?? []).find((x: R) => x.id === id);
+                      return p?.name ? String(p.name) : 'Unknown';
+                    };
+                    const profileName = (id: string | null | undefined) => {
+                      if (!id) return '';
+                      const p = (s.bookingSourceProfiles ?? []).find((x: R) => x.id === id);
+                      return p?.name ? String(p.name) : '';
+                    };
+                    const lines = buildMoneyBackLines({
+                      bookingId: b.id,
+                      operational: b.itinerary?.operational_entry,
+                      commissions: s.commissions,
+                      referrals: s.referrals,
+                      referralPayments: s.referralPayments,
+                      priceMatchHistory: b.itinerary?.price_match_history,
+                      partyName,
+                      profileName,
+                    });
+                    if (!lines.length) {
+                      const empty = bookingCommissionsEmptyMessage({
+                        hasRecordedReceivable: false,
+                        hasReferral: false,
+                        hasRefund: s.refunds.some((r: R) => r.booking_id === b.id),
+                        hasExpectedOnBooking: hasExpectedCommissionOnBooking(
+                          b.itinerary?.operational_entry,
+                        ),
+                      });
+                      return (
+                        <div className="money-back-empty">
+                          {empty ? <Empty>{empty}</Empty> : <Empty>No Money Back lines yet.</Empty>}
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="money-back-list">
+                        {lines.map((line) => {
+                          const src = line.source as R;
+                          const row = src.row as R | undefined;
+                          return (
+                            <article
+                              key={line.id}
+                              className={`money-back-card is-${line.direction} is-${line.status}`}
+                            >
+                              <div className="money-back-card-main">
+                                <div className="money-back-identity">
+                                  <div className="money-back-title-row">
+                                    <strong>{line.label}</strong>
+                                    <span className={`money-back-status is-${line.status}`}>
+                                      {moneyBackStatusLabel(line.status)}
+                                    </span>
+                                    <span className="money-back-dir">
+                                      {line.direction === 'in' ? 'In to Padova' : 'Out from Padova'}
+                                    </span>
+                                    <span
+                                      className={`money-back-form is-${line.form}`}
+                                      title="Plan: cash remittance or credit to a ledger"
+                                    >
+                                      {moneyBackFormLabel(line.form)}
+                                    </span>
+                                    {moneyBackIsAdmCorrection(line.note) ? (
+                                      <span
+                                        className="money-back-form is-adm"
+                                        title="Airline debit memo — earlier remittance was too high"
+                                      >
+                                        ADM
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  <span className="money-back-party">{line.party}</span>
+                                </div>
+                                <div className="money-back-metrics">
+                                  {line.retainedCents != null &&
+                                  line.retainedCents > 0 &&
+                                  line.grossCents != null ? (
+                                    <>
+                                      <div className="money-back-metric">
+                                        <span className="detail-label">Gross</span>
+                                        <strong>{money(line.grossCents)}</strong>
+                                      </div>
+                                      <div className="money-back-metric">
+                                        <span className="detail-label">Padova net</span>
+                                        <strong>
+                                          {money(line.grossCents - line.retainedCents)}
+                                        </strong>
+                                      </div>
+                                    </>
+                                  ) : null}
+                                  {(() => {
+                                    const basisLabel = moneyBackAmountBasisLabel(line.amountBasis);
+                                    return basisLabel ? (
+                                      <div className="money-back-metric">
+                                        <span className="detail-label">Amount basis</span>
+                                        <strong>{basisLabel}</strong>
+                                      </div>
+                                    ) : null;
+                                  })()}
+                                  <div className="money-back-metric">
+                                    <span className="detail-label">Expected</span>
+                                    <strong>
+                                      {line.expectedCents == null
+                                        ? 'Unknown'
+                                        : money(line.expectedCents)}
+                                    </strong>
+                                  </div>
+                                  {line.kind === 'standing_deal' &&
+                                  line.expectedCents == null &&
+                                  (() => {
+                                    const hint = standingDealUnknownAmountHint(
+                                      (line.source as R)?.row ?? line.source,
+                                    );
+                                    return hint ? (
+                                      <p
+                                        className="muted"
+                                        style={{
+                                          fontSize: 11,
+                                          margin: '4px 0 0',
+                                          gridColumn: '1 / -1',
+                                        }}
+                                      >
+                                        {hint}
+                                      </p>
+                                    ) : null;
+                                  })()}
+                                  <div className="money-back-metric">
+                                    <span className="detail-label">
+                                      {line.direction === 'out' ? 'Paid' : 'Received'}
+                                    </span>
+                                    <strong
+                                      className={
+                                        line.receivedCents && line.receivedCents > 0
+                                          ? ''
+                                          : 'is-empty'
+                                      }
+                                    >
+                                      {line.receivedCents == null
+                                        ? '—'
+                                        : money(line.receivedCents)}
+                                    </strong>
+                                  </div>
+                                  {line.deductedCents != null && line.deductedCents > 0 ? (
+                                    <div className="money-back-metric">
+                                      <span className="detail-label">Deducted</span>
+                                      <strong>{money(line.deductedCents)}</strong>
+                                    </div>
+                                  ) : null}
+                                </div>
+                                {line.retainedCents != null && line.retainedCents > 0 ? (
+                                  <p className="muted" style={{ fontSize: 11, marginTop: 6 }}>
+                                    Collector keeps {money(line.retainedCents)}
+                                    {line.grossCents != null
+                                      ? ` of ${money(line.grossCents)} gross`
+                                      : ''}
+                                    .
+                                  </p>
+                                ) : null}
+                                {(line.expectedOn ||
+                                  line.confirmedOn ||
+                                  line.receivedOn ||
+                                  line.howReceived) && (
+                                  <p
+                                    className="muted money-back-dates"
+                                    style={{ fontSize: 11, marginTop: 6 }}
+                                  >
+                                    {[
+                                      line.expectedOn ? `Expected ${line.expectedOn}` : null,
+                                      line.confirmedOn ? `Confirmed ${line.confirmedOn}` : null,
+                                      line.receivedOn
+                                        ? `${line.direction === 'out' ? 'Paid' : 'Received'} ${line.receivedOn}`
+                                        : null,
+                                      line.howReceived ? `How ${line.howReceived}` : null,
+                                    ]
+                                      .filter(Boolean)
+                                      .join(' · ')}
+                                  </p>
+                                )}
+                                {line.form === 'credit' &&
+                                  (line.creditProfile || line.creditExpiresOn) && (
+                                    <p
+                                      className="muted money-back-credit-details"
+                                      style={{ fontSize: 11, marginTop: 4 }}
+                                    >
+                                      Credit details:{' '}
+                                      {[
+                                        line.creditProfile
+                                          ? `Profile ${line.creditProfile}`
+                                          : null,
+                                        line.creditExpiresOn
+                                          ? `Expires ${line.creditExpiresOn}`
+                                          : null,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                    </p>
+                                  )}
+                                {line.note ? (
+                                  <p
+                                    className="muted money-back-note"
+                                    style={{ fontSize: 11, marginTop: 4, whiteSpace: 'pre-wrap' }}
+                                  >
+                                    Note: {line.note}
+                                  </p>
+                                ) : null}
+                              </div>
+                              <div className="money-back-card-actions">
+                                {line.status !== 'voided' &&
+                                line.status !== 'denied' &&
+                                line.kind === 'commission_receivable' &&
+                                row?.id ? (
+                                  (() => {
+                                    const due = commissionOutstandingCents({
+                                      ...row,
+                                      deducted: line.deductedCents ?? 0,
+                                    });
+                                    // Plan Soon: never show Allocate / Record when left is $0.
+                                    const moneyLeft = due > 0 && line.status !== 'received';
+                                    return (
+                                  <>
+                                    {moneyLeft ? (
+                                      <>
+                                    <button
+                                      className="btn small"
+                                      disabled={!can('edit_payments')}
+                                      onClick={() => {
+                                        action('payment', {
+                                          direction: 'commission',
+                                          party_id: row.collector_id ?? row.payer_id,
+                                          amount: (due / 100).toFixed(2),
+                                          commission_allocations: [
+                                            {
+                                              commission_id: row.id,
+                                              amount: (due / 100).toFixed(2),
+                                            },
+                                          ],
+                                        });
+                                      }}
+                                    >
+                                      Record receipt
+                                    </button>
+                                    <button
+                                      className="btn small"
+                                      onClick={() =>
+                                        action('commission_receipt', { commission_id: row.id })
+                                      }
+                                    >
+                                      Allocate existing
+                                    </button>
+                                      </>
+                                    ) : null}
+                                    {canAction('deduct_money_back') &&
+                                      line.status !== 'received' && (
+                                        <button
+                                          className="btn small ghost"
+                                          onClick={() => {
+                                            action('deduct_money_back', {
+                                              booking_id: b.id,
+                                              target_kind: 'commission',
+                                              target_id: row.id,
+                                              ...(due > 0
+                                                ? { amount: (due / 100).toFixed(2) }
+                                                : {}),
+                                            });
+                                          }}
+                                        >
+                                          Deduct
+                                        </button>
+                                      )}
+                                  </>
+                                    );
+                                  })()
+                                ) : null}
+                                {line.status !== 'voided' && line.kind === 'commission_expected' ? (
+                                  <button
+                                    className="btn small"
+                                    disabled={!canAction('commission')}
+                                    onClick={() => {
+                                      const which =
+                                        src.kind === 'expected_secondary'
+                                          ? 'secondary'
+                                          : 'primary';
+                                      const op = b.itinerary?.operational_entry;
+                                      action(
+                                        'commission',
+                                        buildConfirmCommissionDefaults({
+                                          bookingId: b.id,
+                                          which,
+                                          commission: op?.commission,
+                                          secondary_commission: op?.secondary_commission,
+                                        }),
+                                      );
+                                    }}
+                                  >
+                                    Confirm
+                                  </button>
+                                ) : null}
+                                {line.status !== 'voided' &&
+                                line.kind === 'referral_payable' &&
+                                row?.id ? (
+                                  <>
+                                    <button
+                                      className="btn small"
+                                      disabled={
+                                        !can('manage_commissions') || !(row.payable_now > 0)
+                                      }
+                                      onClick={() => {
+                                        const seeded = buildPayReferralPaymentDefaults({
+                                          referral_id: row.id,
+                                          payable_now: row.payable_now,
+                                          outstanding: row.outstanding,
+                                          today,
+                                        });
+                                        action(
+                                          'pay_referral',
+                                          seeded
+                                            ? {
+                                                referral_id: seeded.referral_id,
+                                                amount: seeded.amount,
+                                                date: seeded.date,
+                                              }
+                                            : { referral_id: row.id },
+                                        );
+                                      }}
+                                    >
+                                      Mark paid
+                                    </button>
+                                    {can('manage_commissions') &&
+                                      s.payableTermsEnabled &&
+                                      row.active !== false && (
+                                        <button
+                                          className="btn small ghost"
+                                          onClick={() =>
+                                            action('revise_referral', {
+                                              ...row,
+                                              referral_id: row.id,
+                                              basis:
+                                                row.calculation === 'fixed'
+                                                  ? 'fixed'
+                                                  : 'percentage',
+                                            })
+                                          }
+                                        >
+                                          Correct terms
+                                        </button>
+                                      )}
+                                  </>
+                                ) : null}
+                                {line.status !== 'voided' &&
+                                line.status !== 'denied' &&
+                                line.status !== 'received' &&
+                                line.kind === 'price_match' ? (
+                                  <>
+                                    <button
+                                      className="btn small"
+                                      onClick={() =>
+                                        action('price_match_event', {
+                                          booking_id: b.id,
+                                          ...(row?.request_id
+                                            ? { request_id: row.request_id }
+                                            : {}),
+                                        })
+                                      }
+                                    >
+                                      Update price match
+                                    </button>
+                                    <button
+                                      className="btn small ghost"
+                                      onClick={() =>
+                                        action('price_match_event', {
+                                          booking_id: b.id,
+                                          status: 'Denied',
+                                          reason: 'Issuer denied price match',
+                                          ...(row?.request_id
+                                            ? { request_id: row.request_id }
+                                            : {}),
+                                        })
+                                      }
+                                    >
+                                      Mark denied
+                                    </button>
+                                  </>
+                                ) : null}
+                                {line.status !== 'voided' &&
+                                  line.status !== 'received' &&
+                                  line.status !== 'denied' &&
+                                  src.target_id &&
+                                  (() => {
+                                    const target_kind =
+                                      src.kind === 'expected_primary'
+                                        ? 'expected_primary'
+                                        : src.kind === 'expected_secondary'
+                                          ? 'expected_secondary'
+                                          : src.kind === 'standing_deal'
+                                            ? 'standing_deal'
+                                            : src.kind === 'commission'
+                                              ? 'commission'
+                                              : src.kind === 'referral'
+                                                ? 'referral'
+                                                : 'price_match';
+                                    return (
+                                      <>
+                                        {line.kind !== 'price_match' &&
+                                          canAction('deny_money_back') && (
+                                            <button
+                                              className="btn small ghost"
+                                              onClick={() =>
+                                                action('deny_money_back', {
+                                                  booking_id: b.id,
+                                                  target_kind,
+                                                  target_id: src.target_id,
+                                                })
+                                              }
+                                            >
+                                              Mark denied
+                                            </button>
+                                          )}
+                                        {canAction('void_money_back') && (
+                                          <button
+                                            className="btn small ghost"
+                                            onClick={() =>
+                                              action('void_money_back', {
+                                                booking_id: b.id,
+                                                target_kind,
+                                                target_id: src.target_id,
+                                              })
+                                            }
+                                          >
+                                            Void
+                                          </button>
+                                        )}
+                                      </>
+                                    );
+                                  })()}
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                  {can('view_sale_price') &&
+                    detail.retainedCardFee?.visible &&
+                    (() => {
+                      const fee = detail.retainedCardFee as {
+                        retained_cents: number | null;
+                        refunded: boolean;
+                        incomplete: boolean;
+                      };
+                      return (
+                        <div style={{ marginBottom: 12 }}>
+                          <h4 className="money-back-subhead">Retained card fee</h4>
+                          {fee.refunded ? (
+                            <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+                              Card fee was refunded to the customer — nothing retained as profit.
+                            </p>
+                          ) : (
+                            <p style={{ margin: 0, fontSize: 12 }}>
+                              Padova keeps{' '}
+                              <strong>
+                                {fee.incomplete || fee.retained_cents == null
+                                  ? 'Incomplete'
+                                  : money(fee.retained_cents)}
+                              </strong>
+                              <small> · Booking profit (card fee not refunded)</small>
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  {canRefunds &&
+                    s.refunds.some((r: R) => r.booking_id === b.id) && (
+                      <>
+                        <h4 className="money-back-subhead">Refunds (separate from Money Back)</h4>
+                        <ul className="plain-list">
+                          {s.refunds
+                            .filter((r: R) => r.booking_id === b.id)
+                            .map((r: R) => (
+                              <li key={r.id}>
+                                {(() => {
+                                  const supplierStatus = supplierRefundStatus({
+                                    supplier_expected: r.supplier_expected,
+                                    received: r.received,
+                                    received_forms: r.received_forms,
+                                  });
+                                  const supplierOpen =
+                                    Number(r.received) < Number(r.supplier_expected);
+                                  const customerStatus = customerRefundStatus(r);
+                                  const outstandingLabel = refundOutstandingStatusLabel(r);
+                                  const chargeback = chargebackStatusLabel(
+                                    parseChargebackStatus(r.reason) ||
+                                      parseChargebackStatus(r.call_notes_latest),
+                                  );
+                                  return (
+                                    <>
+                                      Refund · Status{' '}
+                                      <strong className="refund-outstanding-status">
+                                        {outstandingLabel}
+                                      </strong>
+                                      {' · '}
+                                      Customer {customerRefundStatusLabel(customerStatus)}
+                                      {' · '}
+                                      Supplier {supplierRefundStatusLabel(supplierStatus)} ·
+                                      Expected {refundValue(r, r.supplier_expected)} · Received{' '}
+                                      {refundValue(r, r.received)} · Customer due{' '}
+                                      {money(r.customer_due)}{' '}
+                                      {chargeback ? <small>{chargeback}</small> : null}
+                                      <small>
+                                        Supplier return form:{' '}
+                                        {r.received_forms || 'Not received'}
+                                      </small>
+                                      {(() => {
+                                        const due = refundFollowUpDueOn(r.due_on);
+                                        const urg = refundFollowUpUrgency(due, today);
+                                        const label = refundFollowUpUrgencyLabel(urg);
+                                        if (!due) return null;
+                                        return (
+                                          <small>
+                                            Follow-up {dateLabel(due)}
+                                            {label ? ` · ${label}` : ''}
+                                          </small>
+                                        );
+                                      })()}
+                                      {r.call_notes_latest ? (
+                                        <small>Call note: {r.call_notes_latest}</small>
+                                      ) : null}
+                                      <button
+                                        className="btn small"
+                                        disabled={!canAction('receive_refund') || !supplierOpen}
+                                        hidden={!supplierOpen}
+                                        onClick={() =>
+                                          action('receive_refund', { refund_id: r.id })
+                                        }
+                                      >
+                                        Receive
+                                      </button>{' '}
+                                      <button
+                                        className="btn small"
+                                        disabled={!canAction('receive_refund') || !supplierOpen}
+                                        hidden={!supplierOpen}
+                                        onClick={() =>
+                                          action('receive_refund', {
+                                            refund_id: r.id,
+                                            form: SUPPLIER_REFUND_DENIED_FORM,
+                                            amount: Math.max(
+                                              0,
+                                              Number(r.supplier_expected) - Number(r.received),
+                                            ),
+                                          })
+                                        }
+                                      >
+                                        Deny supplier
+                                      </button>{' '}
+                                      <button
+                                        className="btn small"
+                                        disabled={
+                                          !canAction('pay_refund') ||
+                                          Number(r.paid) + Number(r.handed_over ?? 0) >=
+                                            Number(r.customer_due)
+                                        }
+                                        hidden={
+                                          Number(r.paid) + Number(r.handed_over ?? 0) >=
+                                          Number(r.customer_due)
+                                        }
+                                        onClick={() =>
+                                          action('pay_refund', { refund_id: r.id })
+                                        }
+                                      >
+                                        Pay customer
+                                      </button>{' '}
+                                      <button
+                                        className="btn small"
+                                        disabled={!canAction('note')}
+                                        onClick={() =>
+                                          action('note', {
+                                            call_note: true,
+                                            record_type: 'refund',
+                                            record_id: r.id,
+                                          })
+                                        }
+                                      >
+                                        Call note
+                                      </button>
+                                    </>
+                                  );
+                                })()}
+                              </li>
+                            ))}
+                        </ul>
+                      </>
+                    )}
+                </div>
+              </Card>
+            </div>
+          ) : null}
+          {bookingDetailTab === 'extras' ? (
+            <div className="detail-section">
+              <div className="section-body">
+                <p className="muted booking-extras-intro">
+                  Seats, bags and other extras are lines on this same booking.
+                </p>
+                {(() => {
+                  const rows = bookingExtraTabRows({
+                    charges: Array.isArray(detail.charges) ? detail.charges : [],
+                    funding: Array.isArray(detail.funding) ? detail.funding : [],
+                    tripShared: detail.bookingFamily?.trip_shared_charges ?? [],
+                    canViewSale: canSale,
+                    canViewCost: canCosts,
+                  });
+                  if (!rows.length) {
+                    return (
+                      <Empty>No extras yet. Add a seat, bag, or other line when needed.</Empty>
+                    );
+                  }
+                  return (
+                    <div className="table-wrap">
+                      <table className="booking-extras-table">
+                        <thead>
+                          <tr>
+                            <th>What</th>
+                            <th className="money">Sale</th>
+                            <th className="money">Cost</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows.map((row) => (
+                            <tr key={row.id}>
+                              <td>{row.what}</td>
+                              <td className="money">
+                                {!canSale
+                                  ? '—'
+                                  : row.sale_cents == null
+                                    ? 'Incomplete'
+                                    : money(row.sale_cents)}
+                              </td>
+                              <td className="money">
+                                {!canCosts
+                                  ? '—'
+                                  : row.cost_cents == null
+                                    ? 'Incomplete'
+                                    : money(row.cost_cents)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
+                {canAction('booking_extra') && b.reservation_status !== 'Cancelled' ? (
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() =>
+                      action('booking_extra', bookingExtraAddDefaults(b.id, b.supplier_id))
+                    }
+                  >
+                    + Extra
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+          {bookingDetailTab === 'vouchers' ? (
+            <div className="detail-section">
+              <div className="section-body">
+                <p className="muted booking-vouchers-intro">
+                  Vouchers or credits used on this booking. Pick one from stock or type a new one.
+                </p>
+                {(() => {
+                  const rows = bookingVoucherCreditRows({
+                    funding: Array.isArray(detail.funding) ? detail.funding : [],
+                    assets: s.assets,
+                    canViewCost: canCosts,
+                  });
+                  if (!rows.length) {
+                    return (
+                      <Empty>
+                        No vouchers or credits linked on this booking yet. Add one from stock, or
+                        open Credits & points for inventory.
+                      </Empty>
+                    );
+                  }
+                  return (
+                    <div className="table-wrap">
+                      <table className="booking-vouchers-table">
+                        <thead>
+                          <tr>
+                            <th>Item</th>
+                            <th className="money">Face value</th>
+                            <th className="money">Cost to me</th>
+                            <th>From</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows.map((row) => (
+                            <tr
+                              key={row.id}
+                              className={row.reversed ? 'is-reversed' : undefined}
+                            >
+                              <td>
+                                {row.asset_id ? (
+                                  <button
+                                    type="button"
+                                    className="btn small ghost"
+                                    onClick={() => openRecord('asset', row.asset_id!)}
+                                  >
+                                    {row.item}
+                                  </button>
+                                ) : (
+                                  row.item
+                                )}
+                                {row.reversed ? <Badge tone="gray">Reversed</Badge> : null}
+                              </td>
+                              <td className="money">
+                                {row.face_cents == null ? 'Incomplete' : money(row.face_cents)}
+                              </td>
+                              <td className="money">
+                                {!canCosts
+                                  ? '—'
+                                  : row.cost_cents == null
+                                    ? 'Incomplete'
+                                    : money(row.cost_cents)}
+                              </td>
+                              <td>{row.from_label}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
+                {canAction('fund') && b.reservation_status !== 'Cancelled' ? (
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => action('fund', bookingVoucherCreditAddDefaults(b.id))}
+                  >
+                    + Voucher or credit
+                  </button>
+                ) : null}
+                {canAction('voucherize') ? (
+                  <details className="booking-tab-plan-more">
+                    <summary>More voucher actions</summary>
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => action('voucherize', { booking_id: b.id })}
+                    >
+                      Voucherize
+                    </button>
+                  </details>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+          {bookingDetailTab === 'documents' ? (
+          <div className="booking-documents-tab">
+            {(() => {
+              const op = b.itinerary?.operational_entry;
+              const docs = visibleBookingDocuments(op);
+              const hiddenDocs = hiddenBookingDocuments(op);
+              const reloadDocuments = async () => {
+                await refresh();
+                await openRecord('booking', b.id, { replaceUrl: true, keepTab: true });
+              };
+              const openCreateInvoice = () => {
+                if (!canSale) {
+                  setError('Create invoice requires sale permission.');
+                  return;
+                }
+                const customerName = person(b.customer_id);
+                setInvoicePreview({
+                  customer_id: b.customer_id,
+                  preview: buildInvoicePreview({
+                    customer_name: customerName,
+                    bookings: [
+                      {
+                        id: b.id,
+                        code: b.code,
+                        summary: b.summary,
+                        product: b.product,
+                        sale: b.sale == null ? null : Number(b.sale),
+                        taxes: b.taxes == null ? null : Number(b.taxes),
+                        charges: Array.isArray(detail.charges) ? detail.charges : [],
+                      },
+                    ],
+                    payment: pickInvoicePaymentReceipt({
+                      payments: (s.payments ?? []).filter(
+                        (pay: R) => pay.party_id === b.customer_id,
+                      ),
+                      payment_accounts: s.paymentAccounts ?? [],
+                    }),
+                  }),
+                });
+              };
+              return (
+                <BookingDocumentsPanel
+                  mode="saved"
+                  historyRows={bookingHistoryRows(
+                    Array.isArray(detail.activity) ? detail.activity : [],
+                    Array.isArray(detail.notes) ? detail.notes : [],
+                  )}
+                  formatWhen={dateTimeLabel}
+                  busy={busy}
+                  canAttach={canAction('booking_attach_file')}
+                  canPrepare={canAction('booking_prepare_itinerary')}
+                  canCreateInvoice={canSale}
+                  files={bookingStoredFiles(op)}
+                  itineraryDrafts={bookingItineraryDrafts(op)}
+                  invoiceDrafts={
+                    Array.isArray(detail.bookingInvoiceDrafts) ? detail.bookingInvoiceDrafts : []
+                  }
+                  onFileSelected={(file) => {
+                    void (async () => {
+                      setBusy(true);
+                      setError('');
+                      try {
+                        const body = new FormData();
+                        body.set('booking_id', b.id);
+                        body.set('file', file);
+                        const response = await fetch('/api/booking-files', {
+                          method: 'POST',
+                          body,
+                        });
+                        const json = await response.json().catch(() => ({}));
+                        if (!response.ok) throw new Error(json.error || 'Could not attach the file');
+                        setToast('File attached on this booking.');
+                        await reloadDocuments();
+                      } catch (e) {
+                        setError((e as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                    })();
+                  }}
+                  onPrepare={() => {
+                    void (async () => {
+                      setBusy(true);
+                      setError('');
+                      try {
+                        await command('booking_prepare_itinerary', { booking_id: b.id });
+                        setToast('Itinerary draft saved. Status Draft.');
+                        await reloadDocuments();
+                      } catch (e) {
+                        setError((e as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                    })();
+                  }}
+                  onCreateInvoice={openCreateInvoice}
+                  documentsListSlot={
+                    <>
+                      {!docs.length ? null : (
+                        <ul className="plain-list">
+                          {docs.map((doc) => (
+                            <li key={doc.id}>
+                              <strong>{doc.label}</strong>
+                              <small>
+                                {' '}
+                                · {bookingDocumentKindLabel(doc.kind)} · {dateLabel(doc.added_on)}
+                              </small>
+                              {doc.url ? (
+                                <div>
+                                  <a href={doc.url} target="_blank" rel="noreferrer">
+                                    Open link
+                                  </a>
+                                </div>
+                              ) : null}
+                              {doc.note ? <small>{doc.note}</small> : null}
+                              {canAction('booking_document_hide') ? (
+                                <button
+                                  type="button"
+                                  className="btn small ghost"
+                                  style={{ marginTop: 6 }}
+                                  disabled={busy}
+                                  onClick={() =>
+                                    action('booking_document_hide', {
+                                      booking_id: b.id,
+                                      document_id: doc.id,
+                                    })
+                                  }
+                                >
+                                  Hide
+                                </button>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {hiddenDocs.length > 0 ? (
+                        <p className="muted" style={{ fontSize: 11, marginTop: 12 }}>
+                          {hiddenDocs.length} hidden document
+                          {hiddenDocs.length === 1 ? '' : 's'} (history kept).
+                        </p>
+                      ) : null}
+                    </>
+                  }
+                />
+              );
+            })()}
+          <details className="booking-tab-plan-more booking-documents-plan-more">
+            <summary>Notes, cancel, related, sources</summary>
+            <div className="heading-actions">
+              {canAction('booking_change') && b.reservation_status !== 'Cancelled' ? (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() =>
+                    action('booking_change', {
+                      booking_id: b.id,
+                      summary: b.summary,
+                      travel_start: b.travel_start,
+                      travel_end: b.travel_end,
+                      supplier_id: b.supplier_id,
+                    })
+                  }
+                >
+                  Record change
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => action('note', { record_type: 'booking', record_id: b.id })}
+              >
+                Add note
+              </button>
+              {canAction('cancel') ? (
+                <button
+                  type="button"
+                  className="btn small danger"
+                  onClick={() => action('cancel', { booking_id: b.id })}
+                >
+                  Cancel
+                </button>
+              ) : null}
+            </div>
+            {s.fulfillmentEnabled ? (
+            <details className="booking-tab-plan-more">
+              <summary>Travel & payment details</summary>
+            <div className="detail-section">
+              <div className="heading-actions">
+                {newButton('Add flight / stay', 'travel_component', {
+                  booking_id: b.id,
+                  travel_start: b.travel_start,
+                  travel_end: b.travel_end,
+                })}
+                {can('manage_funding') &&
+                  newButton('Add cost / payment', 'fulfill', {
+                    booking_id: b.id,
+                    unit: 'money',
+                  })}
+              </div>
                 <div className="section-body">
                   {!detail.travelComponents?.length && (
                     <p>
@@ -2301,7 +5619,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                                     : 'green'
                               }
                             >
-                              {t.status ?? 'Booked'}
+                              {reservationStatusLabel(t.status ?? 'Booked')}
                             </Badge>
                           </div>
                           <h3 className="travel-detail-title">{t.summary}</h3>
@@ -2384,7 +5702,12 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                                   : 'Details'}
                             </dt>
                             <dd>
-                              {t.details.route ||
+                              {(t.product === 'Flight' &&
+                              t.details.trip_type === 'Multi-City' &&
+                              Array.isArray(t.details.segments)
+                                ? flightRouteChain(t.details.segments)
+                                : '') ||
+                                t.details.route ||
                                 t.details.hotel ||
                                 t.details.hotel_name ||
                                 [t.details.origin, t.details.destination]
@@ -2708,404 +6031,332 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                     </article>
                   ))}
                 </div>
-              </Card>
             </div>
-          )}
-          {!!detail.assetAcquisitions?.length && (
+            </details>
+            ) : null}
+            {s.actor.role === 'OWNER' ? (
+              <div className="detail-section">
+                <HistoricalSourceDetails sources={b.itinerary?.historical_sources ?? []} />
+              </div>
+            ) : null}
+          {detail.bookingRelationsEnabled !== false && (
             <div className="detail-section">
-              <Card title="Linked inventory purchases">
+              <Card
+                title="Related bookings"
+                action={
+                  <div className="heading-actions">
+                    {canAction('booking_extra') && b.reservation_status !== 'Cancelled' && (
+                      <button
+                        className="btn small"
+                        onClick={() =>
+                          action('booking_extra', {
+                            booking_id: b.id,
+                            category: 'Other',
+                            trip_shared: true,
+                            date: s.today,
+                          })
+                        }
+                      >
+                        Add shared charge
+                      </button>
+                    )}
+                    {canAction('link_booking') && (
+                      <button
+                        className="btn small"
+                        onClick={() =>
+                          action('link_booking', {
+                            from_booking_id: b.id,
+                            booking_id: b.id,
+                          })
+                        }
+                      >
+                        Link booking
+                      </button>
+                    )}
+                  </div>
+                }
+              >
                 <div className="section-body">
-                  <p>
-                    Acquisition payments remain separate from the cost basis used by this booking.
-                  </p>
-                  {(Array.isArray(detail.assetAcquisitions) ? detail.assetAcquisitions : []).map(
-                    (a: R) => (
-                      <div className="note" key={a.id}>
-                        <button className="btn small" onClick={() => openRecord('asset', a.id)}>
-                          {a.name}
-                        </button>
-                        <p>
-                          {a.seller} · Original acquisition {money(a.cost)} · Payments recorded{' '}
-                          {money(a.paid)} · Balance owed {money(a.due)}
+                  {(detail.bookingRelations ?? []).length ? (
+                    <>
+                      <ul className="plain-list">
+                        {(detail.bookingRelations as R[]).map((edge) => {
+                          const peerId =
+                            edge.from_booking_id === b.id
+                              ? edge.to_booking_id
+                              : edge.from_booking_id;
+                          const peer = (detail.bookingFamily?.nodes ?? []).find(
+                            (n: R) => n.id === peerId,
+                          );
+                          const peerShort = peer ? bookingShortName(peer) : null;
+                          const peerShare = calendarBookingSharePath(peerId);
+                          return (
+                            <li key={edge.id}>
+                              <strong>{edge.kind}</strong>
+                              {' · '}
+                              <button
+                                type="button"
+                                className="btn small ghost"
+                                onClick={() => openRecord('booking', peerId)}
+                              >
+                                {peer?.code || String(peerId).slice(0, 8)}
+                              </button>
+                              {peer?.reservation_status ? (
+                                <small> · {reservationStatusLabel(peer.reservation_status)}</small>
+                              ) : null}
+                              {peerShort ? (
+                                <small title={peer?.summary || undefined}> · {peerShort}</small>
+                              ) : null}
+                              {can('view_sale_price') && (
+                                <span className="money">
+                                  {' '}
+                                  ·{' '}
+                                  {peer?.sale_cents == null
+                                    ? 'Sale unknown'
+                                    : money(peer.sale_cents)}
+                                </span>
+                              )}
+                              {canCosts && (
+                                <span className="money">
+                                  {' '}
+                                  · Cost{' '}
+                                  {peer?.funding_cost_cents == null
+                                    ? 'unknown'
+                                    : money(peer.funding_cost_cents)}
+                                </span>
+                              )}
+                              {edge.note ? <small> · {edge.note}</small> : null}
+                              <div className="heading-actions" style={{ marginTop: 6 }}>
+                                {peerShare ? (
+                                  <button
+                                    type="button"
+                                    className="btn small ghost"
+                                    aria-label="Copy shareable link"
+                                    onClick={() => void copyWorkspacePath(peerShare)}
+                                  >
+                                    Copy link
+                                  </button>
+                                ) : null}
+                                {canAction('unlink_booking') ? (
+                                  <button
+                                    type="button"
+                                    className="btn small ghost"
+                                    onClick={() =>
+                                      action('unlink_booking', { relation_id: edge.id })
+                                    }
+                                  >
+                                    Remove link
+                                  </button>
+                                ) : null}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      {detail.bookingFamily?.nodes?.length > 1 && (
+                        <p className="note" style={{ marginTop: 10 }}>
+                          Family of {detail.bookingFamily.nodes.length}{' '}
+                          {detail.bookingFamily.nodes.length === 1 ? 'booking' : 'bookings'}
+                          {can('view_sale_price')
+                            ? detail.bookingFamily.combined_incomplete
+                              ? ' · Combined sale incomplete (unknown on at least one)'
+                              : detail.bookingFamily.combined_sale_cents != null
+                                ? ` · Combined sale ${money(detail.bookingFamily.combined_sale_cents)}`
+                                : ''
+                            : ''}
+                          {canCosts
+                            ? detail.bookingFamily.combined_cost_incomplete
+                              ? ' · Combined cost incomplete (unknown on at least one)'
+                              : detail.bookingFamily.combined_cost_cents != null
+                                ? ` · Combined cost ${money(detail.bookingFamily.combined_cost_cents)}`
+                                : ''
+                            : ''}
+                          . Money stays on each booking.
                         </p>
-                      </div>
-                    ),
+                      )}
+                    </>
+                  ) : (
+                    <Empty>
+                      No related bookings yet. Link a change, extension, voucher, or same-trip
+                      booking. Money stays per booking.
+                    </Empty>
+                  )}
+                  {(detail.bookingFamily?.trip_shared_charges ?? []).length > 0 && (
+                    <div style={{ marginTop: 12 }}>
+                      <div className="detail-label">Trip shared charges</div>
+                      <ul className="plain-list">
+                        {(detail.bookingFamily.trip_shared_charges as TripSharedCharge[]).map(
+                          (c) => (
+                          <li key={c.id}>
+                            {tripSharedChargeSummary(c)}
+                            {c.effective_on ? (
+                              <small> · {dateLabel(c.effective_on)}</small>
+                            ) : null}
+                            {c.note ? <small> · {c.note}</small> : null}
+                          </li>
+                          ),
+                        )}
+                      </ul>
+                      <small className="muted">
+                        Entered once at trip level; money stays on the posting booking.
+                      </small>
+                    </div>
                   )}
                 </div>
               </Card>
             </div>
           )}
-          {canCosts && (detail.sourceBalances?.length ?? 0) > 0 && (
-            <div className="detail-section">
-              <Card title="Source payments & balances">
-                <div className="section-body">
-                  <p>
-                    Actual allocated payments and current balance for each source on this booking.
-                  </p>
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Source / actual payee</th>
-                          <th>Payments recorded</th>
-                          <th>Current balance</th>
-                          <th>Settlement</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(Array.isArray(detail.sourceBalances) ? detail.sourceBalances : []).map(
-                          (source: R) => (
-                            <tr key={source.party_id}>
-                              <td>{source.name}</td>
-                              <td>{money(source.paid)}</td>
-                              <td>{money(source.due)}</td>
-                              <td>
-                                {source.due < 0
-                                  ? 'Credit / reconciliation'
-                                  : source.due === 0
-                                    ? 'Settled'
-                                    : source.paid > 0
-                                      ? 'Partially paid'
-                                      : 'No payment recorded'}
-                              </td>
-                            </tr>
-                          ),
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          )}
-          {(s.expectedEvents ?? []).some((e: R) => e.booking_id === b.id) && (
-            <div className="detail-section">
-              <Card title="Points rewards & transfers">
-                <div className="section-body expected-events-panel">
-                  <p className="expected-events-intro">
-                    Expected points are tracked separately. Inventory and profit change only on an
-                    actual issuer posting.
-                  </p>
-                  <div className="expected-events-list">
-                    {(s.expectedEvents ?? [])
-                      .filter((e: R) => e.booking_id === b.id)
-                      .map((e: R) => {
-                        const status = String(e.status || 'Pending');
-                        const statusClass = status.toLowerCase().replace(/\s+/g, '-');
-                        const expectedQty =
-                          e.quantity_expected !== null && e.quantity_expected !== undefined
-                            ? Number(e.quantity_expected).toLocaleString()
-                            : null;
-                        const actualQty =
-                          e.quantity_actual !== null && e.quantity_actual !== undefined
-                            ? Number(e.quantity_actual).toLocaleString()
-                            : null;
-                        return (
-                          <article className="expected-event-card" key={e.id}>
-                            <div className="expected-event-card-main">
-                              <div className="expected-event-identity">
-                                <div className="expected-event-title-row">
-                                  <strong>{e.kind}</strong>
-                                  <span
-                                    className={`expected-event-status is-${statusClass}`}
-                                  >
-                                    {status}
-                                  </span>
-                                </div>
-                                {e.reference ? (
-                                  <span className="expected-event-ref">{e.reference}</span>
-                                ) : null}
-                              </div>
-                              <div className="expected-event-metrics">
-                                <div className="expected-event-metric">
-                                  <span className="detail-label">Expected</span>
-                                  <strong>
-                                    {expectedQty ?? 'Unknown'}
-                                    <small>points</small>
-                                  </strong>
-                                </div>
-                                <div className="expected-event-metric">
-                                  <span className="detail-label">Received</span>
-                                  <strong className={actualQty ? '' : 'is-empty'}>
-                                    {actualQty ?? '—'}
-                                    {actualQty ? <small>points</small> : null}
-                                  </strong>
-                                </div>
-                              </div>
-                            </div>
-                            {can('manage_assets') &&
-                              !['Denied', 'Reversed'].includes(status) && (
-                                <div className="expected-event-card-actions">
-                                  <button
-                                    className="btn small"
-                                    onClick={() =>
-                                      action('update_expected_event', { event_id: e.id })
-                                    }
-                                  >
-                                    Record issuer result
-                                  </button>
-                                </div>
-                              )}
-                          </article>
-                        );
-                      })}
-                  </div>
-                </div>
-              </Card>
-            </div>
-          )}
-          {(canCommissions || canRefunds) && (
-            <div className="detail-section">
-              <Card
-                title="Commissions, referrals & refunds"
-                action={
-                  canAction('commission') &&
-                  newButton('Add commission', 'commission', { booking_id: b.id })
-                }
-              >
-                <div className="section-body">
-                  {(() => {
-                    const primaryExpected = expectedCommissionDisplay(
-                      b.itinerary?.operational_entry?.commission,
-                    );
-                    const secondaryExpected = expectedCommissionDisplay(
-                      b.itinerary?.operational_entry?.secondary_commission,
-                    );
-                    const recorded = s.commissions.filter((r: R) => r.booking_id === b.id);
-                    const showExpectedSnapshot =
-                      recorded.length === 0 &&
-                      (primaryExpected.status !== 'none' || secondaryExpected.status !== 'none');
-                    return showExpectedSnapshot ? (
-                      <ul className="plain-list commission-expected-snapshot">
-                        {primaryExpected.status !== 'none' && (
-                          <li>
-                            <strong>{expectedCommissionPanelLabel('primary')}</strong>
-                            {' · '}
-                            {primaryExpected.status === 'unknown'
-                              ? 'Unknown'
-                              : primaryExpected.amount != null
-                                ? money(primaryExpected.amount)
-                                : 'Amount TBD'}
-                            <small>
-                              Expected on booking. Not a recorded receivable yet. Received: none.
-                            </small>
-                          </li>
-                        )}
-                        {secondaryExpected.status !== 'none' && (
-                          <li>
-                            <strong>{expectedCommissionPanelLabel('secondary')}</strong>
-                            {' · '}
-                            {secondaryExpected.status === 'unknown'
-                              ? 'Unknown'
-                              : secondaryExpected.amount != null
-                                ? money(secondaryExpected.amount)
-                                : 'Amount TBD'}
-                            <small>
-                              Expected on booking. Not a recorded receivable yet. Received: none.
-                            </small>
-                          </li>
-                        )}
-                      </ul>
-                    ) : null;
-                  })()}
-                  <ul className="plain-list">
-                    {s.commissions
-                      .filter((r: R) => r.booking_id === b.id)
-                      .map((r: R) => {
-                        const siblings = s.commissions.filter((x: R) => x.booking_id === b.id);
-                        return (
-                        <li key={r.id}>
-                          {receivableCommissionLabel(
-                            r,
-                            b.itinerary?.operational_entry,
-                            siblings,
-                          )}{' '}
-                          · via {r.collector ?? r.payer} · Expected{' '}
-                          {money(Number(r.gross) - Number(r.retained))} · Received{' '}
-                          {money(r.received)}{' '}
-                          <button
-                            className="btn small"
-                            onClick={() => action('commission_receipt', { commission_id: r.id })}
-                          >
-                            Allocate receipt
-                          </button>
-                        </li>
-                        );
-                      })}
-                    {s.referrals
-                      .filter((r: R) => r.booking_id === b.id)
-                      .map((r: R) => (
-                        <li key={r.id}>
-                          Referring-org commission payable · {r.referrer}
-                          {b.referring_organization_name
-                            ? ` · ${b.referring_organization_name}`
-                            : ''}{' '}
-                          · Expected {money(r.expected_due)} · Earned {money(r.accrued)} · Paid{' '}
-                          {money(r.paid)} · Outstanding {money(r.outstanding)}
-                          <small>
-                            {r.reason} · {r.status}
-                          </small>
-                          <button
-                            className="btn small"
-                            disabled={!can('manage_commissions') || !(r.payable_now > 0)}
-                            onClick={() => action('pay_referral', { referral_id: r.id })}
-                          >
-                            Record payout
-                          </button>
-                          {can('manage_commissions') &&
-                            s.payableTermsEnabled &&
-                            r.active !== false && (
-                              <button
-                                className="btn small ghost"
-                                onClick={() =>
-                                  action('revise_referral', {
-                                    ...r,
-                                    referral_id: r.id,
-                                    basis: r.calculation === 'fixed' ? 'fixed' : 'percentage',
-                                  })
-                                }
-                              >
-                                Correct terms
-                              </button>
-                            )}
-                        </li>
-                      ))}
-                    {s.refunds
-                      .filter((r: R) => r.booking_id === b.id)
-                      .map((r: R) => (
-                        <li key={r.id}>
-                          Refund · Expected {refundValue(r, r.supplier_expected)} · Received{' '}
-                          {refundValue(r, r.received)} · Customer due {money(r.customer_due)}{' '}
-                          <small>Supplier return form: {r.received_forms || 'Not received'}</small>
-                          <button
-                            className="btn small"
-                            disabled={
-                              !canAction('receive_refund') ||
-                              Number(r.received) >= Number(r.supplier_expected)
-                            }
-                            hidden={Number(r.received) >= Number(r.supplier_expected)}
-                            onClick={() => action('receive_refund', { refund_id: r.id })}
-                          >
-                            Receive
-                          </button>{' '}
-                          <button
-                            className="btn small"
-                            disabled={
-                              !canAction('pay_refund') ||
-                              Number(r.paid) + Number(r.handed_over ?? 0) >= Number(r.customer_due)
-                            }
-                            hidden={
-                              Number(r.paid) + Number(r.handed_over ?? 0) >= Number(r.customer_due)
-                            }
-                            onClick={() => action('pay_refund', { refund_id: r.id })}
-                          >
-                            Pay customer
-                          </button>
-                        </li>
-                      ))}
-                  </ul>
-                  {(() => {
-                    const empty = bookingCommissionsEmptyMessage({
-                      hasRecordedReceivable: s.commissions.some((r: R) => r.booking_id === b.id),
-                      hasReferral: s.referrals.some((r: R) => r.booking_id === b.id),
-                      hasRefund: s.refunds.some((r: R) => r.booking_id === b.id),
-                      hasExpectedOnBooking: hasExpectedCommissionOnBooking(
-                        b.itinerary?.operational_entry,
-                      ),
-                    });
-                    return empty ? <Empty>{empty}</Empty> : null;
-                  })()}
-                </div>
-              </Card>
-            </div>
-          )}
-          <div className="grid-2">
-            {s.actor.role === 'OWNER' && (
-              <HistoricalSourceDetails sources={b.itinerary?.historical_sources ?? []} />
-            )}
-            <Card title="Itinerary versions">
-              <div className="section-body">
-                {(Array.isArray(detail.revisions) ? detail.revisions : []).map((r: R) => (
-                  <details
-                    className="optional-section"
-                    key={r.id}
-                    style={{ margin: '12px 0', fontSize: 12 }}
-                  >
-                    <summary>
-                      Itinerary version {r.revision} · {dateLabel(r.created_at)}
-                    </summary>
-                    <p style={{ marginTop: 10 }}>
-                      {r.snapshot.summary} · {r.snapshot.travel_start} – {r.snapshot.travel_end}
-                    </p>
-                    <pre style={{ whiteSpace: 'pre-wrap' }}>
-                      {JSON.stringify(r.snapshot.itinerary, null, 2)}
-                    </pre>
-                  </details>
-                ))}
-                <p className="muted" style={{ fontSize: 11, marginTop: 18 }}>
-                  Itinerary versions retain the previously saved travel details and confirmations.
-                </p>
-              </div>
-            </Card>
-            <Card title="Notes & Activity">
-              {[
-                ...(Array.isArray(detail.activity) ? detail.activity : []).filter(
-                  (a: R) => a.kind !== 'note',
-                ),
-                ...(Array.isArray(detail.notes) ? detail.notes : []).map((n: R) => ({
-                  ...n,
-                  id: `note:${n.id}`,
-                  kind: 'Shared note',
-                  shared_note: n.body,
-                })),
-              ]
-                .sort(
-                  (a: R, b: R) =>
-                    new Date(a.created_at).getTime() - new Date(b.created_at).getTime() ||
-                    a.id.localeCompare(b.id),
-                )
-                .map((a: R) => (
-                  <div className="activity" key={a.id}>
-                    <span className="activity-dot" />
-                    <div>
-                      {a.summary || pretty(a.kind)}
-                      <p>
-                        {new Date(a.created_at).toLocaleString()} · {a.actor_name ?? a.actor}
-                      </p>
-                      {a.shared_note && <p style={{ whiteSpace: 'pre-wrap' }}>{a.shared_note}</p>}
-                      {a.reason && <p>{a.reason}</p>}
-                      {s.actor.role === 'OWNER' && !a.shared_note && (
-                        <details style={{ marginTop: 8 }}>
-                          <summary>View saved event</summary>
-                          <pre style={{ maxWidth: 350, overflow: 'auto', fontSize: 10 }}>
-                            {JSON.stringify(
-                              { before: a.before_value, after: a.after_value },
-                              null,
-                              2,
-                            )}
-                          </pre>
-                        </details>
-                      )}
-                    </div>
-                  </div>
-                ))}
-            </Card>
+          </details>
+          {/* booking-documents-tab-end */}
           </div>
+          ) : null}
+          </div>
+          <details className="booking-view-messages muted" style={{ marginTop: 16 }}>
+            <summary>Messages</summary>
+            <div className="detail-section" style={{ marginTop: 10 }}>
+              <MessagesPanel
+                connected={Boolean(detail.communication?.connected)}
+                messages={
+                  Array.isArray(detail.communication?.messages)
+                    ? detail.communication.messages
+                    : []
+                }
+                drafts={
+                  Array.isArray(detail.communication?.drafts)
+                    ? detail.communication.drafts
+                    : []
+                }
+                notes={(Array.isArray(detail.notes) ? detail.notes : []).filter((n: R) =>
+                  isInternalCommunicationNote(String(n.body || '')),
+                )}
+                fixedBookingId={String(b.id)}
+                bookingChoices={[
+                  {
+                    id: String(b.id),
+                    label: String(b.code || b.summary || 'This booking'),
+                  },
+                ]}
+                busy={busy}
+                onOpenBooking={(id) => void openBookingEntryShell(id, { depth: 'simple' })}
+                onLogNote={async (body) => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    const built = buildInternalNote({
+                      record_type: 'booking',
+                      record_id: String(b.id),
+                      body,
+                    });
+                    await command('note', {
+                      record_type: built.record_type,
+                      record_id: built.record_id,
+                      body: built.body,
+                    });
+                    setToast('Internal note saved.');
+                    await refresh();
+                    await openRecord('booking', String(b.id), {
+                      replaceUrl: true,
+                      keepTab: true,
+                    });
+                  } catch (err) {
+                    setError((err as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                onSaveDraft={async (bookingId, body) => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    await command('booking_message_draft', {
+                      booking_id: bookingId,
+                      body,
+                    });
+                    setToast('Draft saved on this booking.');
+                    await refresh();
+                    await openRecord('booking', String(b.id), {
+                      replaceUrl: true,
+                      keepTab: true,
+                    });
+                  } catch (err) {
+                    setError((err as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                onCreateTask={async (bookingId, title, messageId) => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    const task = taskFromMessage({
+                      booking_id: bookingId,
+                      title,
+                      message_id: messageId,
+                    });
+                    await command('task', {
+                      title: task.title,
+                      record_type: task.record_type,
+                      record_id: task.record_id,
+                      notes: task.notes,
+                      priority: task.priority,
+                    });
+                    setToast('To-do saved on this booking.');
+                    await refresh();
+                    await openRecord('booking', String(b.id), {
+                      replaceUrl: true,
+                      keepTab: true,
+                    });
+                  } catch (err) {
+                    setError((err as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            </div>
+          </details>
         </>
       );
       }
     } else if (selected.type === 'asset') {
       const a = detail.asset;
+      const cap1Credit = a.kind === 'Capital One credit';
+      const creditVoided = a.credit_status === 'voided' || a.credit_voided;
+      const voucherAsset = isVoucherAsset(a.kind);
+      const voucherStatus = a.voucher_status as string | null | undefined;
+      const voucherTerminal =
+        voucherStatus === 'expired' || voucherStatus === 'sold' || voucherStatus === 'used';
+      const tradeStatus = parseTradeStatus(a.restrictions);
+      const tradeMissing = parseTradeToComplete(a.restrictions);
+      const sourceBookingLabel = assetSourceBookingLabel({
+        code: detail.source_booking?.code,
+        summary: detail.source_booking?.summary,
+        id: a.source_booking_id,
+      });
       view = (
         <>
-          <button className="back" onClick={() => setSelected(null)}>
+          <button className="back" onClick={closeRecord}>
             <ChevronLeft size={14} />
-            Back to {page === 'Bookings' ? 'Transactions' : page}
+            Back to {page}
           </button>
           {heading(
             a.name,
             `${a.kind} · ${a.issuer} · ${a.ownership}`,
-            <Badge>{a.ownership}</Badge>,
+            <>
+              {tradeStatus ? (
+                <Badge tone="green">{tradeStatusLabel(tradeStatus)}</Badge>
+              ) : null}
+              {tradeMissing.length ? (
+                <Badge tone="amber">To complete</Badge>
+              ) : null}
+              {cap1Credit && a.credit_status ? (
+                <Badge tone={creditVoided ? 'amber' : 'green'}>{a.credit_status}</Badge>
+              ) : null}
+              {voucherAsset && voucherStatus ? (
+                <Badge tone={voucherTerminal ? 'amber' : 'green'}>{voucherStatus}</Badge>
+              ) : null}
+              <Badge>{a.ownership}</Badge>
+            </>,
           )}
           <div className="metrics">
             <Metric
@@ -3120,40 +6371,161 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
               }
               icon={Ticket}
             />
+            {isPoints(a) &&
+              (() => {
+                const batch = pointsBatchSummary({
+                  remaining: a.balance == null ? null : Number(a.balance),
+                  remaining_basis_cents:
+                    a.remaining_basis == null ? null : Number(a.remaining_basis),
+                  opening:
+                    a.opening_quantity == null ? null : Number(a.opening_quantity),
+                });
+                return (
+                  <Metric
+                    label="Batch used / rate"
+                    value={pointsBatchListLabel(batch, (n) => n.toLocaleString('en-US'))}
+                    foot="Plan: cost stays on this batch. Unknown opening or basis stays Incomplete."
+                    icon={Coins}
+                  />
+                );
+              })()}
             <Metric
               label="Remaining cost basis"
               value={money(a.remaining_basis)}
               foot="Exact acquisition-lot basis"
               icon={Landmark}
             />
+            {cap1Credit && detail.credit_profile ? (
+              <Metric
+                label="Cap1 profile balance"
+                value={
+                  detail.credit_profile_balance?.incomplete
+                    ? 'Incomplete'
+                    : money(detail.credit_profile_balance?.balance_cents)
+                }
+                foot={`${detail.credit_profile.name}${
+                  detail.credit_profile_balance?.credit_count != null
+                    ? ` · ${countLabel(detail.credit_profile_balance.credit_count, 'credit')}`
+                    : ''
+                }`}
+                icon={CreditCard}
+              />
+            ) : null}
           </div>
+          {cap1Credit ? (
+            <Card title="Cap1 credit">
+              <div className="section-body">
+                <p>
+                  Status: <strong>{a.credit_status || 'Unknown'}</strong>
+                  {a.source_booking_id ? (
+                    <>
+                      {' '}
+                      · Source booking: <strong>{sourceBookingLabel || '—'}</strong>
+                      <button
+                        type="button"
+                        className="btn small ghost"
+                        style={{ marginLeft: 8 }}
+                        onClick={() => openRecord('booking', a.source_booking_id)}
+                      >
+                        Open booking
+                      </button>
+                    </>
+                  ) : (
+                    <> · Source booking missing</>
+                  )}
+                </p>
+                <p>
+                  Account profile:{' '}
+                  <strong>{detail.credit_profile?.name || 'Not linked'}</strong>
+                  {detail.credit_profile?.provider
+                    ? ` · ${detail.credit_profile.provider}`
+                    : null}
+                </p>
+              </div>
+            </Card>
+          ) : null}
+          {voucherAsset ? (
+            <Card title="Voucher status">
+              <div className="section-body">
+                <p>
+                  Status: <strong>{voucherStatus || 'Unknown'}</strong>
+                  <span className="muted">
+                    {' '}
+                    · Plan: held → partly used → used | sold | expired
+                  </span>
+                </p>
+              </div>
+            </Card>
+          ) : null}
           <div className="detail-actions">
-            <button className="btn primary" onClick={() => action('fund', { asset_id: a.id })}>
-              Use for booking
+            <button
+              className="btn"
+              onClick={async () => {
+                const path = workspaceRecordUrl('asset', a.id);
+                await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+                setToast('Asset link copied');
+              }}
+            >
+              <Copy size={13} />
+              Copy link
             </button>
+            {!creditVoided && (
+              <button className="btn primary" onClick={() => action('fund', { asset_id: a.id })}>
+                Use for booking
+              </button>
+            )}
             {can('manage_assets') && (
               <button
                 className="btn"
-                onClick={() => action('revise_asset', { ...a, asset_id: a.id })}
+                onClick={() =>
+                  action('revise_asset', {
+                    ...a,
+                    asset_id: a.id,
+                    expiry_rule: parseExpiryRuleFromRestrictions(a.restrictions) || '',
+                  })
+                }
               >
                 Edit asset details
               </button>
             )}
-            <button className="btn" onClick={() => action('sell_asset', { asset_id: a.id })}>
-              Sell asset
-            </button>
-            <button
-              className="btn"
-              onClick={() => action('transfer_asset', { sending_asset_id: a.id })}
-            >
-              Transfer value
-            </button>
-            <button className="btn" onClick={() => action('convert_asset', { asset_id: a.id })}>
-              Convert into new asset
-            </button>
-            <button className="btn" onClick={() => action('expire_asset', { asset_id: a.id })}>
-              Record expiration
-            </button>
+            {!creditVoided && (
+              <button className="btn" onClick={() => action('sell_asset', { asset_id: a.id })}>
+                Sell asset
+              </button>
+            )}
+            {!creditVoided && (
+              <button
+                className="btn"
+                onClick={() => action('transfer_asset', { sending_asset_id: a.id })}
+              >
+                Transfer value
+              </button>
+            )}
+            {!creditVoided && (
+              <button className="btn" onClick={() => action('convert_asset', { asset_id: a.id })}>
+                Convert into new asset
+              </button>
+            )}
+            {can('manage_assets') && canExpireAsset(a) && (
+              <button
+                className="btn"
+                title={expireAssetLossLabel(
+                  a.remaining_basis == null ? null : Number(a.remaining_basis),
+                  money,
+                )}
+                onClick={() => action('expire_asset', buildExpireAssetDefaults(a))}
+              >
+                Expire unused (loss)
+              </button>
+            )}
+            {cap1Credit && can('manage_assets') && !creditVoided && Number(a.balance) > 0 && (
+              <button
+                className="btn"
+                onClick={() => action('void_credit', { asset_id: a.id })}
+              >
+                Void unused credit
+              </button>
+            )}
             <button
               className="btn"
               onClick={() => action('pay_asset_purchase', { asset_id: a.id })}
@@ -3167,6 +6539,51 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
               Add note
             </button>
           </div>
+          {detail.chain?.steps?.length ? (
+            <div className="detail-section">
+              <Card title="Voucher / credit chain">
+                <div className="section-body">
+                  {detail.chain.incomplete ? (
+                    <p className="note">Some chain amounts are unknown — result is incomplete.</p>
+                  ) : null}
+                  <ul className="plain-list asset-chain-list">
+                    {detail.chain.steps.map((step: R, i: number) => (
+                      <li key={`${step.kind}-${i}`}>
+                        <strong>{step.label}</strong>
+                        {step.date ? <small> · {dateLabel(step.date)}</small> : null}
+                        {step.note ? <small> · {step.note}</small> : null}
+                        {step.amount_cents != null ? (
+                          <span className="money"> · {money(step.amount_cents)}</span>
+                        ) : step.kind === 'net' || step.kind === 'price_match' ? (
+                          <span className="money"> · Unknown</span>
+                        ) : null}
+                        <div className="heading-actions" style={{ marginTop: 6 }}>
+                          {step.booking_id ? (
+                            <button
+                              type="button"
+                              className="btn small ghost"
+                              onClick={() => openRecord('booking', step.booking_id)}
+                            >
+                              Open booking
+                            </button>
+                          ) : null}
+                          {step.asset_id && step.asset_id !== a.id ? (
+                            <button
+                              type="button"
+                              className="btn small ghost"
+                              onClick={() => openRecord('asset', step.asset_id)}
+                            >
+                              Open asset
+                            </button>
+                          ) : null}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Card>
+            </div>
+          ) : null}
           <div className="detail-section">
             <Card title="Asset ledger">
               <div className="table-wrap">
@@ -3228,46 +6645,179 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                       </small>
                     </li>
                   ))}
-                  {detail.sales.map((sale: R) => (
-                    <li key={sale.id}>
-                      Sold to {sale.buyer} · Proceeds {money(sale.proceeds)} · Received{' '}
-                      {money(sale.received)}
-                      {Number(sale.received) < Number(sale.proceeds) && (
-                        <button
-                          className="btn small"
-                          style={{ marginTop: 9 }}
-                          onClick={() => action('receive_asset_sale', { sale_id: sale.id })}
-                        >
-                          Record sale receipt
-                        </button>
-                      )}
-                    </li>
-                  ))}
+                  {detail.sales.map((sale: R) => {
+                    const econ = assetSaleEconomics({
+                      quantity: sale.quantity,
+                      proceeds: sale.proceeds,
+                      basis: sale.basis,
+                      face_cents: a.kind === 'Voucher' || /voucher/i.test(String(a.kind || ''))
+                        ? a.opening ?? a.balance
+                        : null,
+                    });
+                    return (
+                      <li key={sale.id}>
+                        Sold to {sale.buyer}
+                        {econ.quantity != null ? (
+                          <>
+                            {' · '}
+                            {assetQuantity(a, econ.quantity)}
+                          </>
+                        ) : null}
+                        {' · '}
+                        Proceeds{' '}
+                        {econ.proceeds_cents == null ? 'Unknown' : money(econ.proceeds_cents)}
+                        {' · '}
+                        Cost{' '}
+                        {econ.cost_cents == null ? 'Unknown' : money(econ.cost_cents)}
+                        {' · '}
+                        {econ.incomplete || econ.gain_loss_cents == null ? (
+                          <strong>Incomplete</strong>
+                        ) : (
+                          <>
+                            <strong>
+                              {econ.result_label} {money(Math.abs(econ.gain_loss_cents))}
+                            </strong>
+                            {econ.sold_below_face ? (
+                              <small> · sold below face value</small>
+                            ) : null}
+                          </>
+                        )}
+                        <small style={{ display: 'block', marginTop: 4 }}>
+                          Received {money(sale.received)}
+                        </small>
+                        {Number(sale.received) < Number(sale.proceeds) && (
+                          <button
+                            className="btn small"
+                            style={{ marginTop: 9 }}
+                            onClick={() => action('receive_asset_sale', { sale_id: sale.id })}
+                          >
+                            Record sale receipt
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             </Card>
             <Card title="Source & restrictions">
               <div className="section-body">
-                <p>Holder: {person(a.holder_id)}</p>
+                <p>
+                  {isTravelerLockedVoucher(a)
+                    ? voucherLockDisplayLabel(person(a.holder_id))
+                    : cap1Credit
+                      ? `Holder: ${
+                          cap1CreditHolderLabel({
+                            holderName: a.holder_id ? person(a.holder_id) : '',
+                            profileName: detail.credit_profile?.name,
+                          }) || '—'
+                        }`
+                      : `Holder: ${person(a.holder_id)}`}
+                </p>
                 <p className="subtitle">Seller: {person(a.seller_id)}</p>
+                {pointsOwningAccountLabel(detail.owning_account) ? (
+                  <p className="subtitle">
+                    Owning account: {pointsOwningAccountLabel(detail.owning_account)}
+                  </p>
+                ) : /point|mile/i.test(String(a.kind || '')) ? (
+                  <p className="subtitle">Owning account: Not linked</p>
+                ) : null}
                 <p className="subtitle">
                   {a.expires_on ? `Expires ${dateLabel(a.expires_on)}` : 'No expiration recorded'}
                 </p>
+                {parseExpiryRuleFromRestrictions(a.restrictions) ? (
+                  <p className="subtitle">
+                    Expiry rule: {parseExpiryRuleFromRestrictions(a.restrictions)}
+                  </p>
+                ) : null}
+                {pointsBatchSourceLabel(
+                  parsePointsBatchSourceFromRestrictions(a.restrictions),
+                ) ? (
+                  <p className="subtitle">
+                    Points source:{' '}
+                    {pointsBatchSourceLabel(
+                      parsePointsBatchSourceFromRestrictions(a.restrictions),
+                    )}
+                  </p>
+                ) : null}
                 <p className="subtitle">{a.restrictions || 'No restrictions recorded'}</p>
+                {tradeStatus && (
+                  <p className="subtitle">
+                    Trade status: <strong>{tradeStatusLabel(tradeStatus)}</strong>
+                    <span className="muted"> · Plan: offered · agreed · paid · delivered</span>
+                  </p>
+                )}
+                {tradeMissing.length ? (
+                  <p className="subtitle">
+                    To complete: <strong>{tradeMissing.join(' · ')}</strong>
+                    <span className="muted"> · not a warning — layer-1 already saved</span>
+                  </p>
+                ) : null}
                 {a.source_booking_id && (
                   <button
                     className="btn ghost"
                     style={{ marginTop: 15 }}
                     onClick={() => openRecord('booking', a.source_booking_id)}
                   >
-                    Source booking <ArrowRight size={12} />
+                    Source booking{sourceBookingLabel ? `: ${sourceBookingLabel}` : ''}{' '}
+                    <ArrowRight size={12} />
                   </button>
                 )}
                 {detail.notes.map((n: R) => (
                   <div className="note" key={n.id}>
                     {n.body}
+                    <button
+                      type="button"
+                      className="btn small ghost"
+                      style={{ marginLeft: 8 }}
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        try {
+                          await command('note_hide', { note_id: n.id });
+                          await refresh();
+                          setToast('Note hidden. Restore from Recently hidden.');
+                        } catch (err) {
+                          setError((err as Error).message);
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      Hide
+                    </button>
                   </div>
                 ))}
+                {(detail.notesHidden ?? []).length > 0 && (
+                  <div style={{ marginTop: 12 }}>
+                    <h4 className="money-back-subhead">Recently hidden</h4>
+                    {(detail.notesHidden as R[]).map((n) => (
+                      <div className="note" key={n.id}>
+                        <span>{String(n.body || 'Note').slice(0, 80)}</span>
+                        <button
+                          type="button"
+                          className="btn small"
+                          style={{ marginLeft: 8 }}
+                          disabled={busy}
+                          onClick={async () => {
+                            setBusy(true);
+                            try {
+                              await command('note_restore', { note_id: n.id });
+                              await refresh();
+                              setToast('Note restored.');
+                            } catch (err) {
+                              setError((err as Error).message);
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        >
+                          Restore
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </Card>
           </div>
@@ -3282,6 +6832,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             s.travelerLinks.some((t: R) => t.booking_id === b.id && t.person_id === p.id),
         );
       const pp = s.payments.filter((r: R) => r.party_id === p.id && r.direction === 'customer');
+      const heldCredit = heldCustomerCreditCents(pp, p.id);
       const isSource =
         p.roles.some((role: string) =>
           ['seller', 'supplier', 'source', 'partner'].includes(role),
@@ -3295,17 +6846,78 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         debit: Number(r.debit),
         credit: Number(r.credit),
       }));
+      const paySummary =
+        (canPay || canSale) && p.roles.includes('customer')
+          ? customerPaymentsForParty(
+              paymentRows,
+              p.id,
+              Array.isArray(s.customerPaymentAllocations) ? s.customerPaymentAllocations : [],
+              cardFeeCentsByPaymentId(
+                Array.isArray(s.customerPaymentCardFees) ? s.customerPaymentCardFees : [],
+              ),
+            )
+          : null;
+      const personDupPeers = paySummary
+        ? possibleDuplicatePaymentPeers(
+            paymentRows.filter((r: R) => r.party_id === p.id && r.direction === 'customer'),
+          )
+        : null;
       let running = 0;
       view = (
         <>
-          <button className="back" onClick={() => setSelected(null)}>
+          <button className="back" onClick={closeRecord}>
             <ChevronLeft size={14} />
-            Back to {page === 'Bookings' ? 'Transactions' : page}
+            Back to {page}
           </button>
           {heading(
             p.name,
-            `${pretty(p.kind)} · ${p.email || p.phone || 'No contact information'}`,
-            <Badge>{(p.roles ?? []).join(' · ') || p.kind}</Badge>,
+            `${pretty(p.kind)} · ${personContactSubtitle(p)}`,
+            <>
+              <Badge>{(p.roles ?? []).join(' · ') || p.kind}</Badge>
+              {p.kind === 'company' &&
+              companyMergedBadgeLabel(companyMergeHistoryLength(p.details)) ? (
+                <Badge tone="green">
+                  {companyMergedBadgeLabel(companyMergeHistoryLength(p.details))}
+                </Badge>
+              ) : null}
+            </>,
+          )}
+          {p.kind === 'company' &&
+          companyAlsoKnownAsLabel(companySearchAliases(p.details)) ? (
+            <p className="company-also-known-as muted">
+              {companyAlsoKnownAsLabel(companySearchAliases(p.details))}
+            </p>
+          ) : null}
+          {Array.isArray(p.details?.merge_history) && p.details.merge_history.length > 0 && (
+            <p className="note">
+              Merged into this record:{' '}
+              {(p.details.merge_history as Array<{ merged_name?: string; date?: string }>)
+                .map((m) =>
+                  m.merged_name
+                    ? `${m.merged_name}${m.date ? ` (${m.date})` : ''}`
+                    : null,
+                )
+                .filter(Boolean)
+                .join('; ') || 'prior duplicates'}
+              .
+            </p>
+          )}
+          {p.roles.includes('referrer') && (
+            <p className="note">
+              Referrer default share:{' '}
+              {formatReferralRateLabel(partyReferralRateBps(p))} of profit (edit profile to
+              change; blank stays Unknown).
+            </p>
+          )}
+          {partyStandingDeals(p).length > 0 && (
+            <p className="note">
+              Standing deals (seed onto matching new bookings):{' '}
+              {partyStandingDeals(p)
+                .filter((d) => d.active)
+                .map((d) => formatStandingDealLabel(d))
+                .join('; ') || 'none active'}
+              . Cadence ☐ Owner-open — expected Money Back only.
+            </p>
           )}
           {p.details?.test_reference_only && (
             <div className="note">
@@ -3313,20 +6925,15 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
               names/relationships are not approved live identities.
             </div>
           )}
-          <div className="detail-actions">
-            <button
-              className="btn"
-              onClick={() =>
-                action('edit_party', {
-                  ...p,
-                  party_id: p.id,
-                  roles: p.roles.join(', '),
-                  travel_rules: p.details?.travel_rules ?? '',
-                })
-              }
-            >
-              Edit profile / rules
-            </button>
+          <div className="detail-actions person-detail-actions">
+            {canAction('edit_party') ? (
+              <button
+                className="btn primary"
+                onClick={() => action('edit_party', editPartyContactDefaults(p))}
+              >
+                Edit contact
+              </button>
+            ) : null}
             <button
               className="btn"
               onClick={() =>
@@ -3355,200 +6962,381 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
               <Plus size={14} />
               New booking
             </button>
-            {canPay && (p.roles.includes('customer') || !canPayAsSeller) && (
+            {canPay && p.roles.includes('customer') ? (
+              <button
+                className="btn"
+                onClick={() => openMoneyCameIn({ party_id: String(p.id) })}
+              >
+                Money came in
+              </button>
+            ) : null}
+            {canPay && !p.roles.includes('customer') && !canPayAsSeller ? (
               <button className="btn" onClick={() => action('payment', { party_id: p.id })}>
                 Add payment
               </button>
-            )}
-            {canPayAsSeller && can('manage_funding') && (
+            ) : null}
+            {canPayAsSeller && can('manage_funding') ? (
               <button
                 className="btn"
                 onClick={() => action('payment', { party_id: p.id, direction: 'supplier' })}
               >
                 Pay seller / supplier
               </button>
-            )}
-            <button
-              className="btn"
-              onClick={() =>
-                action(
-                  'relationship',
-                  p.kind === 'person' ? { person_id: p.id } : { group_id: p.id },
-                )
-              }
-            >
-              Link family / company
-            </button>
-            <button
-              className="btn"
-              onClick={() => action('note', { record_type: 'party', record_id: p.id })}
-            >
-              Add note
-            </button>
-            {p.kind === 'person' && can('view_traveler_sensitive') && (
-              <button
-                className="btn"
-                onClick={() => action('traveler', { ...detail.privateData, person_id: p.id })}
-              >
-                Edit traveler details
-              </button>
-            )}
-            <button
-              className="btn"
-              onClick={async () => {
-                const names =
-                  p.kind === 'family'
-                    ? members
-                        .filter((r: R) => r.group_id === p.id)
-                        .map((r: R) => person(r.person_id))
-                        .join('\n')
-                    : p.name;
-                await navigator.clipboard.writeText(names);
-                setToast('Names copied. Sensitive details omitted.');
-              }}
-            >
-              <Copy size={13} />
-              Copy {p.kind === 'family' ? 'family' : 'name'}
-            </button>
-            {detail.privateData && (
-              <button
-                className="btn"
-                onClick={async () => {
-                  const v = detail.privateData;
-                  await navigator.clipboard.writeText(
-                    `${v.last_name}, ${v.legal_first} ${v.middle_name ?? ''}\n${v.dob ? 'DOB: ' + v.dob + '\n' : ''}${v.ktn ? 'KTN: ' + v.ktn + '\n' : ''}${v.memberships.map((m: R) => `${m.program}: ${m.number}`).join('\n')}`,
-                  );
-                  setToast('Saved traveler details copied.');
-                }}
-              >
-                <Copy size={13} />
-                Copy booking details (sensitive)
-              </button>
-            )}
-          </div>
-          <div className="grid-2">
-            <Card title="Relationships & preferences">
-              <div className="section-body">
-                {members.length ? (
-                  members.map((r: R) => (
+            ) : null}
+            <details className="action-menu person-more-actions">
+              <summary className="btn">More</summary>
+              <div className="action-menu-panel">
+                <div className="action-menu-group">
+                  <strong>Profile</strong>
+                  <button
+                    className="btn"
+                    onClick={() =>
+                      action('edit_party', {
+                        ...p,
+                        party_id: p.id,
+                        roles: p.roles.join(', '),
+                        travel_rules: p.details?.travel_rules ?? '',
+                        title: 'Edit profile / rules',
+                        reason: 'Update profile / rules',
+                      })
+                    }
+                  >
+                    Edit profile / rules
+                  </button>
+                  {(p.kind === 'person' || p.kind === 'company') && canAction('merge_party') ? (
                     <button
-                      key={r.id}
-                      className="note"
-                      style={{ display: 'block', width: '100%', textAlign: 'left' }}
+                      className="btn"
                       onClick={() =>
-                        openRecord('person', r.person_id === p.id ? r.group_id : r.person_id)
+                        action('merge_party', {
+                          keep_id: p.id,
+                          ...(p.kind === 'company' ? { canonical_name: p.name } : {}),
+                        })
                       }
                     >
-                      {person(r.person_id === p.id ? r.group_id : r.person_id)} · {r.relationship}
-                      {r.relationship === 'employee' &&
-                        (() => {
-                          const employee = parties.find((person) => person.id === r.person_id);
-                          const company = parties.find((person) => person.id === r.group_id);
-                          const assigned = employee?.details?.company_policies?.[r.group_id] ?? {};
-                          const defaults = company?.details?.corporate_policy ?? {};
-                          return (
-                            <small>
-                              Purchasing Tier {assigned.tier ?? defaults.tier ?? 'not assigned'} ·
-                              Comfort Level{' '}
-                              {assigned.comfort_level ?? defaults.comfort_level ?? 'not assigned'}
-                            </small>
-                          );
-                        })()}
-                      <ChevronRight size={12} />
+                      {p.kind === 'company'
+                        ? 'Merge duplicate into this company'
+                        : 'Merge duplicate into this person'}
                     </button>
-                  ))
-                ) : (
-                  <p className="muted">No family or company linked.</p>
-                )}
-                {Object.entries(p.details ?? {})
-                  .filter(
-                    ([k]) =>
-                      ![
-                        'source_provenance',
-                        'test_reference_only',
-                        'identity_status',
-                        'corporate_policy',
-                        'company_policies',
-                      ].includes(k),
-                  )
-                  .map(([k, v]) => (
-                    <p style={{ fontSize: 12, marginTop: 12 }} key={k}>
-                      {pretty(k)}:{' '}
-                      {Array.isArray(v)
-                        ? v.join(', ')
-                        : typeof v === 'object'
-                          ? JSON.stringify(v)
-                          : String(v)}
-                    </p>
-                  ))}
-                {p.details?.corporate_policy && (
-                  <p className="note">
-                    Company defaults: Purchasing Tier{' '}
-                    {p.details.corporate_policy.tier ?? 'not assigned'} · Comfort Level{' '}
-                    {p.details.corporate_policy.comfort_level ?? 'not assigned'}. Employee
-                    assignments may override each independently.
-                  </p>
-                )}
-                {p.details?.source_provenance?.length > 0 && (
-                  <details style={{ marginTop: 12 }}>
-                    <summary>Source references ({p.details.source_provenance.length})</summary>
-                    <p className="muted">
-                      Original workbook/tab/row or preserved evidence identifiers are retained with
-                      this reference profile. This is not a verified historical account.
-                    </p>
-                  </details>
-                )}
-                {detail.privateData && (
-                  <div className="note">
-                    Traveler details protected by sensitive-data permission.
-                    <p style={{ marginTop: 10 }}>
-                      DOB: {detail.privateData.dob ?? 'Not recorded'} · KTN:{' '}
-                      {detail.privateData.ktn ? 'Recorded' : 'Not recorded'}
-                    </p>
-                    <p style={{ marginTop: 7 }}>
-                      Preferences:{' '}
-                      {Object.entries(detail.privateData.preferences)
-                        .map(([k, v]) => `${k}: ${v}`)
-                        .join(' · ') || 'None'}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </Card>
-            <Card title="Account overview">
-              <div className="section-body">
-                <div className="detail-label">
-                  {isSource && !p.roles.includes('customer')
-                    ? 'Recorded source balance'
-                    : 'Customer account balance'}
+                  ) : null}
+                  <button
+                    className="btn"
+                    onClick={() =>
+                      action(
+                        'relationship',
+                        p.kind === 'person' ? { person_id: p.id } : { group_id: p.id },
+                      )
+                    }
+                  >
+                    Link family / company
+                  </button>
+                  <button
+                    className="btn"
+                    onClick={() => action('note', { record_type: 'party', record_id: p.id })}
+                  >
+                    Add note
+                  </button>
+                  {p.kind === 'person' && can('view_traveler_sensitive') ? (
+                    <button
+                      className="btn"
+                      onClick={() =>
+                        action('traveler', { ...detail.privateData, person_id: p.id })
+                      }
+                    >
+                      Edit traveler details
+                    </button>
+                  ) : null}
                 </div>
-                <div className="metric-value">
-                  {money(
-                    isSource && !p.roles.includes('customer')
-                      ? canCosts || canAssetBasis
-                        ? sourceRows.reduce(
-                            (a: number, r: R) => a + Number(r.credit) - Number(r.debit),
-                            0,
-                          )
-                        : undefined
-                      : canSale
-                        ? entries.reduce((a, r) => a + r.debit - r.credit, 0)
-                        : undefined,
+                {(canPay && p.roles.includes('customer')) ||
+                (can('view_sale_price') &&
+                  (p.roles.includes('customer') || entries.length > 0)) ? (
+                  <div className="action-menu-group">
+                    <strong>Money</strong>
+                    {canPay && p.roles.includes('customer') ? (
+                      <button
+                        className="btn"
+                        onClick={() =>
+                          openMoneyCameIn({
+                            party_id: String(p.id),
+                            method: 'Zelle',
+                            reference: 'Customer deposit',
+                          })
+                        }
+                        title="Record money held before a booking — leave bookings unticked for customer credit"
+                      >
+                        Record deposit
+                      </button>
+                    ) : null}
+                    {canPay &&
+                    p.roles.includes('customer') &&
+                    heldCredit > 0 &&
+                    canAction('allocate') ? (
+                      <button
+                        className="btn"
+                        title="Apply oldest held credit to the oldest booking that still owes"
+                        onClick={() => {
+                          const target = pickBookingForHeldCreditApply(related);
+                          if (!target) {
+                            setToast('No open booking balance to apply held credit to.');
+                            return;
+                          }
+                          const apply = buildApplyHeldCreditDefaults({
+                            payments: s.payments,
+                            partyId: p.id,
+                            bookingId: target.id,
+                            bookingBalanceCents: target.balance_cents,
+                          });
+                          if (!apply) {
+                            setToast('No held credit available to allocate.');
+                            return;
+                          }
+                          action('allocate', {
+                            payment_id: apply.payment_id,
+                            booking_id: apply.booking_id,
+                            amount: apply.amount,
+                          });
+                        }}
+                      >
+                        Apply held credit
+                      </button>
+                    ) : null}
+                    {canPay && p.roles.includes('customer') && heldCredit > 0 ? (
+                      <button
+                        className="btn"
+                        onClick={() =>
+                          action('return_customer_credit', {
+                            party_id: p.id,
+                            amount: heldCredit / 100,
+                            method: 'Zelle',
+                          })
+                        }
+                      >
+                        Return held credit
+                      </button>
+                    ) : null}
+                    {can('view_sale_price') && p.roles.includes('customer') ? (
+                      <button
+                        className="btn"
+                        onClick={() => {
+                          const bookings = (detail.invoiceBookings ?? []) as R[];
+                          if (!bookings.length) {
+                            setToast('No bookings to invoice for this customer yet.');
+                            return;
+                          }
+                          setInvoicePreview({
+                            customer_id: p.id,
+                            preview: buildInvoicePreview({
+                              customer_name: p.name,
+                              bookings: bookings.map((b) => ({
+                                id: b.id,
+                                code: b.code,
+                                summary: b.summary,
+                                product: b.product,
+                                sale: b.sale == null ? null : Number(b.sale),
+                                taxes: b.taxes == null ? null : Number(b.taxes),
+                                charges: Array.isArray(b.charges) ? b.charges : [],
+                              })),
+                              payment: pickInvoicePaymentReceipt({
+                                payments: (s.payments ?? []).filter(
+                                  (pay: R) => pay.party_id === p.id,
+                                ),
+                                payment_accounts: s.paymentAccounts ?? [],
+                              }),
+                            }),
+                          });
+                        }}
+                      >
+                        Preview invoice
+                      </button>
+                    ) : null}
+                    {can('view_sale_price') &&
+                    (p.roles.includes('customer') || entries.length > 0) ? (
+                      <button
+                        className="btn"
+                        onClick={() => {
+                          setStatementPreview(
+                            buildCustomerStatementPreview({
+                              customer_name: p.name,
+                              as_of: today,
+                              entries: entries.map((r) => ({
+                                date: r.date,
+                                label: r.label,
+                                debit: r.debit,
+                                credit: r.credit,
+                              })),
+                            }),
+                          );
+                        }}
+                      >
+                        Preview statement
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="action-menu-group">
+                  <strong>Copy</strong>
+                  <button
+                    className="btn"
+                    onClick={async () => {
+                      const path = workspaceRecordUrl('person', p.id);
+                      await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+                      setToast('Person link copied');
+                    }}
+                  >
+                    <Copy size={13} />
+                    Copy link
+                  </button>
+                  <button
+                    className="btn"
+                    onClick={async () => {
+                      const names =
+                        p.kind === 'family'
+                          ? members
+                              .filter((r: R) => r.group_id === p.id)
+                              .map((r: R) => person(r.person_id))
+                              .join('\n')
+                          : p.name;
+                      await navigator.clipboard.writeText(names);
+                      setToast('Names copied. Sensitive details omitted.');
+                    }}
+                  >
+                    <Copy size={13} />
+                    Copy {p.kind === 'family' ? 'family' : 'name'}
+                  </button>
+                  {detail.privateData ? (
+                    <button
+                      className="btn"
+                      onClick={async () => {
+                        const v = detail.privateData;
+                        await navigator.clipboard.writeText(
+                          `${v.last_name}, ${v.legal_first} ${v.middle_name ?? ''}\n${v.dob ? 'DOB: ' + v.dob + '\n' : ''}${v.ktn ? 'KTN: ' + v.ktn + '\n' : ''}${v.memberships.map((m: R) => `${m.program}: ${m.number}`).join('\n')}`,
+                        );
+                        setToast('Saved traveler details copied.');
+                      }}
+                    >
+                      <Copy size={13} />
+                      Copy booking details (sensitive)
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </details>
+          </div>
+          <Card title="Account overview" className="person-account-card">
+            <div className="section-body person-account-overview">
+              <div className="person-account-metrics">
+                <div className="person-account-metric">
+                  <div className="detail-label">
+                    {isSource && !p.roles.includes('customer')
+                      ? 'Source balance'
+                      : 'Account balance'}
+                  </div>
+                  <div className="metric-value">
+                    {money(
+                      isSource && !p.roles.includes('customer')
+                        ? canCosts || canAssetBasis
+                          ? sourceRows.reduce(
+                              (a: number, r: R) => a + Number(r.credit) - Number(r.debit),
+                              0,
+                            )
+                          : undefined
+                        : canSale
+                          ? entries.reduce((a, r) => a + r.debit - r.credit, 0)
+                          : undefined,
+                    )}
+                  </div>
+                </div>
+                {p.roles.includes('customer') && canSale
+                  ? (() => {
+                      const o = partyCustomerOwes(bks, p.id);
+                      return (
+                        <div className="person-account-metric">
+                          <div className="detail-label">Still owes</div>
+                          <div
+                            className="metric-value"
+                            style={{
+                              color:
+                                o.owed_cents != null && o.owed_cents > 0 ? '#ae8553' : undefined,
+                            }}
+                          >
+                            {customerOwesListLabel(o, money)}
+                          </div>
+                        </div>
+                      );
+                    })()
+                  : null}
+                {p.roles.includes('customer') && canPay ? (
+                  <div className="person-account-metric">
+                    <div className="detail-label">Held credit</div>
+                    <div
+                      className="metric-value"
+                      style={{ color: heldCredit > 0 ? '#2f6b4f' : undefined }}
+                    >
+                      {money(heldCredit)}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              {detail.notes.length > 0 || (detail.notesHidden ?? []).length > 0 ? (
+                <div className="person-account-notes">
+                  {detail.notes.map((n: R) => (
+                    <div className="note" key={n.id}>
+                      {n.body}
+                      <button
+                        type="button"
+                        className="btn small ghost"
+                        style={{ marginLeft: 8 }}
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true);
+                          try {
+                            await command('note_hide', { note_id: n.id });
+                            await refresh();
+                            setToast('Note hidden. Restore from Recently hidden.');
+                          } catch (err) {
+                            setError((err as Error).message);
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      >
+                        Hide
+                      </button>
+                    </div>
+                  ))}
+                  {(detail.notesHidden ?? []).length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <h4 className="money-back-subhead">Recently hidden</h4>
+                      {(detail.notesHidden as R[]).map((n) => (
+                        <div className="note" key={n.id}>
+                          <span>{String(n.body || 'Note').slice(0, 80)}</span>
+                          <button
+                            type="button"
+                            className="btn small"
+                            style={{ marginLeft: 8 }}
+                            disabled={busy}
+                            onClick={async () => {
+                              setBusy(true);
+                              try {
+                                await command('note_restore', { note_id: n.id });
+                                await refresh();
+                                setToast('Note restored.');
+                              } catch (err) {
+                                setError((err as Error).message);
+                              } finally {
+                                setBusy(false);
+                              }
+                            }}
+                          >
+                            Restore
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
-                <p className="muted" style={{ fontSize: 11 }}>
-                  {isSource && !p.roles.includes('customer')
-                    ? 'Authorized booking payables and inventory purchases, less recorded payments and corrections. Negative amounts represent a seller advance or credit.'
-                    : 'Charges less all receipts. Negative amounts represent credit or refund liability. Traveler-only bookings remain billed to their responsible customer.'}
-                </p>
-                {detail.notes.map((n: R) => (
-                  <div className="note" key={n.id}>
-                    {n.body}
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </div>
+              ) : null}
+            </div>
+          </Card>
           {isSource && (canCosts || canAssetBasis) && (
             <Card title="Seller / supplier statement">
               <SourceAccount
@@ -3566,133 +7354,1138 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
               />
             </Card>
           )}
-          <div className="detail-section">
-            <Card title="Related bookings" count={related.length}>
-              {bookingTable(related)}
-            </Card>
+          <div className="booking-detail-tabs person-detail-tabs" role="tablist" aria-label="Person sections">
+            {(
+              [
+                { id: 'bookings' as const, label: 'Bookings', count: related.length },
+                {
+                  id: 'payments' as const,
+                  label: 'Payments',
+                  count: paySummary?.rows.length ?? null,
+                  show: Boolean(paySummary),
+                },
+                { id: 'more' as const, label: 'More', count: null },
+              ] as Array<{
+                id: 'bookings' | 'payments' | 'more';
+                label: string;
+                count: number | null;
+                show?: boolean;
+              }>
+            )
+              .filter((tab) => tab.show !== false)
+              .map((tab) => {
+                const on = personDetailTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    className={on ? 'booking-detail-tab is-active' : 'booking-detail-tab'}
+                    onClick={() => setPersonDetailTab(tab.id)}
+                  >
+                    {tab.label}
+                    {tab.count != null ? (
+                      <span className="booking-detail-tab-count">{tab.count}</span>
+                    ) : null}
+                  </button>
+                );
+              })}
           </div>
-          {(p.roles.includes('customer') || !isSource || entries.length > 0) && (
-            <Card
-              title="Running customer statement"
-              action={
-                <button
-                  className="btn ghost"
-                  onClick={() => downloadCSV(`${p.name}-statement.csv`, entries)}
+          {personDetailTab === 'bookings' ? (
+            <div className="person-tab-panel" role="tabpanel" aria-label="Bookings">
+              <Card className="person-tab-card">
+                {bookingTable(related, { layout: 'person' })}
+              </Card>
+            </div>
+          ) : null}
+          {personDetailTab === 'payments' && paySummary && personDupPeers ? (
+            <div className="person-tab-panel" role="tabpanel" aria-label="Payments">
+              <Card
+                className="person-tab-card person-payments-card"
+                title="Payments"
+                count={paySummary.rows.length}
+                action={
+                  canPay ? (
+                    <button
+                      type="button"
+                      className="btn small primary"
+                      onClick={() => openMoneyCameIn({ party_id: String(p.id) })}
+                    >
+                      Money came in
+                    </button>
+                  ) : null
+                }
+              >
+                {paySummary.rows.length === 0 ? (
+                  <p className="note">
+                    No customer receipts yet. Use Money came in for a receipt, then Allocate only
+                    when money is left.
+                  </p>
+                ) : (
+                  <>
+                    <div className="person-pay-summary" aria-label="Payment totals">
+                      <div className="person-pay-stat">
+                        <span>Received</span>
+                        <strong>
+                          {paySummary.received_cents == null
+                            ? 'Incomplete'
+                            : money(paySummary.received_cents)}
+                        </strong>
+                      </div>
+                      <div className="person-pay-stat">
+                        <span>Allocated</span>
+                        <strong>
+                          {paySummary.allocated_cents == null
+                            ? 'Incomplete'
+                            : money(paySummary.allocated_cents)}
+                        </strong>
+                      </div>
+                      <div className="person-pay-stat">
+                        <span>Left</span>
+                        <strong
+                          className={
+                            paySummary.unallocated_cents != null &&
+                            paySummary.unallocated_cents > 0
+                              ? 'is-open'
+                              : undefined
+                          }
+                        >
+                          {paySummary.unallocated_cents == null
+                            ? 'Incomplete'
+                            : paySummary.unallocated_cents === 0
+                              ? 'Fully allocated'
+                              : money(paySummary.unallocated_cents)}
+                        </strong>
+                      </div>
+                      {paySummary.incomplete ? (
+                        <p className="person-pay-incomplete">Some amounts Unknown</p>
+                      ) : null}
+                    </div>
+                    <div className="table-wrap person-payments-table">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            <th>Method / reference</th>
+                            <th className="money">Amount</th>
+                            <th className="money">Left</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {paySummary.rows.map((row) => {
+                            const hasLines =
+                              row.lines.length > 0 ||
+                              (row.card_fee_cents != null && row.card_fee_cents > 0) ||
+                              (row.unallocated_cents != null &&
+                                row.unallocated_cents > 0 &&
+                                row.amount_cents != null &&
+                                row.unallocated_cents === row.amount_cents);
+                            const leftLabel = paymentUnallocatedColumnLabel(
+                              {
+                                direction: 'customer',
+                                current_amount: row.amount_cents,
+                                allocated: row.allocated_cents,
+                                commission_allocated: 0,
+                              },
+                              money,
+                            );
+                            const leftOpen =
+                              row.unallocated_cents != null && row.unallocated_cents > 0;
+                            return (
+                              <tr key={row.id}>
+                                <td className="person-pay-date">
+                                  {row.paid_on ? dateLabel(row.paid_on) : '—'}
+                                </td>
+                                <td>
+                                  <div className="person-pay-method">
+                                    <strong>{row.method || '—'}</strong>
+                                    <small>{row.reference?.trim() || 'No reference'}</small>
+                                    {paymentLooksRepeated(row.id, personDupPeers) ? (
+                                      <Badge tone="amber">
+                                        {paymentLooksRepeatedLabel(
+                                          personDupPeers.get(row.id)?.length ?? 0,
+                                        )}
+                                      </Badge>
+                                    ) : null}
+                                    {hasLines ? (
+                                      <details className="person-pay-lines">
+                                        <summary>
+                                          {row.lines.length
+                                            ? `${row.lines.length} allocation${row.lines.length === 1 ? '' : 's'}`
+                                            : 'Allocation details'}
+                                        </summary>
+                                        {row.lines.length > 0 ||
+                                        (row.card_fee_cents != null &&
+                                          row.card_fee_cents > 0) ? (
+                                          <ul>
+                                            {row.card_fee_cents != null &&
+                                            row.card_fee_cents > 0 ? (
+                                              <li>
+                                                Card fee (separate) ·{' '}
+                                                {money(row.card_fee_cents)}
+                                              </li>
+                                            ) : null}
+                                            {row.lines.map((line) => (
+                                              <li key={line.id}>
+                                                <button
+                                                  type="button"
+                                                  className="linkish"
+                                                  onClick={() =>
+                                                    openRecord('booking', line.booking_id)
+                                                  }
+                                                >
+                                                  {line.booking_label}
+                                                </button>
+                                                {' · '}
+                                                {line.amount_cents == null
+                                                  ? 'Unknown'
+                                                  : money(line.amount_cents)}
+                                              </li>
+                                            ))}
+                                            {row.unallocated_cents != null &&
+                                            row.unallocated_cents > 0 ? (
+                                              <li>
+                                                Remainder left · {money(row.unallocated_cents)}
+                                              </li>
+                                            ) : null}
+                                          </ul>
+                                        ) : (
+                                          <span className="muted">
+                                            No booking lines yet · full amount left to allocate
+                                          </span>
+                                        )}
+                                      </details>
+                                    ) : null}
+                                  </div>
+                                </td>
+                                <td className="money person-pay-amount">
+                                  {row.amount_cents == null
+                                    ? 'Unknown'
+                                    : money(row.amount_cents)}
+                                </td>
+                                <td
+                                  className={`money person-pay-left${leftOpen ? ' is-open' : ''}`}
+                                >
+                                  {leftLabel}
+                                </td>
+                                <td className="person-pay-action">
+                                  {canPay && row.status === 'open' ? (
+                                    <button
+                                      type="button"
+                                      className="btn small person-pay-allocate"
+                                      onClick={() =>
+                                        action('allocate', { payment_id: row.id })
+                                      }
+                                    >
+                                      Allocate
+                                    </button>
+                                  ) : (
+                                    <span className="muted">—</span>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
+              </Card>
+            </div>
+          ) : null}
+          {personDetailTab === 'more' ? (
+            <div className="person-tab-panel person-more-panel" role="tabpanel" aria-label="More">
+              <Card title="Relationships & preferences">
+                <div className="section-body">
+                  {members.length ? (
+                    members.map((r: R) => (
+                      <button
+                        key={r.id}
+                        className="note"
+                        style={{ display: 'block', width: '100%', textAlign: 'left' }}
+                        onClick={() =>
+                          openRecord('person', r.person_id === p.id ? r.group_id : r.person_id)
+                        }
+                      >
+                        {person(r.person_id === p.id ? r.group_id : r.person_id)} · {r.relationship}
+                        {r.relationship === 'employee' &&
+                          (() => {
+                            const employee = parties.find((person) => person.id === r.person_id);
+                            const company = parties.find((person) => person.id === r.group_id);
+                            const assigned =
+                              employee?.details?.company_policies?.[r.group_id] ?? {};
+                            const defaults = company?.details?.corporate_policy ?? {};
+                            return (
+                              <small>
+                                Purchasing Tier {assigned.tier ?? defaults.tier ?? 'not assigned'} ·
+                                Comfort Level{' '}
+                                {assigned.comfort_level ??
+                                  defaults.comfort_level ??
+                                  'not assigned'}
+                              </small>
+                            );
+                          })()}
+                        <ChevronRight size={12} />
+                      </button>
+                    ))
+                  ) : (
+                    <p className="muted">No family or company linked.</p>
+                  )}
+                  {p.details?.corporate_policy && (
+                    <p className="note">
+                      Company defaults: Purchasing Tier{' '}
+                      {p.details.corporate_policy.tier ?? 'not assigned'} · Comfort Level{' '}
+                      {p.details.corporate_policy.comfort_level ?? 'not assigned'}.
+                    </p>
+                  )}
+                  {(() => {
+                    const extra = Object.entries(p.details ?? {}).filter(
+                      ([k]) =>
+                        ![
+                          'source_provenance',
+                          'test_reference_only',
+                          'identity_status',
+                          'corporate_policy',
+                          'company_policies',
+                          'merge_history',
+                          'merged_into',
+                          'merged_at',
+                          'merged_by',
+                          'merge_reason',
+                          'merge_command_id',
+                          'standing_deals',
+                          'whatsapp',
+                          'travel_rules',
+                          'referral_rate_bps',
+                        ].includes(k),
+                    );
+                    if (!extra.length) return null;
+                    return (
+                      <details className="person-detail-fold muted" style={{ marginTop: 12 }}>
+                        <summary>More profile fields ({extra.length})</summary>
+                        {extra.map(([k, v]) => (
+                          <p style={{ fontSize: 12, marginTop: 8 }} key={k}>
+                            {pretty(k)}:{' '}
+                            {Array.isArray(v)
+                              ? v.join(', ')
+                              : typeof v === 'object'
+                                ? JSON.stringify(v)
+                                : String(v)}
+                          </p>
+                        ))}
+                      </details>
+                    );
+                  })()}
+                  {p.details?.source_provenance?.length > 0 && (
+                    <details className="person-detail-fold muted" style={{ marginTop: 12 }}>
+                      <summary>Source references ({p.details.source_provenance.length})</summary>
+                      <p className="muted">
+                        Original workbook/tab/row identifiers retained. Not a verified historical
+                        account.
+                      </p>
+                    </details>
+                  )}
+                  {detail.privateData && (
+                    <div className="note">
+                      Traveler details protected by sensitive-data permission.
+                      <p style={{ marginTop: 10 }}>
+                        DOB: {detail.privateData.dob ?? 'Not recorded'} · KTN:{' '}
+                        {detail.privateData.ktn ? 'Recorded' : 'Not recorded'}
+                      </p>
+                      <p style={{ marginTop: 7 }}>
+                        Preferences:{' '}
+                        {Object.entries(detail.privateData.preferences)
+                          .map(([k, v]) => `${k}: ${v}`)
+                          .join(' · ') || 'None'}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </Card>
+              {can('view_sale_price') && p.roles.includes('customer') ? (
+                <Card
+                  title="Invoices"
+                  count={(detail.invoiceDrafts ?? []).length}
                 >
-                  <Download size={13} />
-                  Export CSV
-                </button>
-              }
-            >
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Description</th>
-                      <th className="money">Charge</th>
-                      <th className="money">Payment</th>
-                      <th className="money">Balance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {entries.map((r, i) => {
-                      running += r.debit - r.credit;
-                      return (
-                        <tr key={i}>
-                          <td>{dateLabel(r.date)}</td>
-                          <td>{r.label}</td>
-                          <td className="money">{money(r.debit)}</td>
-                          <td className="money">{money(r.credit)}</td>
-                          <td className="money">{money(running)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <div className="statement-balance">
-                <span>Closing balance</span>
-                <span>{money(canSale ? running : undefined)}</span>
-              </div>
-            </Card>
-          )}
+                  {!detail.invoiceDraftsEnabled ? (
+                    <p className="note">
+                      Invoice drafts table is not installed yet. Preview still works from More →
+                      Preview invoice.
+                    </p>
+                  ) : (detail.invoiceDrafts ?? []).length === 0 ? (
+                    <p className="note">
+                      No saved drafts yet. Use More → Preview invoice → Save draft. Nothing is sent
+                      automatically.
+                    </p>
+                  ) : (
+                    <div className="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Created</th>
+                            <th>Status</th>
+                            <th className="money">Total</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(detail.invoiceDrafts as R[]).map((inv) => (
+                            <tr
+                              key={inv.id}
+                              id={`invoice-row-${inv.id}`}
+                              className={focusInvoiceId === inv.id ? 'is-focused' : undefined}
+                            >
+                              <td>{dateLabel(String(inv.created_at).slice(0, 10))}</td>
+                              <td>
+                                {invoiceStatusLabel(inv.status)}
+                                {inv.incomplete ? ' · incomplete' : ''}
+                              </td>
+                              <td className="money">
+                                {inv.total_cents == null
+                                  ? 'Unknown'
+                                  : money(Number(inv.total_cents))}
+                              </td>
+                              <td className="row-actions">
+                                <button
+                                  type="button"
+                                  className="btn small ghost"
+                                  onClick={async () => {
+                                    const path = workspaceInvoiceUrl(p.id, inv.id);
+                                    await navigator.clipboard.writeText(
+                                      `${window.location.origin}${path}`,
+                                    );
+                                    setFocusInvoiceId(inv.id);
+                                    setToast('Invoice link copied');
+                                    if (typeof window !== 'undefined') {
+                                      const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                                      if (current !== path)
+                                        window.history.replaceState(null, '', path);
+                                    }
+                                  }}
+                                >
+                                  Copy link
+                                </button>
+                                {s.actor.role === 'OWNER' && canApproveInvoice(inv.status) && (
+                                  <button
+                                    type="button"
+                                    className="btn ghost"
+                                    disabled={busy || invoiceBusy}
+                                    onClick={() =>
+                                      perform('invoice_approve', { invoice_id: inv.id })
+                                    }
+                                  >
+                                    Mark previewed
+                                  </button>
+                                )}
+                                {s.actor.role === 'OWNER' && canSendInvoiceEmail(inv.status) && (
+                                  <button
+                                    type="button"
+                                    className="btn ghost"
+                                    disabled={busy || invoiceBusy}
+                                    onClick={async () => {
+                                      setInvoiceBusy(true);
+                                      try {
+                                        const r = await fetch('/api/invoices/send', {
+                                          method: 'POST',
+                                          headers: { 'Content-Type': 'application/json' },
+                                          body: JSON.stringify({
+                                            invoice_id: inv.id,
+                                            prepare_whatsapp_copy: true,
+                                          }),
+                                        });
+                                        const json = await r.json().catch(() => ({}));
+                                        if (!r.ok)
+                                          throw new Error(json.error || 'Invoice send failed');
+                                        const wa = json.result?.whatsapp_copy;
+                                        if (wa) {
+                                          try {
+                                            await navigator.clipboard.writeText(wa);
+                                            setToast(
+                                              `Emailed ${json.result.sent_to}. Owner WhatsApp copy on clipboard.`,
+                                            );
+                                          } catch {
+                                            setToast(`Emailed ${json.result.sent_to}.`);
+                                          }
+                                        } else {
+                                          setToast(
+                                            `Emailed ${json.result?.sent_to || 'customer'}.`,
+                                          );
+                                        }
+                                        await refresh();
+                                        if (selected)
+                                          await openRecord(selected.type, selected.id);
+                                      } catch (e) {
+                                        setError((e as Error).message);
+                                      } finally {
+                                        setInvoiceBusy(false);
+                                      }
+                                    }}
+                                  >
+                                    Email customer
+                                  </button>
+                                )}
+                                {s.actor.role === 'OWNER' && canMarkInvoiceSent(inv.status) && (
+                                  <button
+                                    type="button"
+                                    className="btn ghost"
+                                    disabled={busy || invoiceBusy}
+                                    onClick={() =>
+                                      perform('invoice_mark_sent', {
+                                        invoice_id: inv.id,
+                                        note: 'Marked sent without system email',
+                                      })
+                                    }
+                                  >
+                                    Mark sent (no email)
+                                  </button>
+                                )}
+                                {s.actor.role === 'OWNER' && canSendInvoiceEmail(inv.status) && (
+                                  <button
+                                    type="button"
+                                    className="btn ghost"
+                                    disabled={busy || invoiceBusy}
+                                    title="Clipboard only — WhatsApp helper never sends"
+                                    onClick={async () => {
+                                      try {
+                                        const preview = {
+                                          customer_name: inv.customer_name || p.name,
+                                          lines: Array.isArray(inv.lines) ? inv.lines : [],
+                                          subtotal_cents:
+                                            inv.total_cents == null
+                                              ? null
+                                              : Number(inv.total_cents),
+                                          total_cents:
+                                            inv.total_cents == null
+                                              ? null
+                                              : Number(inv.total_cents),
+                                          incomplete: Boolean(inv.incomplete),
+                                          payment: null,
+                                        } as InvoicePreview;
+                                        await navigator.clipboard.writeText(
+                                          formatInvoiceWhatsAppOwnerCopy(preview),
+                                        );
+                                        setToast(
+                                          'Owner WhatsApp copy on clipboard (not auto-sent).',
+                                        );
+                                      } catch (e) {
+                                        setError((e as Error).message);
+                                      }
+                                    }}
+                                  >
+                                    Copy WhatsApp
+                                  </button>
+                                )}
+                                {s.actor.role === 'OWNER' && canVoidInvoice(inv.status) && (
+                                  <button
+                                    type="button"
+                                    className="btn ghost"
+                                    disabled={busy || invoiceBusy}
+                                    onClick={() => {
+                                      const reason = window.prompt('Void reason (required)');
+                                      if (!reason?.trim()) return;
+                                      void perform('invoice_void', {
+                                        invoice_id: inv.id,
+                                        reason: reason.trim(),
+                                      });
+                                    }}
+                                  >
+                                    Void
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </Card>
+              ) : null}
+              {(p.roles.includes('customer') || !isSource || entries.length > 0) && (
+                <Card
+                  title="Running customer statement"
+                  count={entries.length}
+                  action={
+                    <div className="heading-actions">
+                      {can('view_sale_price') && (
+                        <button
+                          className="btn ghost"
+                          onClick={() =>
+                            setStatementPreview(
+                              buildCustomerStatementPreview({
+                                customer_name: p.name,
+                                as_of: today,
+                                entries: entries.map((r) => ({
+                                  date: r.date,
+                                  label: r.label,
+                                  debit: r.debit,
+                                  credit: r.credit,
+                                })),
+                              }),
+                            )
+                          }
+                        >
+                          Preview
+                        </button>
+                      )}
+                      <button
+                        className="btn ghost"
+                        onClick={() => downloadCSV(`${p.name}-statement.csv`, entries)}
+                      >
+                        <Download size={13} />
+                        Export CSV
+                      </button>
+                    </div>
+                  }
+                >
+                  {entries.length === 0 ? (
+                    <p className="note">No statement lines yet.</p>
+                  ) : (
+                    <>
+                      <div className="table-wrap person-statement-scroll">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Date</th>
+                              <th>Description</th>
+                              <th className="money">Charge</th>
+                              <th className="money">Payment</th>
+                              <th className="money">Balance</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {entries.map((r, i) => {
+                              running += r.debit - r.credit;
+                              return (
+                                <tr key={i}>
+                                  <td>{dateLabel(r.date)}</td>
+                                  <td>{r.label}</td>
+                                  <td className="money">{money(r.debit)}</td>
+                                  <td className="money">{money(r.credit)}</td>
+                                  <td className="money">{money(running)}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                      <div className="statement-balance">
+                        <span>Closing balance</span>
+                        <span>{money(canSale ? running : undefined)}</span>
+                      </div>
+                    </>
+                  )}
+                </Card>
+              )}
+              <details className="person-detail-fold muted person-messages-fold">
+                <summary>Messages</summary>
+                <div className="detail-section" style={{ marginTop: 10 }}>
+                  <MessagesPanel
+                    connected={Boolean(detail.communication?.connected)}
+                    messages={
+                      Array.isArray(detail.communication?.messages)
+                        ? detail.communication.messages
+                        : []
+                    }
+                    drafts={
+                      Array.isArray(detail.communication?.drafts)
+                        ? detail.communication.drafts
+                        : []
+                    }
+                    notes={(Array.isArray(detail.notes) ? detail.notes : []).filter((n: R) =>
+                      isInternalCommunicationNote(String(n.body || '')),
+                    )}
+                    bookingChoices={related.map((row: R) => ({
+                      id: String(row.id),
+                      label: [row.code, row.summary].filter(Boolean).join(' · ') || 'Booking',
+                    }))}
+                    busy={busy}
+                    onOpenBooking={(id) => openRecord('booking', id)}
+                    onLogNote={async (body) => {
+                      setBusy(true);
+                      setError('');
+                      try {
+                        const built = buildInternalNote({
+                          record_type: 'party',
+                          record_id: String(p.id),
+                          body,
+                        });
+                        await command('note', {
+                          record_type: built.record_type,
+                          record_id: built.record_id,
+                          body: built.body,
+                        });
+                        setToast('Internal note saved.');
+                        await refresh();
+                        await openRecord('person', String(p.id), { replaceUrl: true });
+                      } catch (err) {
+                        setError((err as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                    onSaveDraft={async (bookingId, body) => {
+                      setBusy(true);
+                      setError('');
+                      try {
+                        await command('booking_message_draft', { booking_id: bookingId, body });
+                        setToast('Draft saved on this booking.');
+                        await refresh();
+                        await openRecord('person', String(p.id), { replaceUrl: true });
+                      } catch (err) {
+                        setError((err as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                    onCreateTask={async (bookingId, title, messageId) => {
+                      setBusy(true);
+                      setError('');
+                      try {
+                        const task = taskFromMessage({
+                          booking_id: bookingId,
+                          title,
+                          message_id: messageId,
+                        });
+                        await command('task', {
+                          title: task.title,
+                          record_type: task.record_type,
+                          record_id: task.record_id,
+                          notes: task.notes,
+                          priority: task.priority,
+                        });
+                        setToast('To-do saved on this booking.');
+                        await refresh();
+                        await openRecord('person', String(p.id), { replaceUrl: true });
+                      } catch (err) {
+                        setError((err as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  />
+                </div>
+              </details>
+            </div>
+          ) : null}
         </>
       );
     }
   } else if (page === 'Partnerships') {
     view = <Partnerships />;
   } else if (page === 'Dashboard') {
+    const todoItems = planTodosOpen.slice(0, 8);
+    const customStart = dashboardCustomStart || today.slice(0, 8) + '01';
+    const customEnd = dashboardCustomEnd || today;
+    const sheetSaleCoverage = (s as R).sheetSaleCoverage as
+      | {
+          live_bookings?: number;
+          live_sale_cents?: number;
+          live_nonzero?: number;
+          live_zero?: number;
+          draft_count?: number;
+          draft_sale_cents?: number;
+          draft_nonzero?: number;
+          draft_zero?: number;
+          represented_rows?: number;
+          represented_sale_cents?: number;
+          represented_nonzero?: number;
+          represented_zero?: number;
+          incomplete_reason?: string | null;
+        }
+      | null
+      | undefined;
+    const dashboardAnalytics = buildDashboardAnalytics({
+      today,
+      preset: dashboardRangePreset,
+      customStart,
+      customEnd,
+      bookings: bks.map((b) => ({
+        id: b.id,
+        booked_on: b.booked_on,
+        created_at: b.created_at,
+        sale: b.sale == null ? null : Number(b.sale),
+        funding_cost: b.funding_cost == null ? null : Number(b.funding_cost),
+        profit: b.profit == null ? null : Number(b.profit),
+        expected_commission:
+          b.expected_commission == null ? null : Number(b.expected_commission),
+        received_commission:
+          b.received_commission == null ? null : Number(b.received_commission),
+        customer_balance: b.customer_balance == null ? null : Number(b.customer_balance),
+        paid: b.paid == null ? null : Number(b.paid),
+        product: b.product == null ? null : String(b.product),
+        summary: b.summary == null ? null : String(b.summary),
+        route:
+          b.itinerary?.route == null ? null : String(b.itinerary.route),
+        reservation_status: b.reservation_status,
+        customer_id: b.customer_id,
+        channel: b.channel == null ? null : String(b.channel),
+      })),
+      payments: paymentRows.map((p: R) => ({
+        paid_on: p.paid_on,
+        direction: p.direction,
+        amount: p.amount == null ? null : Number(p.amount),
+        current_amount: p.current_amount == null ? null : Number(p.current_amount),
+        allocated: p.allocated == null ? null : Number(p.allocated),
+      })),
+      parties: parties.map((p: R) => ({
+        id: p.id,
+        created_at: p.created_at,
+        roles: p.roles,
+        kind: p.kind,
+      })),
+      sheetDrafts: sheetSaleCoverage
+        ? {
+            live_bookings: Number(sheetSaleCoverage.live_bookings ?? 0),
+            live_sale_cents: Number(sheetSaleCoverage.live_sale_cents ?? 0),
+            live_nonzero: Number(sheetSaleCoverage.live_nonzero ?? 0),
+            live_zero: Number(sheetSaleCoverage.live_zero ?? 0),
+            draft_count: Number(sheetSaleCoverage.draft_count ?? 0),
+            draft_sale_cents: Number(sheetSaleCoverage.draft_sale_cents ?? 0),
+            draft_nonzero: Number(sheetSaleCoverage.draft_nonzero ?? 0),
+            draft_zero: Number(sheetSaleCoverage.draft_zero ?? 0),
+            represented_rows: Number(sheetSaleCoverage.represented_rows ?? 0),
+            represented_sale_cents: Number(sheetSaleCoverage.represented_sale_cents ?? 0),
+            represented_nonzero: Number(sheetSaleCoverage.represented_nonzero ?? 0),
+            represented_zero: Number(sheetSaleCoverage.represented_zero ?? 0),
+            incomplete_reason: sheetSaleCoverage.incomplete_reason ?? null,
+          }
+        : null,
+    });
     view = (
       <div className="dashboard-page">
-        {heading(
-          'Your business, at a glance.',
-          `A clear view of your travel operations. ${dateLabel(today, { weekday: 'long', month: 'long', day: 'numeric' })}.`,
-          <>
-            <button className="btn date-btn" onClick={() => go('Calendar')}>
+        <header className="dash-hero">
+          <div className="dash-hero-copy">
+            <p className="dash-hero-eyebrow">Dashboard</p>
+            <h1>Business performance</h1>
+            <p className="dash-hero-sub">
+              {dateLabel(today, { weekday: 'long', month: 'long', day: 'numeric' })}
+            </p>
+          </div>
+          <div className="dash-hero-actions">
+            <button
+              className="btn date-btn"
+              type="button"
+              title="Open travel calendar"
+              onClick={() => go('Calendar')}
+            >
               <CalendarDays size={14} />
-              {dateLabel(today, { month: 'long', year: 'numeric' })}
+              Travel calendar
             </button>
             {newButton('New booking', 'booking')}
-          </>,
-        )}
-        <div className={`metrics${canAssetBasis ? ' metrics-5' : ' metrics-4'}`}>
-          <Metric
-            label="Active bookings"
-            value={String(bks.filter((b) => b.reservation_status === 'Booked').length)}
-            foot="Operational reservations"
-            icon={Plane}
+          </div>
+          <DashboardDateFilter
+            preset={dashboardRangePreset}
+            customStart={customStart}
+            customEnd={customEnd}
+            onPreset={(p) => {
+              setDashboardRangePreset(p);
+              if (p === 'custom') {
+                if (!dashboardCustomStart) setDashboardCustomStart(today.slice(0, 8) + '01');
+                if (!dashboardCustomEnd) setDashboardCustomEnd(today);
+              }
+            }}
+            onCustomStart={setDashboardCustomStart}
+            onCustomEnd={setDashboardCustomEnd}
+            periodLabel={dashboardAnalytics.period.current.label}
+            previousLabel={dashboardAnalytics.period.previous.label}
           />
-          <Metric
-            label="Traveling today"
-            value={String(todayTravel.length)}
-            foot="Live travel records"
-            icon={Plane}
-          />
-          <Metric
-            label="Upcoming travel"
-            value={String(upcoming.length)}
-            foot="Next 7 days"
-            icon={CalendarDays}
-          />
-          <Metric
-            label="Open tasks"
-            value={String(s.tasks.filter((t: R) => t.status === 'Open').length)}
-            foot="Team follow-ups"
-            icon={ClipboardList}
-          />
-          {canAssetBasis && (
+        </header>
+
+        <DashboardAnalyticsPanel
+          analytics={dashboardAnalytics}
+          formatMoney={money}
+          showProfit={canTotalProfit}
+          showSale={canSale}
+          showCost={canCosts && canTotalProfit}
+        />
+
+        <section className="dash-section" aria-label="Operational overview">
+          <div className="dash-section-head">
+            <h2>Operations</h2>
+          </div>
+          <div
+            className={`metrics dashboard-ops-metrics${
+              canAssetBasis && !canTotalProfit ? ' metrics-5' : ' metrics-4'
+            }`}
+          >
             <Metric
-              label="Travel asset cost basis"
-              value={
-                s.assets.some(
-                  (r: R) =>
-                    r.ownership === 'Padova' && Number(r.balance) > 0 && r.remaining_basis == null,
-                )
-                  ? 'Unknown'
-                  : money(s.assets.reduce((a: number, r: R) => a + Number(r.remaining_basis), 0))
-              }
-              foot={
-                s.assets.some(
-                  (r: R) =>
-                    r.ownership === 'Padova' && Number(r.balance) > 0 && r.remaining_basis == null,
-                )
-                  ? 'Basis incomplete'
-                  : 'Recorded inventory valuation'
-              }
-              icon={Ticket}
+              label="Active bookings"
+              value={String(bks.filter((b) => b.reservation_status === 'Booked').length)}
+              foot="Operational reservations"
+              icon={Plane}
             />
-          )}
-        </div>
-        <div className="list-block">
-          <Card title="Recent transactions">
-            {transactionTable(transactions.slice(0, 10))}
+            <Metric
+              label="Traveling today"
+              value={String(todayTravelAll.length)}
+              foot="Live travel records"
+              icon={Plane}
+            />
+            <Metric
+              label="Upcoming travel"
+              value={String(upcomingAll.length)}
+              foot="Next 7 days"
+              icon={CalendarDays}
+            />
+            <Metric
+              label="Open tasks"
+              value={String(openTodoCount)}
+              foot="Same open count as To-do"
+              icon={ClipboardList}
+            />
+            {canAssetBasis && !canTotalProfit && (
+              <Metric
+                label="Travel asset cost basis"
+                value={
+                  s.assets.some(
+                    (r: R) =>
+                      r.ownership === 'Padova' && Number(r.balance) > 0 && r.remaining_basis == null,
+                  )
+                    ? 'Unknown'
+                    : money(s.assets.reduce((a: number, r: R) => a + Number(r.remaining_basis), 0))
+                }
+                foot={
+                  s.assets.some(
+                    (r: R) =>
+                      r.ownership === 'Padova' && Number(r.balance) > 0 && r.remaining_basis == null,
+                  )
+                    ? 'Basis incomplete'
+                    : 'Recorded inventory valuation'
+                }
+                icon={Ticket}
+              />
+            )}
+          </div>
+          <div className="dash-quick-strip" aria-label="Quick actions">
+            {[
+              ['New booking', 'booking', Plane],
+              ['Add payment', 'payment', Wallet],
+              ['Add customer', 'party', Users],
+              ['Trade desk', 'trade', Ticket],
+              ['Buy travel asset', 'acquire_asset', Ticket],
+              ['Sell voucher', 'sell_asset', ArrowUpRight],
+              ['Supplier payment', 'payment', CreditCard],
+              ['Add commission', 'commission', Coins],
+              // New task stays on To-do card only (avoid duplicate CTA under Operations).
+            ]
+              .filter(
+                ([label, kind]: any) =>
+                  canAction(kind) && (label !== 'Supplier payment' || can('manage_funding')),
+              )
+              .map(([label, kind, I]: any) => (
+                <button
+                  className="dash-quick-chip"
+                  key={label}
+                  type="button"
+                  onClick={() =>
+                    action(
+                      kind,
+                      label === 'Supplier payment'
+                        ? { direction: 'supplier' }
+                        : label === 'Add customer'
+                          ? { kind: 'person' }
+                          : label === 'Trade desk'
+                            ? { side: 'Buy', stock_mode: 'for_booking' }
+                            : {},
+                    )
+                  }
+                >
+                  <I size={14} />
+                  {label}
+                </button>
+              ))}
+          </div>
+        </section>
+
+        <section className="dash-mid-grid" aria-label="Work and money movement">
+          <Card
+            className="dash-todo-card"
+            title="To-do"
+            count={openTodoCount}
+            action={
+              <div className="heading-actions">
+                {canAction('task') ? (
+                  <button className="btn small" onClick={() => action('task')}>
+                    New task
+                  </button>
+                ) : null}
+                <button className="btn ghost" onClick={() => go('To-do')}>
+                  Full To-do <ArrowRight size={12} />
+                </button>
+              </div>
+            }
+          >
+            {!todoItems.length ? (
+              <Empty>Nothing on the to-do list right now.</Empty>
+            ) : (
+              <ul className="plain-list dashboard-todo-list">
+                {todoItems.map((item) => (
+                  <li key={item.id} className="dashboard-todo-item">
+                    <button
+                      type="button"
+                      className="dashboard-todo-main"
+                      onClick={() => {
+                        if (item.booking_id) void openRecord('booking', item.booking_id);
+                        else if (item.record_type && item.record_id)
+                          void openRecord(item.record_type, item.record_id);
+                        else if (item.kind === 'task') go('To-do');
+                        else {
+                          setFollowupSelected('Needs Attention');
+                          go('To-do');
+                        }
+                      }}
+                    >
+                      <strong>{item.title}</strong>
+                      {item.detail ? <small>{item.detail}</small> : null}
+                    </button>
+                    <div className="dashboard-todo-actions">
+                      {item.due_on ? (
+                        <span className="dashboard-todo-due">Due {dateLabel(item.due_on)}</span>
+                      ) : null}
+                      {planTodoRecordUrl(item) ? (
+                        <button
+                          type="button"
+                          className="btn small ghost"
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            const path = planTodoRecordUrl(item);
+                            if (!path) return;
+                            await navigator.clipboard.writeText(
+                              `${window.location.origin}${path}`,
+                            );
+                            setToast('Link copied');
+                            if (typeof window !== 'undefined') {
+                              const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                              if (current !== path)
+                                window.history.replaceState(null, '', path);
+                            }
+                          }}
+                        >
+                          Copy link
+                        </button>
+                      ) : null}
+                      {item.kind === 'task' && item.task_id ? (
+                        <button
+                          type="button"
+                          className="btn small"
+                          onClick={() => action('complete_task', { task_id: item.task_id })}
+                        >
+                          Done
+                        </button>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Card>
-          <button className="btn ghost list-block-link" onClick={() => go('Bookings')}>
-            View all transactions
-          </button>
-        </div>
-        <div className="dashboard-layout">
+
+          <div className="dash-transactions">
+            <Card
+              title="Recent transactions"
+              action={
+                <button className="btn ghost" onClick={() => go('Bookings')}>
+                  View all <ArrowRight size={12} />
+                </button>
+              }
+            >
+              <div className="dash-tx-list">
+                {transactions.slice(0, 8).length ? (
+                  transactions.slice(0, 8).map(({ kind, record: r, date }) => {
+                    const title =
+                      kind === 'booking' ? tripTitle(tripView(r)) : String(r.asset || 'Sale');
+                    const codeMeta =
+                      kind === 'booking'
+                        ? [r.code].filter(Boolean).join(' · ')
+                        : 'Voucher / asset sale';
+                    const party = String(
+                      (kind === 'booking' ? r.customer : r.buyer) || '—',
+                    );
+                    const travelers = kind === 'booking' ? String(r.travelers || '') : '';
+                    const travelersSame =
+                      travelers &&
+                      travelers.trim().toLowerCase() === party.trim().toLowerCase();
+                    const statusLabel =
+                      kind === 'booking'
+                        ? reservationStatusLabel(r.reservation_status)
+                        : 'Sale';
+                    const flags = transactionIndicators(kind, r, s.operationalViews ?? {}, {
+                      sale: canSale,
+                      cost: canCosts,
+                    }).filter((f) => f.label !== 'No flagged follow-up');
+                    const follow = flags[0] ?? null;
+                    const src =
+                      kind === 'booking'
+                        ? r.intake_source ||
+                          r.itinerary?.intake_source ||
+                          r.itinerary?.operational_entry?.intake_source ||
+                          null
+                        : 'manual';
+                    const srcTag = intakeSourceTableTag(src);
+                    const amountRaw = kind === 'booking' ? r.sale : r.proceeds;
+                    const price =
+                      canSale && amountRaw != null && Number.isFinite(Number(amountRaw))
+                        ? money(amountRaw)
+                        : canSale
+                          ? '—'
+                          : null;
+                    return (
+                      <button
+                        type="button"
+                        key={kind + ':' + r.id}
+                        className={`dash-tx-row${
+                          kind === 'booking' &&
+                          bookingListIsCancelled(r as { reservation_status?: string | null })
+                            ? ' is-cancelled'
+                            : ''
+                        }`}
+                        onClick={() =>
+                          openRecord(
+                            kind === 'booking' ? 'booking' : 'asset',
+                            kind === 'booking' ? r.id : r.asset_id,
+                          )
+                        }
+                      >
+                        <span className="dash-tx-date">
+                          {date ? dateLabel(date) : '—'}
+                        </span>
+                        <span className="dash-tx-main">
+                          <strong title={title}>{title}</strong>
+                          <small>
+                            {codeMeta}
+                            {srcTag.label ? ` · ${srcTag.label}` : ''}
+                          </small>
+                        </span>
+                        <span className="dash-tx-party" title={party}>
+                          <strong>{party}</strong>
+                          {travelers && !travelersSame ? (
+                            <small>{travelers}</small>
+                          ) : null}
+                        </span>
+                        <span className="dash-tx-flags">
+                          <Badge>{statusLabel}</Badge>
+                          {follow ? (
+                            <Badge tone={follow.tone} title={follow.label}>
+                              {follow.label}
+                            </Badge>
+                          ) : null}
+                        </span>
+                        {price != null ? <span className="dash-tx-price">{price}</span> : null}
+                      </button>
+                    );
+                  })
+                ) : (
+                  <Empty>No recent transactions.</Empty>
+                )}
+              </div>
+            </Card>
+          </div>
+        </section>
+
+        <section className="dashboard-layout" aria-label="Attention travel and actions">
           <div className="dashboard-attention">
             <OperationalViews
               compact
@@ -3707,177 +8500,198 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                   r.booking_id ?? r.record_id,
                 )
               }
+              copyLink={copyWorkspacePath}
             />
           </div>
-          <div className="dashboard-today">
+
+          <div className="dashboard-bottom-secondary">
             <Card
-              title="Traveling today"
-              count={todayTravel.length}
+              title="Travel"
+              count={todayTravel.length + upcoming.length}
               action={
                 <button className="btn ghost" onClick={() => go('Calendar')}>
                   Calendar <ArrowRight size={13} />
                 </button>
               }
             >
-              {todayTravel.length ? (
-                todayTravel.slice(0, 4).map((b) => (
-                  <button
-                    className="travel-item"
-                    style={{ width: '100%', textAlign: 'left' }}
-                    key={b.id}
-                    onClick={() => openRecord('booking', b.id)}
-                  >
-                    <span className="travel-icon">
-                      <Icon name={b.product} />
-                    </span>
-                    <div>
-                      <strong>{b.summary}</strong>
-                      <p>{b.travelers || 'Traveler missing'}</p>
-                      <p>
-                        {b.confirmations} · {b.code}
-                      </p>
-                    </div>
-                    <Badge>Today</Badge>
-                  </button>
-                ))
-              ) : (
-                <Empty>No travelers traveling today.</Empty>
-              )}
-              <div
-                className="section-body"
-                style={{
-                  paddingTop: 16,
-                  paddingBottom: 16,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: 11,
-                }}
-              >
-                <span className="muted">Next {horizon} days</span>
-                <button className="btn ghost" onClick={() => go('Calendar')}>
-                  {upcoming.length} upcoming bookings <ChevronRight size={12} />
-                </button>
-              </div>
-            </Card>
-          </div>
-          <div className="dashboard-upcoming">
-            <Card
-              title="Upcoming bookings"
-              count={upcoming.length}
-              action={
-                <button className="btn ghost" onClick={() => go('Bookings')}>
-                  All transactions <ArrowRight size={13} />
-                </button>
-              }
-            >
+              <label className="directory-search dash-travel-search" htmlFor="dashboard-travel-search">
+                <input
+                  id="dashboard-travel-search"
+                  type="search"
+                  aria-label="Search traveling today and upcoming"
+                  placeholder="Search booking #, traveler or trip…"
+                  value={dashboardTravelQuery}
+                  onChange={(e) => setDashboardTravelQuery(e.target.value)}
+                />
+              </label>
               <div className="tabs">
+                <button
+                  type="button"
+                  className={travelTab === 'today' ? 'active' : ''}
+                  onClick={() => setTravelTab('today')}
+                >
+                  Today ({todayTravel.length})
+                </button>
                 {[7, 14, 30].map((n) => (
                   <button
                     key={n}
-                    className={horizon === n ? 'active' : ''}
-                    onClick={() => setHorizon(n)}
+                    type="button"
+                    className={travelTab === 'upcoming' && horizon === n ? 'active' : ''}
+                    onClick={() => {
+                      setTravelTab('upcoming');
+                      setHorizon(n);
+                    }}
                   >
-                    Next {n} days
+                    Next {n}d
                   </button>
                 ))}
               </div>
-              {upcoming.length ? (
+              {travelTab === 'today' ? (
+                todayTravel.length ? (
+                  (dashboardTravelQuery.trim() ? todayTravel : todayTravel.slice(0, 5)).map((b) => (
+                    <div className="travel-item" key={b.id}>
+                      <button
+                        type="button"
+                        className="travel-item-main"
+                        onClick={() => void openBookingEntryShell(b.id, { depth: 'simple' })}
+                      >
+                        <span className="travel-icon">
+                          <Icon name={b.product} />
+                        </span>
+                        <div>
+                          <strong title={b.summary}>{bookingShortName(tripView(b))}</strong>
+                          <p>{b.travelers || 'Traveler missing'}</p>
+                          <p>
+                            {b.confirmations} · {b.code}
+                          </p>
+                        </div>
+                        <Badge>Today</Badge>
+                      </button>
+                    </div>
+                  ))
+                ) : (
+                  <Empty>No travelers today.</Empty>
+                )
+              ) : upcoming.length ? (
                 <div className="dashboard-trips">
-                  {upcoming.map((b) => (
-                    <button
-                      type="button"
-                      className="dashboard-trip"
-                      key={b.id}
-                      onClick={() => openRecord('booking', b.id)}
-                    >
-                      <Icon name={b.product} />
-                      <span>
-                        <strong title={b.summary}>{tripTitle(tripView(b))}</strong>
-                        <small>
-                          {b.code} · {b.travelers || 'Traveler missing'}
-                        </small>
-                      </span>
-                      <span>
-                        {dateLabel(
-                          nextTravelDate(b, s.travelComponents ?? [], today, '9999-12-31') ??
-                            b.travel_start,
-                        )}
-                        {canSale && <small>{money(b.sale)}</small>}
-                      </span>
-                    </button>
+                  {upcoming.slice(0, 6).map((b) => (
+                    <div className="dashboard-trip-row" key={b.id}>
+                      <button
+                        type="button"
+                        className="dashboard-trip"
+                        onClick={() => void openBookingEntryShell(b.id, { depth: 'simple' })}
+                      >
+                        <Icon name={b.product} />
+                        <span>
+                          <strong title={b.summary}>{bookingShortName(tripView(b))}</strong>
+                          <small>
+                            {b.code} · {b.travelers || 'Traveler missing'}
+                          </small>
+                        </span>
+                        <span>
+                          {dateLabel(
+                            nextTravelDate(b, s.travelComponents ?? [], today, '9999-12-31') ??
+                              b.travel_start,
+                          )}
+                          {canSale && <small>{money(b.sale)}</small>}
+                        </span>
+                      </button>
+                    </div>
                   ))}
                 </div>
               ) : (
                 <Empty>No upcoming travel.</Empty>
               )}
             </Card>
-          </div>
-          <div className="dashboard-side">
-            <Card title="Quick actions">
-              <div className="quick-actions">
-                {[
-                  ['New booking', 'booking', Plane],
-                  ['Add payment', 'payment', Wallet],
-                  ['Add customer', 'party', Users],
-                  ...(true
-                    ? [
-                        ['Buy travel asset', 'acquire_asset', Ticket],
-                        ['Sell voucher', 'sell_asset', ArrowUpRight],
-                        ['Supplier payment', 'payment', CreditCard],
-                        ['Add commission', 'commission', Coins],
-                      ]
-                    : []),
-                  ['New task', 'task', ClipboardList],
-                ]
-                  .filter(
-                    ([label, kind]: any) =>
-                      canAction(kind) && (label !== 'Supplier payment' || can('manage_funding')),
-                  )
-                  .map(([label, kind, I]: any) => (
-                    <button
-                      className="quick-action"
-                      key={label}
-                      onClick={() =>
-                        action(
-                          kind,
-                          label === 'Supplier payment'
-                            ? { direction: 'supplier' }
-                            : label === 'Add customer'
-                              ? { kind: 'person' }
-                              : {},
-                        )
-                      }
-                    >
-                      <I size={14} />
-                      {label}
-                    </button>
-                  ))}
-              </div>
-            </Card>
+
             <Card
               title="Recent activity"
               action={
-                <button className="btn ghost" onClick={() => go('Activity')}>
+                <button type="button" className="btn ghost" onClick={() => go('Activity')}>
                   View all <ArrowRight size={12} />
                 </button>
               }
             >
-              {s.audit.slice(0, 4).map((a: R) => (
-                <div className="activity" key={a.id}>
-                  <span className="activity-dot" />
-                  <div>
-                    {a.summary || `${pretty(a.kind)} recorded`}
-                    <p>
-                      {dateLabel(a.created_at)} ·{' '}
-                      {a.actor_name ??
-                        (a.actor === 'local-owner' ? 'Legacy synthetic import' : a.actor)}
-                    </p>
+              {(() => {
+                const recentActivity = (Array.isArray(s.audit) ? (s.audit as R[]) : []).slice(0, 8);
+                if (!recentActivity.length) {
+                  return <Empty>No recent activity yet.</Empty>;
+                }
+                return recentActivity.map((a: R) => (
+                  <div className="activity" key={a.id}>
+                    <span className="activity-dot" />
+                    <div>
+                      <strong>{a.summary || pretty(a.kind)}</strong>
+                      <p>
+                        {dateTimeLabel(a.created_at)} ·{' '}
+                        {a.actor_name ??
+                          (a.actor === 'local-owner' ? 'Legacy synthetic import' : a.actor)}
+                        {a.source_label ? (
+                          <>
+                            {' · '}
+                            <Badge
+                              tone={
+                                a.source_channel === 'whatsapp' || a.source_channel === 'email'
+                                  ? 'blue'
+                                  : a.source_channel === 'import'
+                                    ? 'amber'
+                                    : 'gray'
+                              }
+                            >
+                              {a.source_label}
+                            </Badge>
+                          </>
+                        ) : null}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ));
+              })()}
             </Card>
           </div>
-        </div>
+        </section>
+      </div>
+    );
+  } else if (page === 'New booking') {
+    const entryConfig =
+      bookingEntry ??
+      ({
+        kind: 'booking',
+        defaults: {},
+        key: 'new-booking-blank',
+      } as R);
+    view = (
+      <div className="page-stack booking-entry-route">
+        <BookingEntry
+          key={entryConfig.key}
+          presentation="page"
+          config={entryConfig}
+          state={s}
+          onClose={() => {
+            setBookingEntry(null);
+            refreshRecoveryOffer();
+            go('Bookings');
+          }}
+          onCreateParty={async (data: R, key: string) => command('party', data, key)}
+          onInlineCommand={async (kind: string, data: R, key: string) => {
+            const result = await command(kind, data, key);
+            if (kind === 'booking_draft') setToast('Draft saved');
+            if (kind !== 'party') await refresh();
+            return result;
+          }}
+          onSubmit={async (data: R) => {
+            const openAfter = data.open_after_save !== false;
+            const { open_after_save: _openAfter, ...payload } = data;
+            const r = await command('booking', payload, entryConfig.key);
+            await refresh();
+            setBookingEntry(null);
+            refreshRecoveryOffer();
+            // Prompt 25: Save and open → same BookingEntry Expand chrome (not orphan View).
+            if (openAfter) await openBookingEntryShell(r.id, { depth: 'expand' });
+            else go('Bookings');
+            setToast('Booking saved');
+          }}
+        />
       </div>
     );
   } else if (page === 'Bookings') {
@@ -3886,21 +8700,100 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         (filter === 'All' ||
           (kind === 'sale' ? filter === 'Voucher / asset sales' : r.product === filter)) &&
         (!day || (kind === 'booking' && r.travel_start <= day && r.travel_end >= day)) &&
-        (bookingStatus === 'All' || (kind === 'booking' && r.reservation_status === bookingStatus)),
+        (bookingStatus === 'All' || (kind === 'booking' && r.reservation_status === bookingStatus)) &&
+        (bookingHowBooked === 'All' ||
+          (kind === 'booking' &&
+            bookingMatchesHowBookedFilter(
+              r as {
+                itinerary?: {
+                  operational_entry?: { how_booked?: string | null } | null;
+                } | null;
+              },
+              bookingHowBooked,
+            ))) &&
+        (bookingYear === 'All' ||
+          (kind === 'booking' &&
+            bookingMatchesYearFilter(
+              r as { booked_on?: string | null },
+              bookingYear,
+            ))) &&
+        (kind !== 'booking' ||
+          bookingMatchesPrimaryFilter(
+            r as {
+              customer_balance?: number | null;
+              supplier_balance?: number | null;
+              reservation_status?: string | null;
+              sale?: number | null;
+              cost_incomplete?: boolean | null;
+            },
+            bookingPrimaryFilter,
+          )) &&
+        (kind === 'booking'
+          ? bookingMatchesSearch(r, s, bookingQuery)
+          : saleMatchesSearch(r, bookingQuery)),
     );
     const filteredDrafts = (s.bookingDrafts ?? []).filter((draft: R) => {
+      if (!draftMatchesSearch(draft, draftQuery)) return false;
       if (draftChannelFilter === 'All') return true;
       if (draftChannelFilter === 'historical') return draft.kind === 'historical_booking';
       if (draftChannelFilter === 'voucher') return draft.kind === 'voucher_sale';
       if (draft.kind === 'historical_booking' || draft.kind === 'voucher_sale') return false;
       return intakeChannelFilterKey(draft.intake_source) === draftChannelFilter;
     });
+    const draftCount = (s.bookingDrafts ?? []).length;
+    const showDraftsFilter = bookingPrimaryFilter === 'Drafts';
+    const showVoucherSales = filter === 'Voucher / asset sales';
+    const bookingRows = items
+      .filter((row): row is Extract<typeof row, { kind: 'booking' }> => row.kind === 'booking')
+      .map((row) => row.record)
+      .slice()
+      .sort((a, b) =>
+        compareBookingsForList(
+          a as { booked_on?: string | null; travel_start?: string | null },
+          b as { booked_on?: string | null; travel_start?: string | null },
+          bookingSort,
+        ),
+      );
+    const voucherSaleRows = items.filter(
+      (row): row is Extract<typeof row, { kind: 'sale' }> => row.kind === 'sale',
+    );
+    const heldCount = bookingListHeldCount(bks);
+    const activeCount = bookingListActiveCount(bks);
+    const completedCount = bookingListCompletedCount(bks);
+    const cancelledCount = bookingListCancelledCount(bks);
+    const refundPendingCount = bookingListRefundPendingCount(bks);
+    const owedCount = bookingListOwedCount(bks);
+    const owedTotal = bookingListOwedTotal(bks);
+    const sellerUnpaidCount = bookingListSellerUnpaidCount(bks);
+    const needsReviewCount = bookingListNeedsReviewCount(bks);
     view = (
-      <div className="transactions-page">
+      <div className="transactions-page bookings-page">
         {heading(
-          'Transactions',
-          'Bookings and sales in one list. Open a row for payments and delivery.',
+          'Bookings',
+          showDraftsFilter ? 'Not live until staff continue' : '',
           <>
+            {recoveryOffer ? (
+              <button
+                type="button"
+                className="btn"
+                title="Continue unfinished booking saved on this device"
+                onClick={() => {
+                  const draft = readBookingRecovery(s.actor.id);
+                  if (!draft || draft.commandKey !== recoveryOffer.commandKey) {
+                    setRecoveryOffer(null);
+                    return;
+                  }
+                  setBookingEntry({
+                    kind: 'booking',
+                    key: draft.commandKey,
+                    defaults: bookingRecoveryContinueDefaults(draft),
+                  });
+                  go('New booking');
+                }}
+              >
+                Continue draft
+              </button>
+            ) : null}
             {canAction('booking_draft') && (
               <button
                 type="button"
@@ -3945,528 +8838,636 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             {newButton('New booking', 'booking')}
           </>,
         )}
-        {!!s.bookingDrafts?.length && (
-          <div className="list-block intake-drafts-block">
-          <details
-            className="card section-body intake-drafts"
-            open={draftsOpen}
-            onToggle={(e) => {
-              const next = (e.currentTarget as HTMLDetailsElement).open;
-              if (next !== draftsOpen) setDraftsOpenPersist(next);
-            }}
-          >
-            <summary>
-              <span className="intake-drafts-summary-title">Drafts</span>
-              <span className="intake-drafts-summary-count">
-                {draftChannelFilter === 'All'
-                  ? filteredDrafts.length
-                  : `${filteredDrafts.length} of ${s.bookingDrafts.length}`}
-              </span>
-              <span className="intake-drafts-summary-note">Not live until staff continue</span>
-            </summary>
-            <div className="intake-draft-filters" role="group" aria-label="Filter drafts">
-              {(
-                [
-                  ['All', 'All'],
-                  ['email', 'Email'],
-                  ['whatsapp', 'WhatsApp'],
-                  ['staff', 'Staff file/paste'],
-                  ['manual', 'Manual'],
-                  ['historical', 'Historical'],
-                  ['voucher', 'Voucher'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  className={`btn small${draftChannelFilter === key ? ' active' : ''}`}
-                  aria-pressed={draftChannelFilter === key}
-                  onClick={() => {
-                    setDraftChannelFilter(key);
+        <div className="toolbar directory-toolbar">
+          {showDraftsFilter ? (
+            <>
+              <label className="directory-search" htmlFor="drafts-search">
+                {' '}
+                <input
+                  id="drafts-search"
+                  type="search"
+                  aria-label="Search drafts"
+                  placeholder="Search title, customer or source…"
+                  value={draftQuery}
+                  onChange={(e) => {
+                    setDraftQuery(e.target.value);
                     setDraftPage(1);
+                  }}
+                />
+              </label>
+              <label className="drafts-source-filter">
+                Source{' '}
+                <select
+                  aria-label="Draft source"
+                  value={draftChannelFilter}
+                  onChange={(e) => {
+                    setDraftChannelFilter(e.target.value);
+                    setDraftPage(1);
+                  }}
+                >
+                  <option value="All">All</option>
+                  <option value="email">Email</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="staff">Staff file/paste</option>
+                  <option value="manual">Manual</option>
+                  <option value="historical">Historical</option>
+                  <option value="voucher">Voucher</option>
+                </select>
+              </label>
+            </>
+          ) : (
+            <label className="directory-search" htmlFor="bookings-search">
+              {' '}
+              <input
+                id="bookings-search"
+                type="search"
+                aria-label="Search bookings"
+                placeholder="Search booking #, PNR, customer or ticket…"
+                value={bookingQuery}
+                onChange={(e) => {
+                  setBookingQuery(e.target.value);
+                  setBookingPage(1);
+                }}
+              />
+            </label>
+          )}
+        </div>
+        <div className="booking-list-primary" role="toolbar" aria-label="Bookings filters">
+          <div className="booking-list-segs" role="tablist" aria-label="Bookings primary filters">
+            {BOOKING_PRIMARY_FILTERS.map((f) => {
+              const count =
+                f === 'Owed'
+                  ? owedCount
+                  : f === 'Seller unpaid'
+                    ? sellerUnpaidCount
+                    : f === 'Needs review'
+                      ? needsReviewCount
+                      : f === 'Drafts'
+                        ? draftCount
+                        : bks.length;
+              const label =
+                f === 'Owed'
+                  ? 'Owed to me'
+                  : f === 'Seller unpaid'
+                    ? 'Seller unpaid'
+                    : f === 'Drafts'
+                      ? draftCount
+                        ? `Drafts (${draftCount})`
+                        : 'Drafts'
+                      : f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  className={bookingPrimaryFilter === f ? 'booking-list-seg on' : 'booking-list-seg'}
+                  aria-pressed={bookingPrimaryFilter === f}
+                  aria-label={f === 'Drafts' ? `Filter Drafts (${draftCount})` : `Filter ${label}`}
+                  title={
+                    f === 'Owed'
+                      ? 'Known positive customer balance (Unknown ≠ invent)'
+                      : f === 'Seller unpaid'
+                        ? 'Recorded seller obligation still open'
+                        : f === 'Needs review'
+                          ? 'Refund pending, missing price, or incomplete cost'
+                          : f === 'Drafts'
+                            ? 'Non-live intake and sheet drafts only'
+                            : 'All bookings'
+                  }
+                  disabled={f !== 'All' && count === 0 && bookingPrimaryFilter !== f}
+                  onClick={() => {
+                    setBookingPrimaryFilter(f);
+                    setBookingPage(1);
+                    if (f === 'Drafts') setDraftPage(1);
                   }}
                 >
                   {label}
                 </button>
-              ))}
-            </div>
-            <div className="intake-draft-grid">
-              {(() => {
-                if (!filteredDrafts.length) {
-                  return (
-                    <p className="intake-draft-empty">
-                      No drafts in this filter. Try All, or create one from Intake.
-                    </p>
-                  );
-                }
-                const draftPager = pageSlice<R>(filteredDrafts, draftPage, 8);
-                return (
-                  <>
-                    {draftPager.items.map((draft: R) => {
-                      const title =
-                        draft.display_title ??
-                        (draft.kind === 'voucher_sale' ? draft.summary : draft.title) ??
-                        'Untitled draft';
-                      const metaValue = (value: unknown, empty = '—') => {
-                        const text = String(value ?? '').trim();
-                        return text || empty;
-                      };
-                      const ProductIcon = draftProductIcon(draft.intake_product);
-                      const ChannelIcon = draftChannelIcon(draft);
-                      const channelLabel =
-                        draft.kind === 'voucher_sale'
-                          ? 'Voucher sale'
-                          : draft.kind === 'historical_booking'
-                            ? 'Historical'
-                            : intakeChannelBadge(draft.intake_source);
-                      return (
-                      <article key={draft.id} className="intake-draft-card">
-                        <div className="intake-draft-card-top">
-                          <span className="intake-draft-badge">
-                            <ChannelIcon size={11} aria-hidden />
-                            {channelLabel}
-                          </span>
-                          {draft.intake_confidence === 'low' && (
-                            <span className="intake-draft-badge intake-draft-badge-warn">
-                              Needs review
-                            </span>
-                          )}
-                          {draft.intake_ai_generated && (
-                            <span className="intake-draft-badge intake-draft-badge-ai">
-                              AI
-                            </span>
-                          )}
-                          {draft.intake_pattern && (
-                            <span className="intake-draft-badge intake-draft-badge-pattern">
-                              Pattern
-                            </span>
-                          )}
-                          {canAction('booking_draft') && (
-                            <details
-                              className="intake-draft-menu"
-                              onClick={(e) => e.stopPropagation()}
-                              onToggle={(e) => {
-                                const open = (e.currentTarget as HTMLDetailsElement).open;
-                                if (!open) return;
-                                document
-                                  .querySelectorAll('details.intake-draft-menu[open]')
-                                  .forEach((el) => {
-                                    if (el !== e.currentTarget)
-                                      (el as HTMLDetailsElement).open = false;
-                                  });
-                              }}
-                            >
-                              <summary
-                                className="intake-draft-menu-trigger"
-                                aria-label="Draft actions"
-                              >
-                                <MoreVertical size={16} aria-hidden />
-                              </summary>
-                              <div className="intake-draft-menu-panel" role="menu">
-                                <button
-                                  type="button"
-                                  className="intake-draft-menu-item danger"
-                                  role="menuitem"
-                                  disabled={busy}
-                                  onClick={async (e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    const root = (e.currentTarget as HTMLElement).closest(
-                                      'details',
-                                    );
-                                    if (root) (root as HTMLDetailsElement).open = false;
-                                    const label = title || 'this draft';
-                                    const ok = await askConfirm({
-                                      title: 'Delete draft?',
-                                      message: `Delete “${String(label).slice(0, 80)}”?`,
-                                      confirmLabel: 'Delete',
-                                      cancelLabel: 'Cancel',
-                                      tone: 'danger',
-                                    });
-                                    if (!ok) return;
-                                    setBusy(true);
-                                    try {
-                                      await command('booking_draft_delete', {
-                                        draft_id: draft.id,
-                                      });
-                                      setSelected(null);
-                                      setDetail(null);
-                                      await refresh();
-                                      setToast('Draft deleted.');
-                                    } catch (err) {
-                                      setError((err as Error).message);
-                                    } finally {
-                                      setBusy(false);
-                                    }
-                                  }}
-                                >
-                                  <Trash2 size={14} aria-hidden />
-                                  Delete draft
-                                </button>
-                              </div>
-                            </details>
-                          )}
-                        </div>
-                        <button
-                          type="button"
-                          className="intake-draft-card-open"
-                          onClick={async () => {
-                            document
-                              .querySelectorAll('details.intake-draft-menu[open]')
-                              .forEach((el) => {
-                                (el as HTMLDetailsElement).open = false;
-                              });
-                            try {
-                              if (
-                                draft.kind === 'voucher_sale' ||
-                                draft.kind === 'historical_booking'
-                              ) {
-                                await openRecord('draft', draft.id);
-                                return;
-                              }
-                              const response = await fetch(
-                                `/api/state?type=draft&id=${encodeURIComponent(draft.id)}`,
-                                { cache: 'no-store' },
-                              );
-                              if (!response.ok) throw new Error('Unable to open this draft');
-                              const loaded = await response.json();
-                              if (
-                                draftKind({
-                                  summary: loaded.entry?.summary,
-                                  historical_status:
-                                    loaded.entry?.itinerary?.historical_reconciliation_status,
-                                }) !== 'booking'
-                              ) {
-                                setSelected({ type: 'draft', id: loaded.id });
-                                setDetail(loaded);
-                              } else
-                                action('booking', {
-                                  ...loaded.entry,
-                                  draft_id: loaded.id,
-                                  intake_apply_on_open: true,
-                                  intake_provenance: loaded.entry?.intake_provenance,
-                                  recovery_paste:
-                                    loaded.entry?.intake_raw_text ||
-                                    loaded.entry?.recovery_paste ||
-                                    undefined,
-                                });
-                            } catch (e) {
-                              setError((e as Error).message);
-                            }
-                          }}
-                        >
-                          <div className="intake-draft-card-heading">
-                            <span className="intake-draft-product-icon" aria-hidden>
-                              <ProductIcon size={16} />
-                            </span>
-                            <strong className="intake-draft-card-title">{title}</strong>
-                          </div>
-                          {(draft.intake_from ||
-                            draft.intake_subject ||
-                            draft.intake_mailbox ||
-                            draft.intake_filename) && (
-                            <p className="intake-draft-provenance">
-                              {formatIntakeProvenanceLine({
-                                source: draft.intake_source,
-                                from_address: draft.intake_from,
-                                subject: draft.intake_subject,
-                                mailbox: draft.intake_mailbox,
-                                filename: draft.intake_filename,
-                              })}
-                            </p>
-                          )}
-                          {(() => {
-                            const missingLine = formatIntakeMissingSummary(draft.intake_missing);
-                            return missingLine ? (
-                              <p className="intake-draft-missing">{missingLine}</p>
-                            ) : null;
-                          })()}
-                          <dl className="intake-draft-meta">
-                            <div>
-                              <dt>Customer</dt>
-                              <dd>
-                                {metaValue(
-                                  draft.intake_customer,
-                                  draft.intake_source ? '—' : 'Not linked yet',
-                                )}
-                              </dd>
-                            </div>
-                            <div>
-                              <dt>Product</dt>
-                              <dd>{metaValue(draft.intake_product)}</dd>
-                            </div>
-                            <div>
-                              <dt>Route</dt>
-                              <dd>{metaValue(draft.intake_route)}</dd>
-                            </div>
-                            <div>
-                              <dt>Travel</dt>
-                              <dd>{metaValue(draft.intake_travel_start)}</dd>
-                            </div>
-                            <div>
-                              <dt>PNR</dt>
-                              <dd>{metaValue(draft.intake_pnr)}</dd>
-                            </div>
-                            <div className="intake-draft-meta-sale">
-                              <dt>Sale</dt>
-                              <dd>
-                                {draft.intake_sale != null && draft.intake_sale !== ''
-                                  ? `$${draft.intake_sale}`
-                                  : '—'}
-                              </dd>
-                            </div>
-                          </dl>
-                          <span className="intake-draft-action">
-                            {draft.kind === 'voucher_sale'
-                              ? 'Review voucher'
-                              : draft.kind === 'historical_booking'
-                                ? 'View details'
-                                : draft.intake_source
-                                  ? 'Continue intake'
-                                  : 'Continue draft'}
-                            <ArrowRight size={13} aria-hidden />
-                          </span>
-                        </button>
-                      </article>
-                      );
-                    })}
-                  </>
-                );
-              })()}
-            </div>
-            {filteredDrafts.length > 0 &&
-              (() => {
-                const draftPager = pageSlice<R>(filteredDrafts, draftPage, 8);
-                return (
-                  <div className="intake-draft-pager">
-                    <ListPager
-                      page={draftPager.page}
-                      totalPages={draftPager.totalPages}
-                      total={draftPager.total}
-                      from={draftPager.from}
-                      to={draftPager.to}
-                      onPage={(p) => {
-                        setDraftPage(p);
-                        document
-                          .querySelector('.intake-drafts-block')
-                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }}
-                      label="drafts"
-                    />
-                  </div>
-                );
-              })()}
-          </details>
+              );
+            })}
           </div>
-        )}
-        <div className="toolbar transactions-toolbar">
-          <div className="transactions-filter-group" role="group" aria-label="Product filter">
-            {['All', 'Flight', 'Hotel', 'Car', 'Other', 'Voucher / asset sales'].map((v) => (
-              <button
-                className={`btn ${filter === v ? 'primary' : ''}`}
-                key={v}
-                onClick={() => setFilter(v)}
-              >
-                {v === 'Voucher / asset sales' ? 'Vouchers' : v}
-              </button>
-            ))}
-          </div>
-          <label className="transactions-status-filter">
-            Status
-            <select
-              aria-label="Booking status"
-              value={bookingStatus}
-              onChange={(e) => setBookingStatus(e.target.value)}
+          {canSale ? (
+            <span
+              className="booking-list-owed muted"
+              title="Sum of known positive customer balances. Unknown AR stays Incomplete ≠ $0."
             >
-              {['All', ...new Set<string>(bks.map((b) => b.reservation_status))].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-          {day && (
-            <button className="btn" onClick={() => setDay('')}>
-              {day}
-              <X size={12} />
-            </button>
-          )}
+              Total owed to me{' '}
+              <strong className={owedTotal.owed_cents > 0 ? 'is-warn' : undefined}>
+                {bookingListOwedTotalLabel(owedTotal, money)}
+              </strong>
+            </span>
+          ) : null}
         </div>
-        {(() => {
-          const bookingPager = pageSlice(items, bookingPage, 20);
-          return (
-            <div className="list-block">
-              <Card title="Transactions" count={items.length}>
-                {transactionTable(bookingPager.items)}
-              </Card>
-              <ListPager
-                page={bookingPager.page}
-                totalPages={bookingPager.totalPages}
-                total={bookingPager.total}
-                from={bookingPager.from}
-                to={bookingPager.to}
-                onPage={setBookingPage}
-                label="transactions"
-              />
+        {!showDraftsFilter ? (
+        <details className="booking-list-more-filters">
+          <summary>More filters</summary>
+          <div className="booking-list-more-body">
+            <div className="booking-list-more-row" role="group" aria-label="Product">
+              <span className="booking-list-more-label">Type</span>
+              <div className="booking-list-segs">
+                {['All', 'Flight', 'Hotel', 'Car', 'Other', 'Voucher / asset sales'].map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className={filter === v ? 'booking-list-seg on' : 'booking-list-seg'}
+                    aria-pressed={filter === v}
+                    onClick={() => {
+                      setFilter(v);
+                      setBookingPage(1);
+                    }}
+                  >
+                    {v === 'Voucher / asset sales' ? 'Vouchers' : v}
+                  </button>
+                ))}
+              </div>
             </div>
-          );
-        })()}
+
+            <div className="booking-list-more-row" role="group" aria-label="Lifecycle status">
+              <span className="booking-list-more-label">Stage</span>
+              <div className="booking-list-segs">
+                <button
+                  type="button"
+                  className={bookingStatus === 'Held' ? 'booking-list-seg on' : 'booking-list-seg'}
+                  aria-pressed={bookingStatus === 'Held'}
+                  aria-label="Filter Held PNRs"
+                  title="Held PNRs waiting for payment / ticketing"
+                  disabled={heldCount === 0 && bookingStatus !== 'Held'}
+                  onClick={() => {
+                    setBookingStatus(toggleBookingHeldFilter(bookingStatus));
+                    setBookingPage(1);
+                  }}
+                >
+                  Held{heldCount ? ` (${heldCount})` : ''}
+                </button>
+                <button
+                  type="button"
+                  className={bookingStatus === 'Booked' ? 'booking-list-seg on' : 'booking-list-seg'}
+                  aria-pressed={bookingStatus === 'Booked'}
+                  aria-label="Filter active bookings"
+                  title="Active bookings (Plan Active)"
+                  disabled={activeCount === 0 && bookingStatus !== 'Booked'}
+                  onClick={() => {
+                    setBookingStatus(toggleBookingActiveFilter(bookingStatus));
+                    setBookingPage(1);
+                  }}
+                >
+                  Active{activeCount ? ` (${activeCount})` : ''}
+                </button>
+                <button
+                  type="button"
+                  className={
+                    bookingStatus === 'Traveled' ? 'booking-list-seg on' : 'booking-list-seg'
+                  }
+                  aria-pressed={bookingStatus === 'Traveled'}
+                  aria-label="Filter completed bookings"
+                  title="Completed travel (Plan Completed)"
+                  disabled={completedCount === 0 && bookingStatus !== 'Traveled'}
+                  onClick={() => {
+                    setBookingStatus(toggleBookingCompletedFilter(bookingStatus));
+                    setBookingPage(1);
+                  }}
+                >
+                  Completed{completedCount ? ` (${completedCount})` : ''}
+                </button>
+                <button
+                  type="button"
+                  className={
+                    bookingStatus === 'Cancelled' ? 'booking-list-seg on' : 'booking-list-seg'
+                  }
+                  aria-pressed={bookingStatus === 'Cancelled'}
+                  aria-label="Filter cancelled bookings"
+                  title="Cancelled bookings (red rows)"
+                  disabled={cancelledCount === 0 && bookingStatus !== 'Cancelled'}
+                  onClick={() => {
+                    setBookingStatus(toggleBookingCancelledFilter(bookingStatus));
+                    setBookingPage(1);
+                  }}
+                >
+                  Cancelled{cancelledCount ? ` (${cancelledCount})` : ''}
+                </button>
+                <button
+                  type="button"
+                  className={
+                    bookingStatus === 'Refund Pending'
+                      ? 'booking-list-seg on'
+                      : 'booking-list-seg'
+                  }
+                  aria-pressed={bookingStatus === 'Refund Pending'}
+                  aria-label="Filter refund pending bookings"
+                  title="Bookings with refund still open"
+                  disabled={refundPendingCount === 0 && bookingStatus !== 'Refund Pending'}
+                  onClick={() => {
+                    setBookingStatus(toggleBookingRefundPendingFilter(bookingStatus));
+                    setBookingPage(1);
+                  }}
+                >
+                  Refund pending{refundPendingCount ? ` (${refundPendingCount})` : ''}
+                </button>
+              </div>
+            </div>
+
+            <div className="booking-list-more-fields">
+              <label className="booking-list-more-field">
+                <span>Status</span>
+                <select
+                  aria-label="Booking status"
+                  value={bookingStatus}
+                  onChange={(e) => {
+                    setBookingStatus(e.target.value);
+                    setBookingPage(1);
+                  }}
+                >
+                  {['All', ...new Set<string>(bks.map((b) => b.reservation_status))].map((v) => (
+                    <option key={v} value={v}>
+                      {v === 'All' ? 'All' : reservationStatusLabel(v)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="booking-list-more-field">
+                <span>How booked</span>
+                <select
+                  aria-label="How booked"
+                  value={bookingHowBooked}
+                  onChange={(e) => {
+                    setBookingHowBooked(e.target.value);
+                    setBookingPage(1);
+                  }}
+                >
+                  {['All', ...bookingListHowBookedOptions(bks)].map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="booking-list-more-field">
+                <span>Year</span>
+                <select
+                  aria-label="Booked year"
+                  value={bookingYear}
+                  onChange={(e) => {
+                    setBookingYear(e.target.value);
+                    setBookingPage(1);
+                  }}
+                >
+                  {[
+                    'All',
+                    ...bookingListYearOptions(bks),
+                    ...(bks.some((b) =>
+                      bookingMatchesYearFilter(b as { booked_on?: string | null }, 'Unknown'),
+                    )
+                      ? ['Unknown']
+                      : []),
+                  ].map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="booking-list-more-field booking-list-more-field-sort">
+                <span>Sort</span>
+                <select
+                  aria-label="Sort bookings"
+                  value={bookingSort}
+                  onChange={(e) => {
+                    setBookingSort(e.target.value as BookingListSort);
+                    setBookingPage(1);
+                  }}
+                >
+                  {BOOKING_LIST_SORT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {day ? (
+              <div className="booking-list-more-row">
+                <button type="button" className="booking-list-seg" onClick={() => setDay('')}>
+                  {day}
+                  <X size={12} aria-hidden />
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </details>
+        ) : null}
+        {showDraftsFilter ? (
+          (() => {
+            const draftPager = pageSlice<R>(filteredDrafts, draftPage, DEFAULT_LIST_PAGE_SIZE);
+            const moneyCell = (cents: number | null, blank: 'incomplete' | 'dash') =>
+              cents == null ? (
+                blank === 'dash' ? (
+                  <span className="muted">—</span>
+                ) : (
+                  <span className="list-status-incomplete">Incomplete</span>
+                )
+              ) : (
+                money(cents)
+              );
+            return (
+              <div className="list-block list-enter" data-draft-table="bookings">
+                <Card title="Drafts" count={filteredDrafts.length}>
+                  {!filteredDrafts.length ? (
+                    <ListEmpty>
+                      {draftQuery.trim()
+                        ? 'No drafts match this search.'
+                        : 'No drafts in this filter.'}
+                    </ListEmpty>
+                  ) : (
+                    <div className="table-wrap booking-table booking-table-home">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Customer</th>
+                            <th>Booking</th>
+                            {canSale && <th className="money">Sale</th>}
+                            {canCosts && <th className="money">Cost</th>}
+                            {canSale && <th className="money">Paid</th>}
+                            {canSale && <th className="money">Balance</th>}
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {draftPager.items.map((draft: R) => {
+                            const customer =
+                              String(draft.intake_customer || draft.customer_name || '').trim() ||
+                              '—';
+                            const summary = draftListBookingSummary(draft);
+                            const sourceChip = draftListSourceChip(draft.intake_source);
+                            const status = draftListStatusLabel(draft);
+                            const statusTone =
+                              status === 'Missing dates' || status === 'Needs review'
+                                ? 'amber'
+                                : 'gray';
+                            const saleCents = draftListSaleCents({
+                              sale_cents: draft.sale_cents,
+                              sale: draft.sale_cents == null ? draft.intake_sale : undefined,
+                            });
+                            const costCents = draftListCostCents({ cost: draft.cost_cents });
+                            const paidCents = draftListPaidCents({ paid: draft.paid_cents });
+                            const continueLabel =
+                              draft.kind === 'voucher_sale'
+                                ? 'Review voucher'
+                                : draft.kind === 'historical_booking'
+                                  ? 'View details'
+                                  : 'Continue draft';
+                            return (
+                              <tr
+                                key={draft.id}
+                                className="clickable"
+                                data-draft-status={status}
+                                data-draft-sale={saleCents == null ? '' : String(saleCents)}
+                                title={continueLabel}
+                                onClick={() => void openDraftFromSearch(draft)}
+                              >
+                                <td>
+                                  <div className="booking-home-stack">
+                                    <strong title={customer}>{customer}</strong>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div className="booking-home-stack">
+                                    <strong className="booking-home-trip" title={summary.title}>
+                                      {summary.title}
+                                    </strong>
+                                    {summary.subline || sourceChip ? (
+                                      <small>
+                                        {summary.subline}
+                                        {sourceChip ? (
+                                          <>
+                                            {summary.subline ? ' · ' : null}
+                                            <Badge tone="gray">{sourceChip}</Badge>
+                                          </>
+                                        ) : null}
+                                      </small>
+                                    ) : null}
+                                  </div>
+                                </td>
+                                {canSale && (
+                                  <td className="money">{moneyCell(saleCents, 'incomplete')}</td>
+                                )}
+                                {canCosts && (
+                                  <td className="money">{moneyCell(costCents, 'incomplete')}</td>
+                                )}
+                                {canSale && <td className="money">{moneyCell(paidCents, 'dash')}</td>}
+                                {canSale && (
+                                  <td className="money">
+                                    <span className="list-status-incomplete">Incomplete</span>
+                                  </td>
+                                )}
+                                <td>
+                                  <div className="booking-home-status">
+                                    <Badge tone={statusTone}>{status}</Badge>
+                                    <button
+                                      type="button"
+                                      className="btn small ghost intake-draft-copy-link"
+                                      aria-label={`Copy link for ${summary.title}`}
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        const path = workspaceRecordUrl('draft', draft.id);
+                                        if (path) void copyWorkspacePath(path);
+                                      }}
+                                    >
+                                      Copy link
+                                    </button>
+                                    {canAction('booking_draft') ? (
+                                      <button
+                                        type="button"
+                                        className="btn small ghost"
+                                        aria-label={`Delete draft ${customer}`}
+                                        disabled={busy}
+                                        onClick={async (e) => {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          const ok = await askConfirm({
+                                            title: 'Delete draft?',
+                                            message: `Delete “${String(summary.title).slice(0, 80)}”?`,
+                                            confirmLabel: 'Delete',
+                                            cancelLabel: 'Cancel',
+                                            tone: 'danger',
+                                          });
+                                          if (!ok) return;
+                                          setBusy(true);
+                                          try {
+                                            await command('booking_draft_delete', {
+                                              draft_id: draft.id,
+                                            });
+                                            setSelected(null);
+                                            setDetail(null);
+                                            await refresh();
+                                            setToast('Draft removed.');
+                                          } catch (err) {
+                                            setError((err as Error).message);
+                                          } finally {
+                                            setBusy(false);
+                                          }
+                                        }}
+                                      >
+                                        <Trash2 size={14} aria-hidden />
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </Card>
+                {filteredDrafts.length ? (
+                  <ListPager
+                    page={draftPager.page}
+                    totalPages={draftPager.totalPages}
+                    total={draftPager.total}
+                    from={draftPager.from}
+                    to={draftPager.to}
+                    onPage={setDraftPage}
+                    label="drafts"
+                  />
+                ) : null}
+              </div>
+            );
+          })()
+        ) : showVoucherSales ? (
+          (() => {
+            const salePager = pageSlice(voucherSaleRows, bookingPage, 20);
+            return (
+              <div className="list-block">
+                <Card title="Voucher / asset sales" count={voucherSaleRows.length}>
+                  {transactionTable(salePager.items)}
+                </Card>
+                <ListPager
+                  page={salePager.page}
+                  totalPages={salePager.totalPages}
+                  total={salePager.total}
+                  from={salePager.from}
+                  to={salePager.to}
+                  onPage={setBookingPage}
+                  label="sales"
+                />
+              </div>
+            );
+          })()
+        ) : (
+          (() => {
+            const bookingPager = pageSlice(bookingRows, bookingPage, 20);
+            return (
+              <div className="list-block">
+                <Card title="Bookings" count={bookingRows.length}>
+                  {bookingTable(bookingPager.items, { layout: 'home' })}
+                </Card>
+                <ListPager
+                  page={bookingPager.page}
+                  totalPages={bookingPager.totalPages}
+                  total={bookingPager.total}
+                  from={bookingPager.from}
+                  to={bookingPager.to}
+                  onPage={setBookingPage}
+                  label="bookings"
+                />
+              </div>
+            );
+          })()
+        )}
       </div>
     );
-  } else if (['People & Families', 'Companies', 'Suppliers', 'Sources & Brokers'].includes(page)) {
-    const list = parties
-      .filter((p) =>
-        page === 'Companies'
-          ? p.kind === 'company'
-          : page === 'Suppliers'
-            ? p.kind === 'supplier' ||
-              p.roles.some((r: string) => ['supplier', 'airline', 'property', 'rental'].includes(r))
-            : page === 'Sources & Brokers'
-              ? p.kind === 'partner' ||
-                p.roles.some((r: string) => ['seller', 'broker', 'source', 'partner'].includes(r))
-              : ['person', 'company', 'family', 'partner'].includes(p.kind),
-      )
-      .filter(
-        (p) =>
-          filter === 'All' ||
-          p.kind === filter ||
-          (filter === 'Customers' && p.roles.includes('customer')) ||
-          (filter === 'Travelers' && p.roles.includes('traveler')) ||
-          (filter === 'Sellers' && p.roles.includes('seller')) ||
-          p.roles.includes(filter),
-      )
-      .filter((p) => directoryType === 'All' || p.kind === directoryType)
-      .filter((p) =>
-        [p.name, p.email, p.phone, ...(p.details?.search_aliases ?? [])]
-          .join(' ')
-          .toLowerCase()
-          .includes(directoryQuery.trim().toLowerCase()),
-      )
-      .sort((a, b) =>
-        directorySort === 'name-desc' ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name),
-      );
+  } else if (isDirectoryPage(page)) {
+    const dirScreen = page as DirectoryPage;
+    const roleFilters = directoryFilterOptions(dirScreen);
+    const activeFilter = roleFilters.includes(filter) ? filter : 'All';
+    const list = filterDirectoryParties(dirScreen, parties as R[], {
+      filter: activeFilter,
+      query: directoryQuery,
+      sort: directorySort,
+      bookings: bks,
+    });
+    const directoryPager = pageSlice(list, directoryPage, DEFAULT_LIST_PAGE_SIZE);
+    const addLabel =
+      dirScreen === 'Companies'
+        ? 'Add company'
+        : dirScreen === 'Suppliers'
+          ? 'Add supplier'
+          : dirScreen === 'Sources & Brokers'
+            ? 'Add source / broker'
+            : activeFilter === 'Travelers'
+              ? 'Add traveler'
+              : 'Add person';
     view = (
-      <>
+      <div className="list-shell directory-page">
         {heading(
-          page === 'Companies'
-            ? 'Companies'
-            : page === 'Suppliers'
-              ? 'Suppliers'
-              : page === 'Sources & Brokers'
-                ? 'Sources & brokers'
-                : 'People',
-          page === 'Companies'
-            ? 'Corporate travelers, billing relationships, and travel rules.'
-            : page === 'Suppliers'
-              ? 'Actual travel providers, separate from booking channels and acquisition sellers.'
-              : page === 'Sources & Brokers'
-                ? 'People and companies supplying awards, points, certificates or other travel value. Open a profile for transactions and history.'
-                : 'One person. Every role. A connected history.',
-          newButton(
-            page === 'Companies'
-              ? 'Add company'
-              : page === 'Suppliers'
-                ? 'Add supplier'
-                : page === 'Sources & Brokers'
-                  ? 'Add source / broker'
-                  : filter === 'Travelers'
-                    ? 'Add traveler'
-                    : filter === 'Customers' || filter === 'All'
-                      ? 'Add person'
-                      : filter !== 'All'
-                        ? `Add ${filter}`
-                        : 'Add person',
-            'party',
-            {
-              entry_context: page,
-              kind:
-                page === 'Companies'
-                  ? 'company'
-                  : page === 'Suppliers'
-                    ? 'company'
-                    : page === 'Sources & Brokers'
-                      ? 'person'
-                      : ['family', 'partner'].includes(filter)
-                        ? filter
-                        : 'person',
-              roles:
-                page === 'Suppliers'
-                  ? ['supplier']
-                  : page === 'Sources & Brokers'
-                    ? ['seller']
-                    : filter === 'Travelers'
-                      ? ['traveler']
-                      : ['customer'],
-            },
-          ),
+          directoryPageTitle(dirScreen),
+          directoryPageSubtitle(dirScreen),
+          newButton(addLabel, 'party', {
+            entry_context: dirScreen,
+            kind:
+              dirScreen === 'Companies' || dirScreen === 'Suppliers'
+                ? 'company'
+                : dirScreen === 'Sources & Brokers'
+                  ? 'person'
+                  : 'person',
+            roles:
+              dirScreen === 'Suppliers'
+                ? ['supplier']
+                : dirScreen === 'Sources & Brokers'
+                  ? ['seller']
+                  : activeFilter === 'Travelers'
+                    ? ['traveler']
+                    : ['customer'],
+          }),
         )}
-        <div className="toolbar">
-          {(page === 'Suppliers'
-            ? ['All', 'airline', 'property', 'rental', 'supplier']
-            : page === 'Sources & Brokers'
-              ? ['All', 'seller', 'broker', 'source', 'partner']
-              : ['All', 'Customers', 'Travelers', 'Sellers']
-          ).map((v) => (
-            <button
-              key={v}
-              className={`btn ${filter === v ? 'primary' : ''}`}
-              onClick={() => {
-                setFilter(v);
-                setDirectoryPage(1);
-              }}
-            >
-              {(
-                {
-                  airline: 'Airlines',
-                  property: 'Hotels',
-                  rental: 'Car rentals',
-                  supplier: 'Supplier role',
-                } as R
-              )[v] || pretty(v)}
-            </button>
-          ))}
-        </div>
+        {roleFilters.length > 1 ? (
+          <FilterPills
+            ariaLabel={`${directoryPageTitle(dirScreen)} filters`}
+            pills={roleFilters.map((v) => ({
+              id: v,
+              label: directoryFilterLabel(v),
+              active: activeFilter === v,
+              count:
+                v === 'All'
+                  ? undefined
+                  : filterDirectoryParties(dirScreen, parties as R[], {
+                      filter: v,
+                      query: '',
+                      sort: 'name',
+                      bookings: bks,
+                    }).length || undefined,
+            }))}
+            onSelect={(id) => {
+              setFilter(id);
+              setDirectoryPage(1);
+            }}
+          />
+        ) : null}
         <div className="toolbar directory-toolbar">
-          <label className="directory-search" htmlFor="directory-search">
-            {' '}
-            <input
-              id="directory-search"
-              aria-label="Find name, phone or email"
-              placeholder="Search by name, phone or email"
-              value={directoryQuery}
-              onChange={(e) => {
-                setDirectoryQuery(e.target.value);
-                setDirectoryPage(1);
-              }}
-            />
-          </label>
-          <label>
-            Type{' '}
-            <select
-              aria-label="Directory type"
-              value={directoryType}
-              onChange={(e) => {
-                setDirectoryType(e.target.value);
-                setDirectoryPage(1);
-              }}
-            >
-              {[
-                ['All', 'All types'],
-                ['person', 'Person'],
-                ['company', 'Organization'],
-                ['family', 'Family'],
-                ['partner', 'Legacy partner'],
-                ['supplier', 'Legacy supplier'],
-              ].map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Sort{' '}
+          <ListSearch
+            id="directory-search"
+            label="Find name, phone or email"
+            placeholder="Search by name, phone or email"
+            embedded
+            value={directoryQuery}
+            onChange={(value) => {
+              setDirectoryQuery(value);
+              setDirectoryPage(1);
+            }}
+          />
+          <label className="directory-sort">
+            <span className="sr-only">Sort</span>
             <select
               aria-label="Sort directory"
-              value={directorySort}
+              value={
+                dirScreen === 'People & Families' ||
+                directorySort === 'name' ||
+                directorySort === 'name-desc'
+                  ? directorySort
+                  : 'name'
+              }
               onChange={(e) => {
                 setDirectorySort(e.target.value);
                 setDirectoryPage(1);
@@ -4474,322 +9475,678 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             >
               <option value="name">Name A–Z</option>
               <option value="name-desc">Name Z–A</option>
+              {dirScreen === 'People & Families' && canSale ? (
+                <>
+                  <option value="owed-desc">Owes most</option>
+                  <option value="owed-asc">Owes least</option>
+                </>
+              ) : null}
             </select>
           </label>
         </div>
-        {(() => {
-          // 12/page so Companies/Suppliers with 20+ rows get clear Previous/Next (Owner QA).
-          const directoryPager = pageSlice(list, directoryPage, 12);
-          return (
-            <div className="list-block">
-        <div
-          className="directory-list"
-          role="list"
-          aria-label={
-            page === 'Bookings' ? 'Transactions' : page === 'People & Families' ? 'People' : page
-          }
-        >
-          {directoryPager.items.map((p) => {
-            const ids = new Set(
-              (s.travelerLinks ?? [])
-                .filter((t: R) => t.person_id === p.id)
-                .map((t: R) => t.booking_id),
-            );
-            (s.fundingComponents ?? [])
-              .filter((f: R) => f.seller_id === p.id && !f.reversed)
-              .forEach((f: R) => ids.add(f.booking_id));
-            (s.travelComponents ?? [])
-              .filter((t: R) => t.provider_id === p.id || t.acquisition_source_id === p.id)
-              .forEach((t: R) => ids.add(t.booking_id));
-            const linked = s.bookings.filter(
-              (b: R) => ids.has(b.id) || b.customer_id === p.id || b.supplier_id === p.id,
-            );
-            const upcoming = linked
-              .filter((b: R) => b.travel_start && b.travel_start >= today)
-              .sort((a: R, b: R) => a.travel_start.localeCompare(b.travel_start))[0];
-            const past = linked
-              .filter((b: R) => b.travel_start && b.travel_start < today)
-              .sort((a: R, b: R) => b.travel_start.localeCompare(a.travel_start))[0];
-            return (
-              <div role="listitem" className="directory-row" key={p.id}>
-                <button className="directory-identity" onClick={() => openRecord('person', p.id)}>
-                  <span className="avatar">{initials(p.name)}</span>
-                  <span>
-                    <strong>{p.name}</strong>
-                    <small>{pretty(p.kind === 'company' ? 'organization' : p.kind)}</small>
-                  </span>
-                </button>
-                <div className="directory-roles">
-                  {p.roles.map((role: string) => (
-                    <Badge key={role} tone="gray">
-                      {({ property: 'Hotel', rental: 'Car rental' } as R)[role] || pretty(role)}
-                    </Badge>
-                  ))}
-                  {page === 'Sources & Brokers' &&
-                    Array.isArray(p.details?.source_offerings) &&
-                    p.details.source_offerings.length > 0 && (
-                      <div className="directory-offerings">
-                        {p.details.source_offerings.join(' · ')}
+        <div className="list-block">
+          {!list.length ? (
+            <ListEmpty>
+              {directoryEmptyMessage(dirScreen, activeFilter, directoryQuery)}
+            </ListEmpty>
+          ) : (
+            <ListEnter
+              className="directory-list"
+              key={`${dirScreen}:${activeFilter}:${directoryQuery}:${directorySort}:${directoryPager.page}`}
+            >
+              <div
+                role="list"
+                aria-label={directoryPageTitle(dirScreen)}
+              >
+                {directoryPager.items.map((p) => {
+                  const ids = new Set(
+                    (s.travelerLinks ?? [])
+                      .filter((t: R) => t.person_id === p.id)
+                      .map((t: R) => t.booking_id),
+                  );
+                  (s.fundingComponents ?? [])
+                    .filter((f: R) => f.seller_id === p.id && !f.reversed)
+                    .forEach((f: R) => ids.add(f.booking_id));
+                  (s.travelComponents ?? [])
+                    .filter((t: R) => t.provider_id === p.id || t.acquisition_source_id === p.id)
+                    .forEach((t: R) => ids.add(t.booking_id));
+                  const linked = s.bookings.filter(
+                    (b: R) => ids.has(b.id) || b.customer_id === p.id || b.supplier_id === p.id,
+                  );
+                  const upcoming = linked
+                    .filter((b: R) => b.travel_start && b.travel_start >= today)
+                    .sort((a: R, b: R) => a.travel_start.localeCompare(b.travel_start))[0];
+                  const past = linked
+                    .filter((b: R) => b.travel_start && b.travel_start < today)
+                    .sort((a: R, b: R) => b.travel_start.localeCompare(a.travel_start))[0];
+                  const owes =
+                    dirScreen === 'People & Families' &&
+                    canSale &&
+                    (p.roles ?? []).includes('customer')
+                      ? partyCustomerOwes(bks, p.id)
+                      : null;
+                  const roles = directoryRoleLabels(p.roles);
+                  return (
+                    <div role="listitem" className="directory-row" key={p.id}>
+                      <button
+                        type="button"
+                        className="directory-identity"
+                        onClick={() => openRecord('person', p.id)}
+                      >
+                        <span className="avatar directory-avatar">{initials(String(p.name || ''))}</span>
+                        <span>
+                          <strong>{p.name}</strong>
+                          <small>
+                            {pretty(p.kind === 'company' ? 'organization' : p.kind || 'person')}
+                          </small>
+                        </span>
+                      </button>
+                      <div className="directory-roles">
+                        {roles.map((role: string) => (
+                          <Badge key={role} tone="gray">
+                            {({ property: 'Hotel', rental: 'Car rental' } as R)[role] ||
+                              pretty(role)}
+                          </Badge>
+                        ))}
+                        {dirScreen === 'Sources & Brokers' &&
+                          Array.isArray(p.details?.source_offerings) &&
+                          p.details.source_offerings.length > 0 && (
+                            <div className="directory-offerings">
+                              {p.details.source_offerings.join(' · ')}
+                            </div>
+                          )}
                       </div>
-                    )}
-                </div>
-                <div className="directory-contact">
-                  {p.email || p.phone ? (
-                    <>
-                      <span>{p.email || p.phone}</span>
-                      {p.email && p.phone && <small>{p.phone}</small>}
-                    </>
-                  ) : canAction('edit_party') ? (
-                    <button
-                      className="text-action"
-                      onClick={() => action('edit_party', { ...p, party_id: p.id })}
-                    >
-                      + Add contact
-                    </button>
-                  ) : (
-                    <span className="muted">Contact not recorded</span>
-                  )}
-                </div>
-                <div className="directory-history">
-                  <strong>{linked.length} bookings</strong>
-                  <small>
-                    {upcoming
-                      ? `Next: ${dateLabel(upcoming.travel_start)}`
-                      : past
-                        ? `Last: ${dateLabel(past.travel_start)}`
-                        : 'No dated travel in view'}
-                  </small>
-                </div>
-                <button
-                  className="icon-button"
-                  aria-label={`Open ${p.name}`}
-                  onClick={() => openRecord('person', p.id)}
-                >
-                  <ChevronRight size={16} />
-                </button>
+                      <div className="directory-contact">
+                        {p.email || p.phone ? (
+                          <>
+                            <span>{p.email || p.phone}</span>
+                            {p.email && p.phone && <small>{p.phone}</small>}
+                          </>
+                        ) : canAction('edit_party') ? (
+                          <button
+                            type="button"
+                            className="text-action"
+                            onClick={() => action('edit_party', editPartyContactDefaults(p))}
+                          >
+                            + Add contact
+                          </button>
+                        ) : (
+                          <span className="muted">Contact not recorded</span>
+                        )}
+                      </div>
+                      <div className="directory-history">
+                        <strong>
+                          {linked.length} {linked.length === 1 ? 'booking' : 'bookings'}
+                        </strong>
+                        <small>
+                          {upcoming
+                            ? `Next: ${dateLabel(upcoming.travel_start)}`
+                            : past
+                              ? `Last: ${dateLabel(past.travel_start)}`
+                              : 'No dated travel in view'}
+                        </small>
+                        {owes ? (
+                          <small
+                            className={
+                              owes.owed_cents != null && owes.owed_cents > 0
+                                ? 'directory-owes'
+                                : undefined
+                            }
+                          >
+                            Owes {customerOwesListLabel(owes, money)}
+                          </small>
+                        ) : null}
+                      </div>
+                      <div className="directory-actions">
+                        <button
+                          type="button"
+                          className="btn small ghost"
+                          aria-label={`Copy link for ${p.name}`}
+                          onClick={() => {
+                            const path = workspaceRecordUrl('person', p.id);
+                            if (path) void copyWorkspacePath(path);
+                          }}
+                        >
+                          Copy link
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-button"
+                          aria-label={`Open ${p.name}`}
+                          onClick={() => openRecord('person', p.id)}
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
+            </ListEnter>
+          )}
+          <ListPager
+            page={directoryPager.page}
+            totalPages={directoryPager.totalPages}
+            total={directoryPager.total}
+            from={directoryPager.from}
+            to={directoryPager.to}
+            onPage={setDirectoryPage}
+            label="records"
+          />
+        </div>
+      </div>
+    );
+  } else if (page === 'Payments') {
+    const directionFilters = [
+      'All',
+      'customer',
+      ...new Set<string>(
+        s.payments.filter((p: R) => p.direction !== 'customer').map((p: R) => p.direction),
+      ),
+    ];
+    const allocationFilter =
+      filter === 'Unallocated' || filter === 'Fully allocated' ? filter : 'All';
+    const directionFilter =
+      filter === 'Unallocated' || filter === 'Fully allocated' ? 'All' : filter;
+    const list = s.payments.filter(
+      (p: R) =>
+        (directionFilter === 'All' || p.direction === directionFilter) &&
+        paymentMatchesAllocationFilter(p, allocationFilter) &&
+        paymentMatchesSearch(p, paymentQuery),
+    );
+    const paymentDupPeers = possibleDuplicatePaymentPeers(s.payments);
+    const activity = s.financialActivity ?? [];
+    if (moneyCameInMode && canPay) {
+      const customerParties = (s.parties as R[])
+        .filter((p) => p?.id && Array.isArray(p.roles) && p.roles.includes('customer'))
+        .map((p) => ({ id: String(p.id), name: p.name == null ? null : String(p.name) }));
+      view = (
+        <MoneyCameIn
+          key={
+            moneyCameInSeed
+              ? `mci:${moneyCameInSeed.booking_id || ''}:${moneyCameInSeed.party_id || ''}`
+              : 'mci'
+          }
+          today={s.today || new Date().toISOString().slice(0, 10)}
+          parties={customerParties}
+          bookings={bks.map((b: R) => ({
+            id: String(b.id),
+            booked_on: b.booked_on,
+            code: b.code,
+            customer: b.customer,
+            customer_id: b.customer_id,
+            customer_balance: b.customer_balance,
+            confirmation: b.confirmations || b.pnr || null,
+          }))}
+          seed={moneyCameInSeed}
+          methodExtras={(s.payments as R[]).map((p) => p.method)}
+          feeSettings={s.feeSettings}
+          money={money}
+          onCancel={() => setMoneyCameIn(false)}
+          onSave={async (data) => {
+            await command(
+              'payment',
+              {
+                party_id: data.party_id,
+                direction: 'customer',
+                amount: data.amount,
+                date: data.date,
+                method: data.method,
+                reference: data.reference,
+                allocations: data.allocations,
+                ...(data.customer_card_fee != null
+                  ? { customer_card_fee: data.customer_card_fee }
+                  : {}),
+                ...(data.padova_card_cost != null
+                  ? { padova_card_cost: data.padova_card_cost }
+                  : {}),
+                ...(data.card_fee_splits?.length
+                  ? { card_fee_splits: data.card_fee_splits }
+                  : {}),
+              },
+              crypto.randomUUID(),
+            );
+            await refresh();
+            setMoneyCameIn(false);
+            setToast(
+              data.allocations.length
+                ? 'Receipt saved and allocated. Leftover (if any) is customer credit.'
+                : 'Receipt saved as customer credit — allocate when a booking is ready.',
+            );
+          }}
+        />
+      );
+    } else
+    view = (
+      <div className="payments-page">
+        {heading(
+          'Payments',
+          'Receipt once, then allocate. Fully allocated is not Pending.',
+          canPay && (
+            <>
+              <button type="button" className="btn primary" onClick={() => openMoneyCameIn()}>
+                <Plus size={15} />
+                Money came in
+              </button>
+              <button type="button" className="btn" onClick={() => go('Match')}>
+                Match
+              </button>
+              {newButton('Add payment', 'payment')}
+            </>
+          ),
+        )}
+        <div
+          className="booking-detail-tabs person-detail-tabs payments-list-tabs"
+          role="tablist"
+          aria-label="Payments views"
+        >
+          {(
+            [
+              {
+                id: 'receipts' as const,
+                label: 'Receipts & allocations',
+                count: list.length,
+              },
+              {
+                id: 'activity' as const,
+                label: 'Cash, card & bank',
+                count: activity.length,
+              },
+            ] as const
+          ).map((tab) => {
+            const on = paymentsListTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                className={on ? 'booking-detail-tab is-active' : 'booking-detail-tab'}
+                onClick={() => setPaymentsListTab(tab.id)}
+              >
+                {tab.label}
+                <span className="booking-detail-tab-count">{tab.count}</span>
+              </button>
             );
           })}
         </div>
-        <ListPager
-          page={directoryPager.page}
-          totalPages={directoryPager.totalPages}
-          total={directoryPager.total}
-          from={directoryPager.from}
-          to={directoryPager.to}
-          onPage={setDirectoryPage}
-          label="records"
-        />
+        {paymentsListTab === 'receipts' ? (
+          <>
+            <div className="toolbar payments-filter-toolbar">
+              {[...directionFilters, 'Unallocated', 'Fully allocated'].map((v) => (
+                <button
+                  className={`btn ${filter === v ? 'primary' : ''}`}
+                  key={v}
+                  onClick={() => {
+                    setFilter(v);
+                    setTablePage(1);
+                  }}
+                >
+                  {pretty(v)}
+                </button>
+              ))}
             </div>
-          );
-        })()}
-      </>
-    );
-  } else if (page === 'Payments') {
-    const list = s.payments.filter((p: R) => filter === 'All' || p.direction === filter);
-    const activity = s.financialActivity ?? [];
-    view = (
-      <>
-        {heading(
-          'Payments',
-          'Enter once. Allocate across the right bookings.',
-          canPay && newButton('Add payment', 'payment'),
-        )}
-        <div className="toolbar">
-          {[
-            'All',
-            'customer',
-            ...new Set<string>(
-              s.payments.filter((p: R) => p.direction !== 'customer').map((p: R) => p.direction),
-            ),
-          ].map((v) => (
-            <button
-              className={`btn ${filter === v ? 'primary' : ''}`}
-              key={v}
-              onClick={() => {
-                setFilter(v);
-                setTablePage(1);
-                setActivityPage(1);
-              }}
-            >
-              {pretty(v)}
-            </button>
-          ))}
-        </div>
-        <div className="payments-stack">
-          {(() => {
-            const activityPager = pageSlice<R>(activity, activityPage, 12);
-            return (
-              <div className="payments-block">
-                <Card title="Cash, card and bank activity" count={activity.length}>
-                  <p className="section-body payments-card-intro">
-                    Actual money movements from the accounting ledger, including direct Padova
-                    payments and refunds. Each movement appears once.
-                  </p>
-                  <div className="table-wrap payments-table">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Date / booking</th>
-                          <th>Activity</th>
-                          <th>Account / reference</th>
-                          <th>Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {activityPager.items.map((a: R) => (
-                          <tr key={a.id}>
-                            <td>
-                              {dateLabel(a.date)}
-                              {a.booking_id && (
-                                <button
-                                  className="booking-code"
-                                  onClick={() => openRecord('booking', a.booking_id)}
-                                >
-                                  {a.code}
-                                </button>
-                              )}
-                            </td>
-                            <td>
-                              {a.event}
-                              <small>{a.actor}</small>
-                            </td>
-                            <td>
-                              {a.account}
-                              <small>{a.reference}</small>
-                            </td>
-                            <td className="money">{money(a.amount)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </Card>
-                <ListPager
-                  page={activityPager.page}
-                  totalPages={activityPager.totalPages}
-                  total={activityPager.total}
-                  from={activityPager.from}
-                  to={activityPager.to}
-                  onPage={setActivityPage}
-                  label="activity rows"
+            <div className="toolbar directory-toolbar payments-search-toolbar">
+              <label className="directory-search" htmlFor="payments-search">
+                {' '}
+                <input
+                  id="payments-search"
+                  type="search"
+                  aria-label="Search payments"
+                  placeholder="Search party, reference or method…"
+                  value={paymentQuery}
+                  onChange={(e) => {
+                    setPaymentQuery(e.target.value);
+                    setTablePage(1);
+                  }}
                 />
-              </div>
-            );
-          })()}
-          {(() => {
-            const paymentPager = pageSlice<R>(list, tablePage, 12);
-            return (
-              <div className="payments-block">
-                <Card title="Receipts, payments and allocations" count={list.length}>
-                  <div className="table-wrap payments-table">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Payer / payee</th>
-                          <th>Direction</th>
-                          <th>Date / reference</th>
-                          <th>Method</th>
-                          <th className="money">Amount</th>
-                          <th className="money">Unallocated</th>
-                          <th>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {paymentPager.items.map((p: R) => (
-                          <tr key={p.id}>
-                            <td>
-                              <strong>{p.party}</strong>
-                              <small>{p.id.slice(0, 8)}</small>
-                            </td>
-                            <td>
-                              <Badge
-                                tone={
-                                  ['customer', 'commission'].includes(p.direction) ? '' : 'gray'
-                                }
-                              >
-                                {pretty(p.direction)}
-                              </Badge>
-                            </td>
-                            <td>
-                              {dateLabel(p.paid_on)}
-                              <small>{p.reference || 'No reference'}</small>
-                            </td>
-                            <td>
-                              {p.method}
-                              <small>{p.verification}</small>
-                            </td>
-                            <td className="money">{money(p.current_amount)}</td>
-                            <td className="money">
-                              {['customer', 'supplier', 'commission'].includes(p.direction)
-                                ? money(
-                                    Number(p.current_amount) -
-                                      Number(p.allocated) -
-                                      Number(p.commission_allocated),
-                                  )
-                                : '—'}
-                            </td>
-                            <td className="payments-actions">
-                              {canPay && ['customer', 'supplier'].includes(p.direction) && (
-                                <button
-                                  className="btn small"
-                                  onClick={() => action('allocate', { payment_id: p.id })}
-                                >
-                                  Allocate
-                                </button>
-                              )}
-                              {canPay &&
-                                (p.direction === 'customer' ||
-                                  (p.direction === 'supplier' && can('manage_funding'))) && (
-                                  <button
-                                    className="btn small"
-                                    onClick={() =>
-                                      action('correct_payment', {
-                                        payment_id: p.id,
-                                        amount: Number(p.current_amount) / 100,
-                                      })
+              </label>
+            </div>
+          </>
+        ) : null}
+        <div className="payments-stack">
+          {paymentsListTab === 'activity'
+            ? (() => {
+                const activityPager = pageSlice<R>(activity, activityPage, 12);
+                return (
+                  <div className="payments-block" role="tabpanel">
+                    <Card>
+                      <p className="section-body payments-card-intro">
+                        Actual money movements from the accounting ledger, including direct Padova
+                        payments and refunds. Each movement appears once.
+                      </p>
+                      <div className="table-wrap payments-table payments-activity-table">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Date / booking</th>
+                              <th>Activity</th>
+                              <th>Account / reference</th>
+                              <th className="money">Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {activityPager.items.map((a: R) => (
+                              <tr key={a.id}>
+                                <td>
+                                  <span className="payments-cell-primary">
+                                    {dateLabel(a.date)}
+                                  </span>
+                                  {a.booking_id && (
+                                    <button
+                                      className="booking-code"
+                                      onClick={() => openRecord('booking', a.booking_id)}
+                                    >
+                                      {a.code}
+                                    </button>
+                                  )}
+                                </td>
+                                <td>
+                                  <span className="payments-cell-primary">{a.event}</span>
+                                  {a.actor ? <small>{a.actor}</small> : null}
+                                </td>
+                                <td>
+                                  <span
+                                    className={
+                                      a.account === 'Account not specified'
+                                        ? 'payments-cell-muted'
+                                        : 'payments-cell-primary'
                                     }
                                   >
-                                    Correct
-                                  </button>
-                                )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                                    {a.account}
+                                  </span>
+                                  {a.reference ? <small>{a.reference}</small> : null}
+                                </td>
+                                <td className="money">{money(a.amount)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </Card>
+                    <ListPager
+                      page={activityPager.page}
+                      totalPages={activityPager.totalPages}
+                      total={activityPager.total}
+                      from={activityPager.from}
+                      to={activityPager.to}
+                      onPage={setActivityPage}
+                      label="activity rows"
+                    />
                   </div>
-                  {!list.length && <Empty />}
-                </Card>
-                <ListPager
-                  page={paymentPager.page}
-                  totalPages={paymentPager.totalPages}
-                  total={paymentPager.total}
-                  from={paymentPager.from}
-                  to={paymentPager.to}
-                  onPage={setTablePage}
-                  label="payments"
-                />
-              </div>
-            );
-          })()}
+                );
+              })()
+            : (() => {
+                const paymentPager = pageSlice<R>(list, tablePage, 12);
+                return (
+                  <div className="payments-block" role="tabpanel">
+                    <Card>
+                      <div className="table-wrap payments-table payments-receipts-table">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Payer / payee</th>
+                              <th>Direction</th>
+                              <th>Date / reference</th>
+                              <th>Method</th>
+                              <th className="money">Amount</th>
+                              <th className="money">Unallocated</th>
+                              <th className="payments-actions-col">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {paymentPager.items.map((p: R) => (
+                              <tr
+                                key={p.id}
+                                id={`payment-row-${p.id}`}
+                                className={
+                                  focusPaymentId === p.id ? 'is-focused' : undefined
+                                }
+                              >
+                                <td>
+                                  <strong className="payments-cell-primary">{p.party}</strong>
+                                  <small className="payments-id">{p.id.slice(0, 8)}</small>
+                                  {paymentLooksRepeated(p.id, paymentDupPeers) ? (
+                                    <small>
+                                      <Badge tone="amber">
+                                        {paymentLooksRepeatedLabel(
+                                          paymentDupPeers.get(p.id)?.length ?? 0,
+                                        )}
+                                      </Badge>
+                                    </small>
+                                  ) : null}
+                                </td>
+                                <td>
+                                  <Badge
+                                    tone={
+                                      ['customer', 'commission'].includes(p.direction)
+                                        ? ''
+                                        : 'gray'
+                                    }
+                                  >
+                                    {pretty(p.direction)}
+                                  </Badge>
+                                </td>
+                                <td>
+                                  <span className="payments-cell-primary">
+                                    {dateLabel(p.paid_on)}
+                                  </span>
+                                  <small>{p.reference || 'No reference'}</small>
+                                </td>
+                                <td>
+                                  <span className="payments-cell-primary">{p.method}</span>
+                                  {p.verification ? <small>{p.verification}</small> : null}
+                                </td>
+                                <td className="money">{money(p.current_amount)}</td>
+                                <td className="money">
+                                  {paymentUnallocatedColumnLabel(p, money)}
+                                  {paymentAllocationStatus(p) === 'cleared' ? (
+                                    <small>Cleared</small>
+                                  ) : null}
+                                </td>
+                                <td className="payments-actions-col">
+                                  <div className="payments-actions">
+                                    <button
+                                      type="button"
+                                      className="btn small ghost"
+                                      onClick={async () => {
+                                        const path = workspaceRecordUrl('payment', p.id);
+                                        await navigator.clipboard.writeText(
+                                          `${window.location.origin}${path}`,
+                                        );
+                                        setFocusPaymentId(p.id);
+                                        setToast('Payment link copied');
+                                        if (typeof window !== 'undefined') {
+                                          const next = path;
+                                          const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                                          if (current !== next)
+                                            window.history.replaceState(null, '', next);
+                                        }
+                                      }}
+                                    >
+                                      Copy link
+                                    </button>
+                                    {canPay &&
+                                      ['customer', 'supplier'].includes(p.direction) &&
+                                      paymentAllocationStatus(p) === 'open' && (
+                                        <button
+                                          className="btn small"
+                                          onClick={() =>
+                                            action('allocate', { payment_id: p.id })
+                                          }
+                                        >
+                                          Allocate
+                                        </button>
+                                      )}
+                                    {canPay &&
+                                      (p.direction === 'customer' ||
+                                        (p.direction === 'supplier' &&
+                                          can('manage_funding'))) && (
+                                        <button
+                                          className="btn small"
+                                          onClick={() =>
+                                            action('correct_payment', {
+                                              payment_id: p.id,
+                                              amount: Number(p.current_amount) / 100,
+                                            })
+                                          }
+                                        >
+                                          Correct
+                                        </button>
+                                      )}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {!list.length && <Empty />}
+                    </Card>
+                    <ListPager
+                      page={paymentPager.page}
+                      totalPages={paymentPager.totalPages}
+                      total={paymentPager.total}
+                      from={paymentPager.from}
+                      to={paymentPager.to}
+                      onPage={setTablePage}
+                      label="payments"
+                    />
+                  </div>
+                );
+              })()}
         </div>
-      </>
+      </div>
     );
-  } else if (page === 'Travel Assets') {
-    const list = s.assets.filter((a: R) => filter === 'All' || a.kind === filter);
+  } else if (page === 'Trade desk') {
+    const incompleteTrades = canAssets
+      ? listTradesToComplete((s.assets as R[]) ?? []).filter((row) =>
+          tradeToCompleteMatchesSearch(row, tradeQuery),
+        )
+      : [];
+    view = (
+      <div className="trade-desk-page">
+        {heading(
+          'Trade desk',
+          'Buy or sell points, credits, and vouchers. The rate comes from the amount and the price.',
+          can('manage_assets') && (
+            <>
+              {newButton('New trade', 'trade', { side: 'Buy', stock_mode: 'for_booking' })}
+              <button type="button" className="btn ghost" onClick={() => go('Credits & points')}>
+                Credits & points
+              </button>
+            </>
+          ),
+        )}
+        {!canAssets ? (
+          <Empty>Trade desk access requires permission.</Empty>
+        ) : (
+          <>
+            <div className="toolbar directory-toolbar trade-search-toolbar">
+              <label className="directory-search" htmlFor="trade-search">
+                {' '}
+                <input
+                  id="trade-search"
+                  type="search"
+                  aria-label="Search trades to complete"
+                  placeholder="Search name or missing fact…"
+                  value={tradeQuery}
+                  onChange={(e) => setTradeQuery(e.target.value)}
+                />
+              </label>
+            </div>
+            <div className="list-block">
+              <Card title="Trades to complete" count={incompleteTrades.length}>
+                {incompleteTrades.length ? (
+                  <ul className="trade-to-complete-list">
+                    {incompleteTrades.map((row) => (
+                      <li key={row.id}>
+                        <button
+                          type="button"
+                          className="btn ghost"
+                          onClick={() => openRecord('asset', row.id)}
+                        >
+                          {row.name}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn small ghost"
+                          aria-label={`Copy link for ${row.name}`}
+                          onClick={() => {
+                            const path = workspaceRecordUrl('asset', row.id);
+                            if (path) void copyWorkspacePath(path);
+                          }}
+                        >
+                          Copy link
+                        </button>
+                        <small>Still needed: {row.missing.join(' · ')}</small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty>
+                    {tradeQuery.trim()
+                      ? 'No trades match this search.'
+                      : 'Nothing is waiting. A trade can be saved before the other party is filled in.'}
+                  </Empty>
+                )}
+              </Card>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  } else if (page === 'Credits & points' || page === 'Travel Assets') {
+    const creditsPointsPage = page === 'Credits & points';
+    const scopedAssets = creditsPointsPage
+      ? filterCreditsAndPointsAssets(s.assets as R[])
+      : (s.assets as R[]);
+    const profileLinks = (s.sourceProfileAssets ?? []) as Array<{
+      profile_id?: string | null;
+      asset_id?: string | null;
+    }>;
+    const list = scopedAssets.filter(
+      (a: R) =>
+        (filter === 'All' || a.kind === filter) &&
+        assetMatchesCap1ProfileFilter(a.id, cap1ProfileFilter, profileLinks) &&
+        assetMatchesSearch(a, assetQuery),
+    );
     const assetPager = pageSlice<R>(list, tablePage, 12);
-    const expectedEvents = s.expectedEvents ?? [];
+    const expectedEvents = (s.expectedEvents ?? []).filter((e: R) =>
+      expectedEventMatchesSearch(e, expectedQuery),
+    );
     const expectedPager = pageSlice<R>(expectedEvents, expectedPage, 8);
     view = (
-      <>
+      <div className="credits-page">
         {heading(
-          'Travel assets',
-          'Reusable value, with provenance and exact cost basis.',
-          can('manage_assets') && newButton('Buy travel asset', 'acquire_asset'),
+          creditsPointsPage ? 'Credits & points' : 'Travel assets',
+          creditsPointsPage
+            ? 'Balances, expiry, and history per account and batch.'
+            : 'Reusable value with provenance and exact cost basis.',
+          can('manage_assets') && (
+            <>
+              {newButton('New trade', 'trade', { side: 'Buy', stock_mode: 'for_booking' })}
+              {newButton(
+                creditsPointsPage ? 'Acquire points / credit' : 'Buy travel asset',
+                'acquire_asset',
+              )}
+              <button type="button" className="btn ghost" onClick={() => go('Trade desk')}>
+                Trade desk
+              </button>
+              {creditsPointsPage ? (
+                <button type="button" className="btn ghost" onClick={() => go('Travel Assets')}>
+                  All travel assets
+                </button>
+              ) : (
+                <button type="button" className="btn ghost" onClick={() => go('Credits & points')}>
+                  Credits & points
+                </button>
+              )}
+            </>
+          ),
         )}
-        <div className="toolbar">
-          {['All', ...new Set(s.assets.map((a: R) => a.kind))].map((v: any) => (
+        <div className="toolbar credits-filter-toolbar">
+          {['All', ...new Set(scopedAssets.map((a: R) => a.kind))].map((v: any) => (
             <button
               key={v}
               className={`btn ${filter === v ? 'primary' : ''}`}
@@ -4802,58 +10159,301 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             </button>
           ))}
         </div>
+        <div className="toolbar directory-toolbar credits-search-toolbar">
+          <label className="directory-search" htmlFor="assets-search">
+            {' '}
+            <input
+              id="assets-search"
+              type="search"
+              aria-label="Search credits and assets"
+              placeholder="Search name, issuer or kind…"
+              value={assetQuery}
+              onChange={(e) => {
+                setAssetQuery(e.target.value);
+                setTablePage(1);
+              }}
+            />
+          </label>
+        </div>
+        {canAssets &&
+          (() => {
+            const incompleteTrades = listTradesToComplete(scopedAssets as R[]);
+            if (!incompleteTrades.length) return null;
+            return (
+              <Card title="Trades to complete" count={incompleteTrades.length}>
+                <ul className="trade-to-complete-list">
+                  {incompleteTrades.map((row) => (
+                    <li key={row.id}>
+                      <button
+                        type="button"
+                        className="btn ghost"
+                        onClick={() => openRecord('asset', row.id)}
+                      >
+                        {row.name}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn small ghost"
+                        aria-label={`Copy link for ${row.name}`}
+                        onClick={() => {
+                          const path = workspaceRecordUrl('asset', row.id);
+                          if (path) void copyWorkspacePath(path);
+                        }}
+                      >
+                        Copy link
+                      </button>
+                      <small>To complete: {row.missing.join(' · ')}</small>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            );
+          })()}
+        {canAssets &&
+          (() => {
+            const profileRows = listCap1ProfileBalances(
+              s.bookingSourceProfiles ?? [],
+              s.sourceProfileAssets ?? [],
+              assetRows.map((a: R) => ({
+                id: a.id,
+                kind: a.kind,
+                balance: a.balance == null ? null : Number(a.balance),
+                voided: a.credit_status === 'voided' || a.voided === true,
+              })),
+            );
+            if (!profileRows.length) return null;
+            const selectedProfile = profileRows.find(
+              (r) => r.profile_id === cap1ProfileFilter,
+            );
+            return (
+              <Card title="Cap1 credit balances by profile" count={profileRows.length}>
+                <p className="muted credits-cap1-hint">
+                  Click a profile to filter batches. Unknown linked balances stay Incomplete — never
+                  $0.
+                </p>
+                {selectedProfile ? (
+                  <div className="toolbar" style={{ marginBottom: 8 }}>
+                    <span className="muted" style={{ fontSize: 12 }}>
+                      Showing credits for <strong>{selectedProfile.name}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      className="btn small ghost"
+                      aria-label="Clear Cap1 profile filter"
+                      onClick={() => {
+                        setCap1ProfileFilter('All');
+                        setTablePage(1);
+                      }}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                ) : null}
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Profile</th>
+                        <th>Credits</th>
+                        <th className="money">Remaining</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {profileRows.map((row) => {
+                        const selected = cap1ProfileFilter === row.profile_id;
+                        return (
+                          <tr
+                            key={row.profile_id}
+                            className={selected ? 'is-focused' : undefined}
+                          >
+                            <td>
+                              <button
+                                type="button"
+                                className="btn ghost"
+                                style={{ padding: 0, textAlign: 'left' }}
+                                aria-pressed={selected}
+                                aria-label={`Filter credits for ${row.name}`}
+                                onClick={() => {
+                                  setCap1ProfileFilter(
+                                    toggleCap1ProfileFilter(
+                                      cap1ProfileFilter,
+                                      row.profile_id,
+                                    ),
+                                  );
+                                  setTablePage(1);
+                                }}
+                              >
+                                <strong>{row.name}</strong>
+                              </button>
+                              {row.provider ? <small>{row.provider}</small> : null}
+                            </td>
+                            <td>{row.credit_count}</td>
+                            <td
+                              className="money"
+                              style={{
+                                color:
+                                  row.balance_cents != null && row.balance_cents > 0
+                                    ? '#2f6b4f'
+                                    : undefined,
+                              }}
+                            >
+                              {cap1ProfileBalanceLabel(row, money)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            );
+          })()}
         <div className="list-block">
         <div className="asset-grid">
-          {assetPager.items.map((a: R) => (
+          {assetPager.items.map((a: R) => {
+            const cap1Credit = a.kind === 'Capital One credit';
+            const creditStatus = String(a.credit_status || '').trim();
+            const creditVoided = creditStatus === 'voided' || a.credit_voided === true;
+            const voucherStatus = isVoucherAsset(a.kind)
+              ? String(a.voucher_status || '').trim()
+              : '';
+            const statusLabel = voucherStatus || (cap1Credit ? creditStatus : '');
+            const statusTerminal =
+              statusLabel === 'expired' ||
+              statusLabel === 'sold' ||
+              statusLabel === 'used' ||
+              statusLabel === 'voided';
+            const balanceNum = a.balance == null ? null : Number(a.balance);
+            const hasUsableBalance = balanceNum != null && Number.isFinite(balanceNum) && balanceNum > 0;
+            const basisNum =
+              a.remaining_basis == null ? null : Number(a.remaining_basis);
+            const showBasis =
+              a.remaining_basis != null &&
+              (basisNum !== 0 || hasUsableBalance || balanceNum == null);
+            const showExpiry = Boolean(a.expires_on) || !statusTerminal;
+            const ownership = String(a.ownership || '').trim();
+            const showOwnership = ownership && ownership !== 'Padova';
+            return (
             <div className="card asset-card" key={a.id}>
               <div className="asset-head">
-                <span className="travel-icon">
-                  {isPoints(a) ? <Coins size={19} /> : <Ticket size={19} />}
-                </span>
-                <Badge tone={a.ownership === 'Padova' ? '' : 'amber'}>{a.ownership}</Badge>
+                <div className="asset-head-main">
+                  <span className="travel-icon">
+                    {isPoints(a) ? <Coins size={19} /> : <Ticket size={19} />}
+                  </span>
+                  {statusLabel ? (
+                    <Badge tone={statusTerminal || creditVoided ? 'amber' : 'green'}>
+                      {statusLabel}
+                    </Badge>
+                  ) : null}
+                  {showOwnership ? <Badge tone="amber">{ownership}</Badge> : null}
+                </div>
+                <div className="asset-head-actions">
+                  {!creditVoided && hasUsableBalance ? (
+                    <button
+                      type="button"
+                      className="btn small primary"
+                      onClick={() => action('fund', { asset_id: a.id })}
+                    >
+                      Use for booking
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn small"
+                      onClick={() => openRecord('asset', a.id)}
+                    >
+                      Open
+                    </button>
+                  )}
+                  <details className="row-actions-menu asset-more-menu">
+                    <summary
+                      className="btn small ghost asset-more-btn"
+                      aria-label={`More actions for ${a.name}`}
+                    >
+                      <MoreVertical size={14} />
+                    </summary>
+                    <div className="row-actions-menu-panel" role="menu">
+                      {!creditVoided && hasUsableBalance ? (
+                        <button
+                          type="button"
+                          className="btn small"
+                          role="menuitem"
+                          onClick={() => action('sell_asset', { asset_id: a.id })}
+                        >
+                          Sell
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="btn small"
+                        role="menuitem"
+                        onClick={() => openRecord('asset', a.id)}
+                      >
+                        Ledger
+                      </button>
+                      <button
+                        type="button"
+                        className="btn small ghost"
+                        role="menuitem"
+                        aria-label={`Copy link for ${a.name}`}
+                        onClick={() => {
+                          const path = workspaceRecordUrl('asset', a.id);
+                          if (path) void copyWorkspacePath(path);
+                        }}
+                      >
+                        Copy link
+                      </button>
+                    </div>
+                  </details>
+                </div>
               </div>
               <button
-                style={{ textAlign: 'left', padding: 0 }}
+                type="button"
+                className="asset-title-btn"
                 onClick={() => openRecord('asset', a.id)}
               >
                 <h3>
                   {a.name} <ChevronRight size={12} />
                 </h3>
               </button>
-              <p>
+              <p className="asset-meta">
                 {a.issuer} · {a.kind}
               </p>
               <div className="balance">{assetQuantity(a, a.balance)}</div>
-              <p>
-                Remaining cost basis{' '}
-                <strong style={{ color: '#53685b' }}>{money(a.remaining_basis)}</strong>
-              </p>
-              <div className="progress">
-                <span style={{ width: Number(a.balance) > 0 ? '100%' : '0%' }} />
-              </div>
-              <p>
-                <Clock size={11} />{' '}
-                {a.expires_on
-                  ? `Expires ${dateLabel(a.expires_on, { month: 'short', day: 'numeric', year: 'numeric' })}`
-                  : 'No expiration recorded'}
-              </p>
-              {a.restrictions && <p>{a.restrictions}</p>}
-              <div className="asset-actions">
-                <button className="btn small" onClick={() => action('fund', { asset_id: a.id })}>
-                  Use for booking
-                </button>
-                <button
-                  className="btn small"
-                  onClick={() => action('sell_asset', { asset_id: a.id })}
-                >
-                  Sell
-                </button>
-                <button className="btn small" onClick={() => openRecord('asset', a.id)}>
-                  Ledger
-                </button>
-              </div>
+              {isPoints(a) &&
+                (() => {
+                  const batch = pointsBatchSummary({
+                    remaining: balanceNum,
+                    remaining_basis_cents: basisNum,
+                    opening:
+                      a.opening_quantity == null ? null : Number(a.opening_quantity),
+                  });
+                  return (
+                    <p className="asset-batch-line">
+                      {pointsBatchListLabel(batch, (n) =>
+                        n.toLocaleString('en-US'),
+                      )}
+                    </p>
+                  );
+                })()}
+              {showBasis ? (
+                <p className="asset-basis-line">
+                  Remaining cost basis{' '}
+                  <strong>{money(a.remaining_basis)}</strong>
+                </p>
+              ) : null}
+              {showExpiry ? (
+                <p className="asset-expiry-line">
+                  <Clock size={11} />{' '}
+                  {a.expires_on
+                    ? `Expires ${dateLabel(a.expires_on, { month: 'short', day: 'numeric', year: 'numeric' })}`
+                    : 'No expiration recorded'}
+                </p>
+              ) : null}
+              {a.restrictions ? <p className="asset-restrictions">{a.restrictions}</p> : null}
             </div>
-          ))}
+            );
+          })}
         </div>
         <ListPager
           page={assetPager.page}
@@ -4865,21 +10465,54 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           label="assets"
         />
         </div>
-        {!canAssets && <Empty>Travel Assets access requires permission.</Empty>}
+        {!canAssets && (
+          <Empty>
+            {creditsPointsPage ? 'Credits & points' : 'Travel Assets'} access requires permission.
+          </Empty>
+        )}
+        {creditsPointsPage && canAssets && !list.length ? (
+          <Empty>No credit or points balances yet. Acquire a batch or record a Cap1 credit.</Empty>
+        ) : null}
         {s.fulfillmentEnabled && can('manage_assets') && (
-          <div className="detail-section list-block">
+          <div className="detail-section list-block credits-pending-block">
             <Card
               title="Pending transfers & rewards"
               count={expectedPager.total}
               action={newButton('Track expected event', 'expected_event')}
             >
               <div className="section-body expected-events-panel">
-                <p className="expected-events-intro">
-                  Expected value does not change inventory or profit. Post only the actual issuer
-                  receipt.
-                </p>
+                {expectedPager.total > 0 || expectedQuery.trim() ? (
+                  <>
+                    <p className="expected-events-intro">
+                      Expected value does not change inventory or profit. Post only the actual
+                      issuer receipt.
+                    </p>
+                    <label className="directory-search" htmlFor="expected-events-search">
+                      {' '}
+                      <input
+                        id="expected-events-search"
+                        type="search"
+                        aria-label="Search pending transfers and rewards"
+                        placeholder="Search kind, reference or booking…"
+                        value={expectedQuery}
+                        onChange={(e) => {
+                          setExpectedQuery(e.target.value);
+                          setExpectedPage(1);
+                        }}
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <p className="expected-events-intro is-empty-hint">
+                    Track expected issuer receipts here. Posting stays separate from inventory.
+                  </p>
+                )}
                 {expectedPager.items.length === 0 ? (
-                  <Empty>No pending transfers or rewards to show.</Empty>
+                  <Empty>
+                    {expectedQuery.trim()
+                      ? 'No pending transfers or rewards match this search.'
+                      : 'No pending transfers or rewards to show.'}
+                  </Empty>
                 ) : (
                   <div className="expected-events-list">
                     {expectedPager.items.map((e: R) => {
@@ -4926,18 +10559,45 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                               </div>
                             </div>
                           </div>
-                          {!['Denied', 'Reversed'].includes(status) && (
-                            <div className="expected-event-card-actions">
-                              <button
-                                className="btn small"
-                                onClick={() =>
-                                  action('update_expected_event', { event_id: e.id })
-                                }
-                              >
-                                Record issuer result
-                              </button>
-                            </div>
-                          )}
+                          {(() => {
+                            const bookingId = String(e.booking_id || '').trim();
+                            const share = expectedEventBookingSharePath(e);
+                            const canRecord = !['Denied', 'Reversed'].includes(status);
+                            if (!bookingId && !canRecord) return null;
+                            return (
+                              <div className="expected-event-card-actions">
+                                {bookingId ? (
+                                  <button
+                                    type="button"
+                                    className="btn small ghost"
+                                    onClick={() => openRecord('booking', bookingId)}
+                                  >
+                                    Open booking
+                                  </button>
+                                ) : null}
+                                {share ? (
+                                  <button
+                                    type="button"
+                                    className="btn small ghost"
+                                    aria-label="Copy link for booking"
+                                    onClick={() => void copyWorkspacePath(share)}
+                                  >
+                                    Copy link
+                                  </button>
+                                ) : null}
+                                {canRecord ? (
+                                  <button
+                                    className="btn small"
+                                    onClick={() =>
+                                      action('update_expected_event', { event_id: e.id })
+                                    }
+                                  >
+                                    Record issuer result
+                                  </button>
+                                ) : null}
+                              </div>
+                            );
+                          })()}
                         </article>
                       );
                     })}
@@ -4945,20 +10605,22 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                 )}
               </div>
             </Card>
-            <ListPager
-              page={expectedPager.page}
-              totalPages={expectedPager.totalPages}
-              total={expectedPager.total}
-              from={expectedPager.from}
-              to={expectedPager.to}
-              onPage={setExpectedPage}
-              label="expected events"
-            />
+            {expectedPager.total > 0 ? (
+              <ListPager
+                page={expectedPager.page}
+                totalPages={expectedPager.totalPages}
+                total={expectedPager.total}
+                from={expectedPager.from}
+                to={expectedPager.to}
+                onPage={setExpectedPage}
+                label="expected events"
+              />
+            ) : null}
           </div>
         )}
-      </>
+      </div>
     );
-  } else if (page === 'Commissions') {
+  } else if (page === 'Expected commissions') {
     view = (
       <CommissionsPage
         commissions={s.commissions}
@@ -4966,12 +10628,17 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         referralPayments={s.referralPayments ?? []}
         referralTerms={s.referralTerms ?? []}
         referralPaymentAdjustments={s.referralPaymentAdjustments ?? []}
+        bookings={bks}
         canManage={can('manage_commissions')}
         canEditPayments={can('edit_payments')}
         payableTermsEnabled={s.payableTermsEnabled}
         today={s.today}
         action={action}
         openBooking={(id) => openRecord('booking', id)}
+        copyBookingLink={(id) => {
+          const path = calendarBookingSharePath(id);
+          if (path) void copyWorkspacePath(path);
+        }}
         newCommissionButton={
           can('manage_commissions') && newButton('Add commission', 'commission')
         }
@@ -4979,13 +10646,13 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     );
   } else if (page === 'Refunds') {
     view = (
-      <>
+      <div className="refunds-page">
         {heading(
           'Refunds & cancellations',
-          'Track each original funding component and what actually came back.',
+          'Supplier return and customer refund follow-ups.',
           can('issue_refunds') && newButton('Record cancellation', 'cancel'),
         )}
-        <div className="toolbar">
+        <div className="toolbar refunds-filter-toolbar">
           {['Outstanding', 'All'].map((x) => (
             <button
               className={filter === x ? 'btn small primary' : 'btn small'}
@@ -4999,85 +10666,233 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             </button>
           ))}
         </div>
+        <div className="toolbar directory-toolbar refunds-search-toolbar">
+          <label className="directory-search" htmlFor="refunds-search">
+            {' '}
+            <input
+              id="refunds-search"
+              type="search"
+              aria-label="Search refunds"
+              placeholder="Search booking #, customer or reason…"
+              value={refundQuery}
+              onChange={(e) => {
+                setRefundQuery(e.target.value);
+                setTablePage(1);
+              }}
+            />
+          </label>
+        </div>
         {(() => {
-          const refundRows = s.refunds.filter(
-            (r: R) =>
-              filter === 'All' ||
-              Number(r.received) < Number(r.supplier_expected) ||
-              Number(r.paid) + Number(r.handed_over ?? 0) < Number(r.customer_due),
-          );
+          const refundRows = s.refunds
+            .filter(
+              (r: R) =>
+                (filter === 'All' || refundIsOutstanding(r)) &&
+                refundMatchesSearch(r, refundQuery),
+            )
+            .slice()
+            .sort((a: R, b: R) =>
+              compareRefundFollowUpDue(
+                { due_on: a.due_on },
+                { due_on: b.due_on },
+                today,
+              ),
+            );
           const refundPager = pageSlice<R>(refundRows, tablePage, 12);
           return (
             <div className="list-block">
               <Card title="Refund follow-ups" count={refundRows.length}>
-                <div className="table-wrap">
+                <div className="table-wrap payments-table refunds-table">
                   <table>
                     <thead>
                       <tr>
                         <th>Booking / reason</th>
+                        <th>Follow-up</th>
                         <th>Customer</th>
-                        {canRefunds && (
-                          <>
-                            <th className="money">Supplier expected</th>
-                            <th className="money">Supplier received</th>
-                          </>
-                        )}
-                        <th className="money">Customer due</th>
-                        <th className="money">Customer paid</th>
-                        <th />
+                        {canRefunds && <th className="money">Supplier</th>}
+                        <th className="money">Customer refund</th>
+                        <th>Status</th>
+                        <th className="payments-actions-col">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {refundPager.items.map((r: R) => (
-                        <tr key={r.id}>
-                          <td>
-                            <button
-                              className="booking-code"
-                              onClick={() => openRecord('booking', r.booking_id)}
-                            >
-                              {r.code}
-                            </button>
-                            <small>{r.reason}</small>
-                          </td>
-                          <td>{r.customer}</td>
-                          {canRefunds && (
-                            <>
-                              <td className="money">{refundValue(r, r.supplier_expected)}</td>
-                              <td className="money">
-                                {refundValue(r, r.received)}
-                                <small>{r.received_forms || 'Not received'}</small>
-                              </td>
-                            </>
-                          )}
-                          <td className="money">{money(r.customer_due)}</td>
-                          <td className="money">{money(r.paid)}</td>
-                          <td>
+                      {refundPager.items.map((r: R) => {
+                        const statusLabel = refundOutstandingStatusLabel(r);
+                        const statusSettled = statusLabel === 'Paid';
+                        const supplierOpen =
+                          Number(r.received) < Number(r.supplier_expected);
+                        const customerOpen =
+                          Number(r.paid) + Number(r.handed_over ?? 0) <
+                          Number(r.customer_due);
+                        const chargeback = chargebackStatusLabel(
+                          parseChargebackStatus(r.reason) ||
+                            parseChargebackStatus(r.call_notes_latest),
+                        );
+                        return (
+                          <tr
+                            key={r.id}
+                            id={`refund-row-${r.id}`}
+                            className={focusRefundId === r.id ? 'is-focused' : undefined}
+                          >
+                            <td className="refunds-booking-cell">
+                              <button
+                                type="button"
+                                className="booking-code"
+                                onClick={() => openRecord('booking', r.booking_id)}
+                              >
+                                {r.code}
+                              </button>
+                              {r.reason ? (
+                                <span className="refunds-reason" title={String(r.reason)}>
+                                  {r.reason}
+                                </span>
+                              ) : (
+                                <span className="payments-cell-muted">Not added</span>
+                              )}
+                              {r.call_notes_latest ? (
+                                <small className="refunds-call-note" title={String(r.call_notes_latest)}>
+                                  Call note: {r.call_notes_latest}
+                                </small>
+                              ) : null}
+                              {chargeback ? <small>{chargeback}</small> : null}
+                            </td>
+                            <td>
+                              {(() => {
+                                const due = refundFollowUpDueOn(r.due_on);
+                                if (!due) return <span className="muted">—</span>;
+                                const urgency = refundFollowUpUrgency(due, today);
+                                const label = refundFollowUpUrgencyLabel(urgency);
+                                return (
+                                  <>
+                                    <span className="payments-cell-primary">{dateLabel(due)}</span>
+                                    {label ? (
+                                      <Badge
+                                        tone={
+                                          urgency === 'overdue'
+                                            ? 'red'
+                                            : urgency === 'due_today'
+                                              ? 'amber'
+                                              : 'gray'
+                                        }
+                                      >
+                                        {label}
+                                      </Badge>
+                                    ) : null}
+                                  </>
+                                );
+                              })()}
+                            </td>
+                            <td>
+                              <span className="payments-cell-primary">{r.customer}</span>
+                            </td>
                             {canRefunds && (
-                              <>
-                                <button
-                                  className="btn small"
-                                  hidden={Number(r.received) >= Number(r.supplier_expected)}
-                                  disabled={!canAction('receive_refund')}
-                                  onClick={() => action('receive_refund', { refund_id: r.id })}
-                                >
-                                  Receive
-                                </button>{' '}
-                                <button
-                                  className="btn small"
-                                  hidden={
-                                    Number(r.paid) + Number(r.handed_over ?? 0) >=
-                                    Number(r.customer_due)
-                                  }
-                                  disabled={!canAction('pay_refund')}
-                                  onClick={() => action('pay_refund', { refund_id: r.id })}
-                                >
-                                  Pay customer
-                                </button>
-                              </>
+                              <td className="money">
+                                <span className="payments-cell-primary">
+                                  {refundValue(r, r.supplier_expected)}
+                                </span>
+                                <small>
+                                  Received {refundValue(r, r.received)}
+                                  {r.received_forms ? ` · ${r.received_forms}` : ' · Not received'}
+                                </small>
+                              </td>
                             )}
-                          </td>
-                        </tr>
-                      ))}
+                            <td className="money">
+                              <span className="payments-cell-primary">{money(r.customer_due)}</span>
+                              <small>Paid {money(r.paid)}</small>
+                            </td>
+                            <td className="refunds-status-cell">
+                              <span
+                                className={`refund-outstanding-status${statusSettled ? ' is-settled' : ''}`}
+                                title={statusLabel}
+                              >
+                                {statusLabel}
+                              </span>
+                            </td>
+                            <td className="payments-actions-col">
+                              <div className="payments-actions">
+                                {canRefunds && supplierOpen ? (
+                                  <button
+                                    className="btn small"
+                                    disabled={!canAction('receive_refund')}
+                                    onClick={() => action('receive_refund', { refund_id: r.id })}
+                                  >
+                                    Receive
+                                  </button>
+                                ) : null}
+                                {canRefunds && customerOpen ? (
+                                  <button
+                                    className="btn small"
+                                    disabled={!canAction('pay_refund')}
+                                    onClick={() => action('pay_refund', { refund_id: r.id })}
+                                  >
+                                    Pay customer
+                                  </button>
+                                ) : null}
+                                <details className="row-actions-menu">
+                                  <summary className="btn small ghost" aria-label="More refund actions">
+                                    ···
+                                  </summary>
+                                  <div className="row-actions-menu-panel">
+                                    <button
+                                      type="button"
+                                      className="btn small ghost"
+                                      onClick={async () => {
+                                        const path = workspaceRecordUrl('refund', r.id);
+                                        await navigator.clipboard.writeText(
+                                          `${window.location.origin}${path}`,
+                                        );
+                                        setFocusRefundId(r.id);
+                                        setFocusPaymentId(null);
+                                        setFilter('All');
+                                        setToast('Refund link copied');
+                                        if (typeof window !== 'undefined') {
+                                          const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                                          if (current !== path)
+                                            window.history.replaceState(null, '', path);
+                                        }
+                                      }}
+                                    >
+                                      Copy link
+                                    </button>
+                                    {canRefunds && supplierOpen ? (
+                                      <button
+                                        className="btn small"
+                                        disabled={!canAction('receive_refund')}
+                                        onClick={() =>
+                                          action('receive_refund', {
+                                            refund_id: r.id,
+                                            form: SUPPLIER_REFUND_DENIED_FORM,
+                                            amount: Math.max(
+                                              0,
+                                              Number(r.supplier_expected) - Number(r.received),
+                                            ),
+                                          })
+                                        }
+                                      >
+                                        Deny supplier
+                                      </button>
+                                    ) : null}
+                                    {canRefunds ? (
+                                      <button
+                                        className="btn small"
+                                        disabled={!canAction('note')}
+                                        onClick={() =>
+                                          action('note', {
+                                            call_note: true,
+                                            record_type: 'refund',
+                                            record_id: r.id,
+                                          })
+                                        }
+                                      >
+                                        Call note
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                </details>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -5095,7 +10910,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             </div>
           );
         })()}
-      </>
+      </div>
     );
   } else if (page === 'Calendar') {
     view = (
@@ -5110,8 +10925,465 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           components={s.travelComponents ?? []}
           today={today}
           open={(id) => openRecord('booking', id)}
+          copyLink={async (id) => {
+            const path = calendarBookingSharePath(id);
+            if (!path) return;
+            await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+            setToast('Link copied');
+            if (typeof window !== 'undefined') {
+              const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+              if (current !== path) window.history.replaceState(null, '', path);
+            }
+          }}
         />
       </>
+    );
+  } else if (page === 'Match') {
+    const matchBookings = bks.map((row: R) => ({
+      id: String(row.id),
+      code: row.code == null ? null : String(row.code),
+      customer: row.customer == null ? null : String(row.customer),
+      customer_id: row.customer_id == null ? null : String(row.customer_id),
+      customer_balance: row.customer_balance,
+      booked_on: row.booked_on == null ? null : String(row.booked_on),
+      confirmation: row.confirmations || row.pnr || null,
+    }));
+    const sources = syntheticMatchSources(matchBookings).filter(
+      (source) => !matchSourceFilter || matchSourceFilter.includes(source.id),
+    );
+    const postedIds = [
+      ...matchPosted,
+      ...matchSourceIdsAlreadyPosted(
+        sources,
+        (s.payments as R[]).map((p) => (p.reference == null ? '' : String(p.reference))),
+      ),
+    ];
+    const matchRows = buildMatchQueue(sources, matchBookings, {
+      dismissed_ids: matchDismissed,
+      held_ids: matchHeld,
+      posted_ids: postedIds,
+    });
+    view = (
+      <>
+        {heading(
+          'Match',
+          'Bank lines, ScanPay invoices, and sheet Paid notes wait here until you confirm.',
+          <button type="button" className="btn" onClick={() => go('Payments')}>
+            Back to receipts
+          </button>,
+        )}
+        <MatchQueue
+          rows={matchRows}
+          money={money}
+          onReview={reviewMatchSuggestion}
+          onDismiss={(sourceId) =>
+            setMatchDismissed((ids) => (ids.includes(sourceId) ? ids : [...ids, sourceId]))
+          }
+          onNeedsReview={(sourceId) =>
+            setMatchHeld((ids) => (ids.includes(sourceId) ? ids : [...ids, sourceId]))
+          }
+        />
+        {matchSourceFilter ? (
+          <p className="muted">
+            Candidates for one booking. Nothing posts until you save one receipt.
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={() => setMatchSourceFilter(null)}
+            >
+              All proposals
+            </button>
+          </p>
+        ) : null}
+      </>
+    );
+  } else if (page === 'Unresolved') {
+    const register = buildUnresolvedRegister({
+      bookings: bks.map((row: R) => ({
+        id: row.id == null ? null : String(row.id),
+        code: row.code == null ? null : String(row.code),
+        customer: row.customer == null ? null : String(row.customer),
+        summary: row.summary == null ? null : String(row.summary),
+        reservation_status:
+          row.reservation_status == null ? null : String(row.reservation_status),
+        sale:
+          row.itinerary?.sale_known === false ||
+          row.sale == null ||
+          !Number.isFinite(Number(row.sale))
+            ? null
+            : Math.trunc(Number(row.sale)),
+        paid:
+          row.paid == null || !Number.isFinite(Number(row.paid))
+            ? null
+            : Math.trunc(Number(row.paid)),
+        funding_cost:
+          row.supplier_cost_incomplete ||
+          row.funding_cost == null ||
+          !Number.isFinite(Number(row.funding_cost))
+            ? null
+            : Math.trunc(Number(row.funding_cost)),
+        supplier_cost_incomplete: Boolean(row.supplier_cost_incomplete),
+        itinerary: {
+          sale_known: row.itinerary?.sale_known ?? null,
+          cost_status: row.itinerary?.cost_status ?? null,
+        },
+      })),
+      payments: paymentRows.map((row: R) => ({
+        id: row.id == null ? null : String(row.id),
+        party: row.party == null ? null : String(row.party),
+        reference: row.reference == null ? null : String(row.reference),
+        direction: row.direction == null ? null : String(row.direction),
+        current_amount: row.current_amount,
+        allocated: row.allocated,
+        commission_allocated: row.commission_allocated,
+        paid_on: row.paid_on == null ? null : String(row.paid_on),
+      })),
+      tasks: taskRows.map((row: R) => ({
+        id: row.id == null ? null : String(row.id),
+        title: row.title == null ? null : String(row.title),
+        status: row.status == null ? null : String(row.status),
+        due_on: row.due_on == null ? null : String(row.due_on),
+        record_type: row.record_type == null ? null : String(row.record_type),
+        record_id: row.record_id == null ? null : String(row.record_id),
+      })),
+      sourceReviews: Array.isArray(s.sourceReviews) ? s.sourceReviews : [],
+      sourceReviewCount: Number(s.sourceReviewCount ?? 0),
+    });
+    const unresolvedFilters: Array<{
+      id: 'default' | UnresolvedSectionId;
+      label: string;
+      count: number | undefined;
+    }> = [
+      { id: 'default', label: 'Default list', count: undefined },
+      ...register.sections
+        .filter((section) => section.inDefaultList)
+        .map((section) => ({
+          id: section.id,
+          label: section.label,
+          count: section.count,
+        })),
+    ];
+    const visibleSections = register.sections.filter((section) => {
+      if (!section.inDefaultList) return false;
+      if (unresolvedSection === 'default') return true;
+      return section.id === unresolvedSection;
+    });
+    const legacy = register.sections.find((section) => section.id === 'legacy_review');
+    const moneyOrRestricted = (cents: number | null | undefined) =>
+      canSale ? money(cents) : 'Restricted';
+    view = (
+      <div className="unresolved-page">
+        {heading(
+          'Needs review',
+          UNRESOLVED_PAGE_COPY,
+          <button type="button" className="btn ghost" data-back-to-todo onClick={() => go('To-do')}>
+            ← To-do
+          </button>,
+        )}
+        <div className="unresolved-register" data-unresolved-register>
+          <div className="toolbar list-filter-pills" role="tablist" aria-label="Needs review sections">
+            {unresolvedFilters.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={unresolvedSection === item.id}
+                className={`btn ${unresolvedSection === item.id ? 'primary' : ''}`}
+                onClick={() => setUnresolvedSection(item.id)}
+              >
+                {item.label}
+                {item.count != null ? ` (${item.count})` : ''}
+              </button>
+            ))}
+          </div>
+          {visibleSections.map((section) => (
+            <Card key={section.id} title={section.label} count={section.count}>
+              {section.id === 'sale_unlinked' ? (
+                <div data-sale-unlinked>
+                  <p className="muted">
+                    Posted sale minus linked receipts. Each booking stays its own row. The
+                    difference is {UNLINKED_GAP_LABEL}.
+                  </p>
+                  {!section.rows.length ? (
+                    <Empty>No posted sale is waiting on a linked receipt.</Empty>
+                  ) : (
+                    <div className="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Customer</th>
+                            <th>Booking</th>
+                            <th className="money">Posted sale</th>
+                            <th className="money">Linked receipts</th>
+                            <th className="money">Difference</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {section.rows.map((row) => (
+                            <tr key={row.id} data-sale-unlinked-row={row.booking_id}>
+                              <td>{row.customer_label || row.title}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="btn small ghost"
+                                  data-unresolved-row={row.id}
+                                  onClick={() => openUnresolvedRow(row)}
+                                >
+                                  {row.booking_code || 'Booking'}
+                                </button>
+                              </td>
+                              <td className="money">{moneyOrRestricted(row.posted_sale_cents)}</td>
+                              <td className="money">{moneyOrRestricted(row.linked_receipt_cents)}</td>
+                              <td className="money sale-unlinked-difference">
+                                <span data-sale-unlinked-label={UNLINKED_GAP_LABEL}>
+                                  {moneyOrRestricted(row.amount_cents)}
+                                </span>
+                                <small className="muted">{UNLINKED_GAP_LABEL}</small>
+                              </td>
+                              <td>
+                                {saleUnlinkedReview.includes(String(row.booking_id || '')) ? (
+                                  <span className="badge" data-sale-unlinked-review={row.booking_id}>
+                                    Needs review
+                                  </span>
+                                ) : null}
+                                {canPay ? (
+                                  <button
+                                    type="button"
+                                    className="btn small"
+                                    data-find-source={row.booking_id}
+                                    onClick={() => openSaleUnlinkedSource(String(row.booking_id || ''))}
+                                  >
+                                    Find source
+                                  </button>
+                                ) : (
+                                  <span className="badge">Needs review</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              ) : !section.rows.length ? (
+                <Empty>Nothing in this section.</Empty>
+              ) : (
+                <ul className="plain-list dashboard-todo-list">
+                  {section.rows.map((row) => (
+                    <li key={row.id} className="dashboard-todo-item">
+                      <button
+                        type="button"
+                        className="dashboard-todo-main"
+                        data-unresolved-row={row.id}
+                        onClick={() => openUnresolvedRow(row)}
+                      >
+                        <strong>{row.title}</strong>
+                        {row.detail ? <small>{row.detail}</small> : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ))}
+          {legacy ? (
+            <details className="unresolved-legacy-quarantine" data-legacy-quarantine>
+              <summary>
+                {UNRESOLVED_SECTION_LABELS.legacy_review}
+                <span className="unresolved-section-count">
+                  {' '}
+                  <strong>{legacy.count}</strong>
+                </span>
+              </summary>
+              {!legacy.rows.length ? (
+                <p className="muted">No legacy rows in this sample.</p>
+              ) : (
+                <ul className="plain-list dashboard-todo-list">
+                  {legacy.rows.map((row) => (
+                    <li key={row.id} className="dashboard-todo-item unresolved-legacy-row">
+                      <div className="dashboard-todo-main" data-unresolved-row={row.id}>
+                        <strong>{row.title}</strong>
+                        {row.detail ? <small>{row.detail}</small> : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
+          ) : null}
+        </div>
+      </div>
+    );
+  } else if (page === 'To-do') {
+    const activeTodoTab =
+      todoCategory ??
+      planTodoDefaultTab({
+        open: openTodoCount,
+        categories: planTodoCats,
+        all: planTodosAll.length,
+      });
+    const sourceTodos =
+      activeTodoTab === 'Open'
+        ? planTodosOpen
+        : activeTodoTab === 'All'
+          ? planTodosAll
+          : filterPlanTodoList(planTodosAll, activeTodoTab);
+    const filteredTodos = sourceTodos.filter((item) =>
+      planTodoMatchesSearch(item, todoQuery),
+    );
+    const todoPager = pageSlice(filteredTodos, todoPage, DEFAULT_LIST_PAGE_SIZE);
+    const categoryCounts = PLAN_TODO_CATEGORIES.map((cat) => ({
+      cat,
+      count: planTodoCats[cat],
+    }));
+    const selectTodoTab = (tab: PlanTodoTab) => {
+      setTodoCategory(tab);
+      setTodoPage(1);
+    };
+    view = (
+      <div className="todo-page">
+        {heading('To-do', '', newButton('New task', 'task'))}
+        <div
+          className="toolbar transactions-toolbar todo-filter-toolbar"
+          role="group"
+          aria-label="To-do category"
+        >
+          <button
+            type="button"
+            className={`btn ${activeTodoTab === 'Open' ? 'primary' : ''}${
+              openTodoCount === 0 ? ' is-zero-tab' : ''
+            }`}
+            disabled={openTodoCount === 0 && planTodosAll.length > 0}
+            aria-disabled={openTodoCount === 0 && planTodosAll.length > 0}
+            onClick={() => selectTodoTab('Open')}
+          >
+            Open ({openTodoCount})
+          </button>
+          {categoryCounts
+            .filter((c) => c.count > 0)
+            .map(({ cat, count }) => (
+              <button
+                type="button"
+                key={cat}
+                className={`btn ${activeTodoTab === cat ? 'primary' : ''}`}
+                onClick={() => selectTodoTab(cat)}
+              >
+                {PLAN_TODO_CATEGORY_LABELS[cat]} ({count})
+              </button>
+            ))}
+          <button
+            type="button"
+            className={`btn ${activeTodoTab === 'All' ? 'primary' : ''}`}
+            onClick={() => selectTodoTab('All')}
+          >
+            All ({planTodosAll.length})
+          </button>
+          <button
+            type="button"
+            className="btn"
+            data-open-unresolved
+            onClick={() => go('Unresolved')}
+          >
+            Needs review
+          </button>
+        </div>
+        <div className="toolbar directory-toolbar todo-search-toolbar">
+          <label className="directory-search" htmlFor="todo-search">
+            <input
+              id="todo-search"
+              type="search"
+              aria-label="Search to-do"
+              placeholder="Search title, detail or booking…"
+              value={todoQuery}
+              onChange={(e) => {
+                setTodoQuery(e.target.value);
+                setTodoPage(1);
+              }}
+            />
+          </label>
+        </div>
+        <Card count={filteredTodos.length}>
+          {!filteredTodos.length ? (
+            <Empty>Nothing in this To-do view right now.</Empty>
+          ) : (
+            <>
+              <ul className="plain-list dashboard-todo-list todo-list-page">
+                {todoPager.items.map((item) => {
+                  const titleParts = String(item.title || '').split(/\s·\s/);
+                  const titleCode = titleParts.length > 1 ? titleParts[0] : null;
+                  const titleRest =
+                    titleParts.length > 1 ? titleParts.slice(1).join(' · ') : item.title;
+                  const showCategory =
+                    Boolean(item.category) &&
+                    (activeTodoTab === 'Open' || activeTodoTab === 'All');
+                  return (
+                    <li key={item.id} className="dashboard-todo-item">
+                      <button
+                        type="button"
+                        className="dashboard-todo-main"
+                        onClick={() => {
+                          if (item.booking_id) void openRecord('booking', item.booking_id);
+                          else if (item.record_type && item.record_id)
+                            void openRecord(item.record_type, item.record_id);
+                          else if (item.kind === 'task') go('Tasks');
+                          else {
+                            setFollowupSelected('Needs Attention');
+                            go('Follow-up');
+                          }
+                        }}
+                      >
+                        <strong>
+                          {titleCode ? (
+                            <>
+                              <span className="todo-item-code">{titleCode}</span>
+                              <span className="todo-item-sep"> · </span>
+                              <span className="todo-item-title">{titleRest}</span>
+                            </>
+                          ) : (
+                            titleRest
+                          )}
+                        </strong>
+                        {showCategory && item.category ? (
+                          <small className="todo-item-cat">
+                            {PLAN_TODO_CATEGORY_LABELS[item.category]}
+                          </small>
+                        ) : null}
+                        {item.detail ? <small className="todo-item-detail">{item.detail}</small> : null}
+                        {item.due_on ? (
+                          <small className="todo-item-due">Due {dateLabel(item.due_on)}</small>
+                        ) : null}
+                      </button>
+                      {item.kind === 'task' && item.task_id ? (
+                        <div className="dashboard-todo-actions">
+                          <button
+                            type="button"
+                            className="btn small ghost"
+                            disabled={busy}
+                            onClick={() => action('complete_task', { task_id: item.task_id })}
+                          >
+                            Done
+                          </button>
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+              <ListPager
+                page={todoPager.page}
+                totalPages={todoPager.totalPages}
+                total={todoPager.total}
+                from={todoPager.from}
+                to={todoPager.to}
+                onPage={setTodoPage}
+                label="items"
+              />
+            </>
+          )}
+        </Card>
+      </div>
     );
   } else if (page === 'Follow-up') {
     view = (
@@ -5126,6 +11398,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
               r.booking_id ?? r.record_id,
             )
           }
+          copyLink={copyWorkspacePath}
         />
       </>
     );
@@ -5150,57 +11423,201 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             className={`btn ${page === 'Attention' ? 'primary' : ''}`}
             onClick={() => go('Attention')}
           >
-            Needs attention <Badge tone="amber">{s.attention.length}</Badge>
+            Needs attention <Badge tone="amber">{attentionMoneyBadge}</Badge>
           </button>
         </div>
         {page === 'Attention' ? (
-          <Card title="Open exceptions">
-            {s.attention.length ? (
-              attentionRows(s.attention)
-            ) : (
-              <Empty>All current exceptions have been resolved.</Empty>
-            )}
-          </Card>
-        ) : (
-          <Card title="Team tasks" count={s.tasks.filter((t: R) => t.status === 'Open').length}>
-            {s.tasks.map((t: R) => (
-              <div className="attention-row" key={t.id}>
-                <button
-                  className="icon-button"
-                  disabled={t.status === 'Done' || busy}
-                  aria-label={
-                    t.status === 'Done' ? `Completed task: ${t.title}` : `Complete task: ${t.title}`
-                  }
-                  onClick={() => action('complete_task', { task_id: t.id })}
-                >
-                  <CheckCircle2 size={20} color={t.status === 'Done' ? '#69977b' : '#c6d0c9'} />
-                </button>
-                <div className="attention-text">
-                  <strong style={{ textDecoration: t.status === 'Done' ? 'line-through' : '' }}>
-                    {t.title}
-                  </strong>
-                  <small>
-                    {t.due_on ? `Due ${dateLabel(t.due_on)}` : 'No due date'} · {t.status}
-                    {t.assignee_id &&
-                      ` · ${s.staff.find((person: R) => person.id === t.assignee_id)?.name ?? 'Inactive staff member'}`}
-                    {t.notes && ` · ${t.notes}`}
-                  </small>
-                </div>
-                <Badge tone={t.priority === 'Normal' ? 'gray' : 'amber'}>{t.priority}</Badge>
-                <button
-                  className="btn ghost"
-                  onClick={() => action('update_task', { ...t, task_id: t.id })}
-                >
-                  Edit
-                </button>
-                {t.record_type === 'booking' && (
-                  <button className="btn ghost" onClick={() => openRecord('booking', t.record_id)}>
-                    Booking <ChevronRight size={12} />
+          <>
+            <div className="toolbar directory-toolbar">
+              <label className="directory-search" htmlFor="attention-search">
+                {' '}
+                <input
+                  id="attention-search"
+                  type="search"
+                  aria-label="Search attention"
+                  placeholder="Search title, detail or booking…"
+                  value={attentionQuery}
+                  onChange={(e) => setAttentionQuery(e.target.value)}
+                />
+              </label>
+              <div
+                className="commissions-sample-segment"
+                role="tablist"
+                aria-label="Attention scope"
+              >
+                {(
+                  [
+                    ['money', 'Money'],
+                    ['all', 'All'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={attentionScope === value ? 'is-active' : undefined}
+                    aria-selected={attentionScope === value}
+                    onClick={() => setAttentionScope(value)}
+                  >
+                    {label}
+                    <span className="commissions-sample-count">
+                      {value === 'money' ? attentionMoneyBadge : attentionAll.length}
+                    </span>
                   </button>
-                )}
+                ))}
               </div>
-            ))}
-          </Card>
+            </div>
+            {(() => {
+              const scoped = filterAttentionByScope(attentionAll, attentionScope);
+              const filteredAttention = scoped.filter((a) =>
+                followupRowMatchesSearch(a, attentionQuery),
+              );
+              const softOnlyEmpty =
+                !filteredAttention.length &&
+                !attentionQuery.trim() &&
+                attentionScope === 'money' &&
+                attentionAll.length > 0;
+              return (
+                <Card title="Open exceptions" count={filteredAttention.length}>
+                  {filteredAttention.length ? (
+                    attentionRows(filteredAttention)
+                  ) : (
+                    <Empty>
+                      {attentionQuery.trim()
+                        ? 'No exceptions match this search.'
+                        : softOnlyEmpty
+                          ? 'No money exceptions. Soft follow-ups (traveler, dates, method) are under All.'
+                          : 'All current exceptions have been resolved.'}
+                    </Empty>
+                  )}
+                </Card>
+              );
+            })()}
+          </>
+        ) : (
+          <>
+            <div className="toolbar directory-toolbar">
+              <label className="directory-search" htmlFor="tasks-search">
+                {' '}
+                <input
+                  id="tasks-search"
+                  type="search"
+                  aria-label="Search team tasks"
+                  placeholder="Search title, notes or assignee…"
+                  value={taskQuery}
+                  onChange={(e) => setTaskQuery(e.target.value)}
+                />
+              </label>
+            </div>
+            {(() => {
+              const filteredTasks = (s.tasks as R[]).filter((t) =>
+                teamTaskMatchesSearch(
+                  {
+                    ...t,
+                    assignee_name: t.assignee_id
+                      ? (s.staff.find((person: R) => person.id === t.assignee_id)?.name ??
+                        'Inactive staff member')
+                      : null,
+                  },
+                  taskQuery,
+                ),
+              );
+              const openCount = filteredTasks.filter((t) => t.status === 'Open').length;
+              return (
+                <Card title="Team tasks" count={openCount}>
+                  {!filteredTasks.length ? (
+                    <Empty>No team tasks match this search.</Empty>
+                  ) : (
+                    filteredTasks.map((t: R) => (
+                      <div className="attention-row" key={t.id}>
+                        <button
+                          className="icon-button"
+                          disabled={t.status === 'Done' || busy}
+                          aria-label={
+                            t.status === 'Done'
+                              ? `Completed task: ${t.title}`
+                              : `Complete task: ${t.title}`
+                          }
+                          onClick={() => action('complete_task', { task_id: t.id })}
+                        >
+                          <CheckCircle2
+                            size={20}
+                            color={t.status === 'Done' ? '#69977b' : '#c6d0c9'}
+                          />
+                        </button>
+                        <div className="attention-text">
+                          <strong
+                            style={{
+                              textDecoration: t.status === 'Done' ? 'line-through' : '',
+                            }}
+                          >
+                            {t.title}
+                          </strong>
+                          <small>
+                            {t.due_on ? `Due ${dateLabel(t.due_on)}` : 'No due date'} · {t.status}
+                            {t.assignee_id &&
+                              ` · ${s.staff.find((person: R) => person.id === t.assignee_id)?.name ?? 'Inactive staff member'}`}
+                            {t.notes && ` · ${t.notes}`}
+                          </small>
+                        </div>
+                        <Badge tone={t.priority === 'Normal' ? 'gray' : 'amber'}>
+                          {t.priority}
+                        </Badge>
+                        <button
+                          className="btn ghost"
+                          onClick={() => action('update_task', { ...t, task_id: t.id })}
+                        >
+                          Edit
+                        </button>
+                        {(() => {
+                          const sharePath = planTodoRecordUrl({
+                            booking_id:
+                              t.record_type === 'booking' ? t.record_id : undefined,
+                            record_type: t.record_type,
+                            record_id: t.record_id,
+                          });
+                          if (!sharePath) return null;
+                          return (
+                            <>
+                              <button
+                                type="button"
+                                className="btn ghost"
+                                onClick={() =>
+                                  void openRecord(
+                                    t.record_type === 'booking' ? 'booking' : t.record_type,
+                                    t.record_id,
+                                  )
+                                }
+                              >
+                                {t.record_type === 'booking' ? 'Booking' : 'Open'}{' '}
+                                <ChevronRight size={12} />
+                              </button>
+                              <button
+                                type="button"
+                                className="btn small ghost"
+                                onClick={async () => {
+                                  await navigator.clipboard.writeText(
+                                    `${window.location.origin}${sharePath}`,
+                                  );
+                                  setToast('Link copied');
+                                  if (typeof window !== 'undefined') {
+                                    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+                                    if (current !== sharePath)
+                                      window.history.replaceState(null, '', sharePath);
+                                  }
+                                }}
+                              >
+                                Copy link
+                              </button>
+                            </>
+                          );
+                        })()}
+                      </div>
+                    ))
+                  )}
+                </Card>
+              );
+            })()}
+          </>
         )}
         {page === 'Attention' && s.travelerReview && (
           <Card title="Traveler source review" count={s.travelerReview.remaining}>
@@ -5367,11 +11784,22 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
     const cash = s.cashMovements
       .filter((m: R) => m.effective_on.slice(0, 7) === month)
       .reduce((a: number, m: R) => a + Number(m.amount), 0);
+    const reportYear = Number(month.slice(0, 4)) || new Date().getFullYear();
+    const profitByMonth = canTotalProfit
+      ? buildProfitByMonth(
+          bks.map((b) => ({
+            booked_on: b.booked_on,
+            created_at: b.created_at,
+            profit: b.profit == null ? null : Number(b.profit),
+            reservation_status: b.reservation_status,
+          })),
+        )
+      : [];
     view = (
       <>
         {heading(
           'Accounting & profit',
-          'Current booking economics and dated financial movements.',
+          'On-demand reports. Company totals are Owner-only.',
           <input
             aria-label="Reporting month"
             type="month"
@@ -5399,6 +11827,106 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                 <p className="subtitle">Actual receipts less actual payments</p>
               </div>
             </div>
+            {canTotalProfit && (
+              <>
+                <Card
+                  title="Profit by month"
+                  action={
+                    <button
+                      className="btn ghost"
+                      onClick={() =>
+                        downloadCSV(
+                          yearEndFileNames(reportYear).profit_by_month,
+                          profitByMonth.map((r) => ({ ...r })),
+                        )
+                      }
+                    >
+                      <Download size={13} />
+                      Export CSV
+                    </button>
+                  }
+                >
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Month</th>
+                          <th className="money">Bookings</th>
+                          <th className="money">Confirmed profit</th>
+                          <th className="money">Incomplete</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {profitByMonth.map((r) => (
+                          <tr key={r.month}>
+                            <td>{r.month}</td>
+                            <td className="money">{r.booking_count}</td>
+                            <td className="money">
+                              {r.confirmed_profit_usd === 'incomplete'
+                                ? 'Incomplete'
+                                : `$${r.confirmed_profit_usd}`}
+                            </td>
+                            <td className="money">{r.incomplete_bookings}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {!profitByMonth.length && (
+                    <Empty>No booked months with profit data yet.</Empty>
+                  )}
+                  <p className="subtitle" style={{ marginTop: 10 }}>
+                    Incomplete months keep Unknown profit — never shown as $0.
+                  </p>
+                </Card>
+                <Card
+                  title={`Year-end accountant pack · ${reportYear}`}
+                  action={
+                    <button
+                      className="btn ghost"
+                      onClick={() => {
+                        const pack = buildYearEndExportPack({
+                          year: reportYear,
+                          bookings: bks,
+                          payments: s.payments ?? [],
+                          commissions: s.commissions ?? [],
+                          referrals: s.referrals ?? [],
+                          referralPayments: s.referralPayments ?? [],
+                        });
+                        const names = yearEndFileNames(reportYear);
+                        const files: [string, Record<string, string>[]][] = [
+                          [names.bookings, pack.bookings],
+                          [names.payments, pack.payments],
+                          [names.commissions, pack.commissions],
+                          [names.referrer_payments, pack.referrer_payments],
+                        ];
+                        for (const [name, rows] of files) {
+                          if (rows.length) downloadCSV(name, rows);
+                          else
+                            downloadText(
+                              name,
+                              rowsToCsv([
+                                {
+                                  note: `No ${name.replace(`padova-${reportYear}-`, '').replace('.csv', '')} rows for ${reportYear}`,
+                                },
+                              ]),
+                            );
+                        }
+                        setToast(`Downloaded ${reportYear} accountant CSVs (open in Excel).`);
+                      }}
+                    >
+                      <Download size={13} />
+                      Download CSVs
+                    </button>
+                  }
+                >
+                  <p className="subtitle">
+                    Bookings, payments, commissions, and referrer payments for the year of the
+                    month picker. CSV opens in Excel. Staff accounts do not see this pack.
+                  </p>
+                </Card>
+              </>
+            )}
             <Card
               title="Monthly financial movements"
               action={
@@ -5471,10 +11999,6 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                 </div>
               </Card>
             </div>
-            <p className="subtitle">
-              Operational ledger for travel workflows. Tax accounting, period locks, bank
-              reconciliation, and QuickBooks integration require further work.
-            </p>
           </>
         ) : (
           <Empty>Financial reporting requires permission.</Empty>
@@ -5488,28 +12012,75 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           'Activity history',
           'Attributed, chronological events. Financial history is append-only.',
         )}
+        <div className="toolbar directory-toolbar">
+          <label className="directory-search" htmlFor="activity-search">
+            {' '}
+            <input
+              id="activity-search"
+              type="search"
+              aria-label="Search activity"
+              placeholder="Search summary, actor or source…"
+              value={activityQuery}
+              onChange={(e) => {
+                setActivityQuery(e.target.value);
+                setTablePage(1);
+              }}
+            />
+          </label>
+        </div>
         {(() => {
-          const activityPager = pageSlice<R>(s.audit, tablePage, 12);
+          const filteredAudit = (s.audit as R[]).filter((a) =>
+            auditMatchesSearch(a, activityQuery),
+          );
+          const activityPager = pageSlice<R>(filteredAudit, tablePage, 12);
           return (
             <div className="list-block">
-              <Card title="Recent events" count={s.audit.length}>
+              <Card title="Recent events" count={filteredAudit.length}>
                 {activityPager.items.map((a: R) => (
                   <div className="activity" key={a.id}>
                     <span className="activity-dot" />
                     <div>
                       <strong>{a.summary || pretty(a.kind)}</strong>
                       <p>
-                        {new Date(a.created_at).toLocaleString()} · {a.actor_name ?? a.actor}
+                        {dateTimeLabel(a.created_at)} · {a.actor_name ?? a.actor}
+                        {a.source_label ? (
+                          <>
+                            {' · '}
+                            <Badge
+                              tone={
+                                a.source_channel === 'whatsapp' || a.source_channel === 'email'
+                                  ? 'blue'
+                                  : a.source_channel === 'import'
+                                    ? 'amber'
+                                    : 'gray'
+                              }
+                            >
+                              {a.source_label}
+                            </Badge>
+                          </>
+                        ) : null}
                       </p>
-                      {bks.some((b) => b.id === a.record_id) && (
-                        <button
-                          className="btn ghost"
-                          style={{ marginTop: 8 }}
-                          onClick={() => openRecord('booking', a.record_id)}
-                        >
-                          Open booking <ArrowRight size={12} />
-                        </button>
-                      )}
+                      {bks.some((b) => b.id === a.record_id) ? (
+                        <div className="activity-actions" style={{ marginTop: 8 }}>
+                          <button
+                            className="btn ghost"
+                            onClick={() => openRecord('booking', a.record_id)}
+                          >
+                            Open booking <ArrowRight size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn small ghost"
+                            aria-label="Copy shareable link"
+                            onClick={() => {
+                              const path = calendarBookingSharePath(a.record_id);
+                              if (path) void copyWorkspacePath(path);
+                            }}
+                          >
+                            Copy link
+                          </button>
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                 ))}
@@ -5605,6 +12176,45 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
         )}
         {can('manage_settings') && (
           <div className="detail-section" style={{ marginTop: 22 }}>
+            <Card title="Card fee defaults">
+              <div className="section-body">
+                <ul className="plain-list">
+                  <li>
+                    Customer card fee:{' '}
+                    {(Number(s.feeSettings?.customer_card_fee_bps ?? 290) / 100).toFixed(2)}%
+                    pass-through
+                  </li>
+                  <li>
+                    Padova card cost:{' '}
+                    {(Number(s.feeSettings?.padova_card_fee_bps ?? 270) / 100).toFixed(2)}% +{' '}
+                    {money(s.feeSettings?.padova_card_fee_flat_cents ?? 30)}
+                  </li>
+                  {!s.feeSettingsEnabled && (
+                    <li>
+                      Using Plan defaults in this workspace until the fee-settings extension is
+                      installed. Values still guide booking Card fee suggestions.
+                    </li>
+                  )}
+                </ul>
+                <button
+                  className="btn"
+                  disabled={!s.feeSettingsEnabled}
+                  onClick={() =>
+                    action('update_fee_settings', {
+                      customer_card_fee_bps: s.feeSettings?.customer_card_fee_bps ?? 290,
+                      padova_card_fee_bps: s.feeSettings?.padova_card_fee_bps ?? 270,
+                      padova_card_fee_flat_cents: s.feeSettings?.padova_card_fee_flat_cents ?? 30,
+                    })
+                  }
+                >
+                  Edit card fee defaults
+                </button>
+              </div>
+            </Card>
+          </div>
+        )}
+        {can('manage_settings') && (
+          <div className="detail-section" style={{ marginTop: 22 }}>
             <Card title="Workspace & backup administration">
               <div className="section-body">
                 <button className="btn" onClick={() => action('payment_account')}>
@@ -5659,116 +12269,87 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           <div className="brand-symbol">P</div>
           <div>
             <strong>PADOVA</strong>
-            <small style={s.developmentData ? { color: '#f4c46c' } : undefined}>
-              {s.developmentData ? 'TEST / SYNTHETIC' : 'TRAVEL OPERATIONS'}
-            </small>
+            <small>TRAVEL OPERATIONS</small>
           </div>
           <button className="mobile-close" onClick={() => setMobile(false)} aria-label="Close menu">
             <X size={16} />
           </button>
         </div>
-        <div className="nav-label">WORKSPACE</div>
-        {nav
-          .filter(([name]) =>
-            [
-              'Dashboard',
-              'Bookings',
-              'People & Families',
-              'Companies',
-              'Suppliers',
-              'Sources & Brokers',
-              ...(hasPermission(s.actor, 'view_partnerships') ? ['Partnerships'] : []),
-            ].includes(name),
-          )
-          .map(([name, I]) => (
-            <button
-              key={name}
-              className={`nav-item ${page === name ? 'active' : ''}`}
-              onClick={() => go(name)}
-            >
-              <I />
-              {name === 'Bookings'
-                ? 'Transactions'
-                : name === 'People & Families'
-                  ? 'People'
-                  : name}
-            </button>
-          ))}
-        <div className="nav-label">FINANCE & OPERATIONS</div>
-        {nav
-          .filter(
-            ([name]) =>
-              ![
-                'Dashboard',
-                'Bookings',
-                'People & Families',
-                'Companies',
-                'Suppliers',
-                'Sources & Brokers',
-                'Activity',
-                'Settings',
-                'Partnerships',
-              ].includes(name),
-          )
-          .filter(([name]) =>
-            name === 'Travel Assets'
-              ? canAssets
-              : name === 'Commissions'
-                ? canCommissions
-                : name === 'Refunds'
-                  ? canRefunds
-                  : name === 'Accounting'
-                    ? finance || canTotalProfit
-                    : true,
-          )
-          .map(([name, I]) => (
-            <button
-              key={name}
-              className={`nav-item ${page === name ? 'active' : ''}`}
-              onClick={() => go(name)}
-            >
-              <I />
-              {name}
-              {name === 'Tasks' && taskRows.filter((t: R) => t.status === 'Open').length > 0 && (
-                <span className="nav-count">
-                  {taskRows.filter((t: R) => t.status === 'Open').length}
-                </span>
-              )}
-            </button>
-          ))}
-        <div className="sidebar-bottom">
-          {can('manage_users') && (
-            <button
-              className={`nav-item ${page === 'Users & Permissions' ? 'active' : ''}`}
-              onClick={() => go('Users & Permissions')}
-            >
-              <Users />
-              Users & Permissions
-            </button>
-          )}
-          {nav
-            .filter(([name]) => ['Activity', 'Settings'].includes(name))
-            .map(([name, I]) => (
+        {(() => {
+          const sidebarModel = buildSidebarNavModel(
+            s.actor,
+            sidebarCapsFromActor(s.actor, {
+              canAssets,
+              canCommissions,
+              canRefunds,
+              canPay,
+              finance,
+              canTotalProfit,
+            }),
+          );
+          const moreOpen = sidebarMoreOpen ?? sidebarModel.moreDefaultOpen;
+          const renderNavPage = (name: string) => {
+            const I = navIconByPage[name as keyof typeof navIconByPage] ?? ClipboardList;
+            const active = sidebarPageIsActive(name, page, {
+              bookingRevise: Boolean(bookingRevise),
+              moneyCameInMode,
+            });
+            return (
               <button
                 key={name}
-                className={`nav-item ${page === name ? 'active' : ''}`}
-                onClick={() => go(name)}
+                type="button"
+                className={`nav-item ${active ? 'active' : ''}`}
+                onClick={() => {
+                  if (name === 'Payments') {
+                    go('Payments');
+                    setMoneyCameIn(false);
+                    return;
+                  }
+                  go(name);
+                }}
               >
                 <I />
-                {name}
+                {sidebarPageLabel(name)}
+                {name === 'To-do' && openTodoCount > 0 ? (
+                  <span className="nav-count">{openTodoCount}</span>
+                ) : null}
               </button>
-            ))}
-          <div className="workspace-mark">
-            <span className="avatar">PT</span>
-            <div>
-              <strong>Padova Travel</strong>
-              <small>
-                {s.developmentData ? 'TEST · Local synthetic ledger' : 'Private workspace'}
-              </small>
-            </div>
-            <ShieldCheck size={15} style={{ marginLeft: 'auto' }} />
-          </div>
-        </div>
+            );
+          };
+          return (
+            <>
+              <div className="nav-label">DAILY</div>
+              {sidebarModel.daily.map(renderNavPage)}
+              {sidebarModel.showMore ? (
+                <div className="sidebar-more">
+                  <button
+                    type="button"
+                    className="nav-label sidebar-more-toggle"
+                    aria-expanded={moreOpen}
+                    onClick={() => setSidebarMoreOpen(!moreOpen)}
+                  >
+                    MORE
+                    <ChevronDown
+                      size={14}
+                      className={`sidebar-more-chevron${moreOpen ? ' is-open' : ''}`}
+                    />
+                  </button>
+                  {moreOpen ? sidebarModel.advanced.map(renderNavPage) : null}
+                </div>
+              ) : null}
+              <div className="sidebar-bottom">
+                <div className="workspace-mark">
+                  <span className="avatar">PT</span>
+                  <div>
+                    <strong>Padova Travel</strong>
+                    <small>Private workspace</small>
+                  </div>
+                  <ShieldCheck size={15} style={{ marginLeft: 'auto' }} />
+                </div>
+              </div>
+            </>
+          );
+        })()}
       </aside>
       <main className="main">
         <header className="topbar">
@@ -5786,11 +12367,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             <b>
               {selected
                 ? 'Record details'
-                : page === 'Bookings'
-                  ? 'Transactions'
-                  : page === 'People & Families'
-                    ? 'People'
-                    : page}
+                : page === 'People & Families'
+                  ? 'Customers'
+                  : page}
             </b>
           </div>
           <div className="top-right">
@@ -5798,7 +12377,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
               <Search size={15} color="#9ca69f" />
               <input
                 aria-label="Global search"
-                placeholder="Search people, bookings, PNRs…"
+                placeholder="Search customers, bookings, PNRs, tickets…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -5820,11 +12399,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                     section={
                       selected
                         ? 'Record details'
-                        : page === 'Bookings'
-                          ? 'Transactions'
-                          : page === 'People & Families'
-                            ? 'People'
-                            : page
+                        : page === 'People & Families'
+                          ? 'Customers'
+                          : page
                     }
                     booking={detail?.booking?.code ?? detail?.code ?? selected?.id ?? ''}
                   />
@@ -5847,7 +12424,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                   setDetail(null);
                   setModal(null);
                   setQuery('');
-                  setPage('Dashboard');
+                  setPage(WORKSPACE_HOME_PAGE);
                 }}
               >
                 <LogOut size={16} />
@@ -5884,29 +12461,6 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           )}
         </header>
         <div className="content">
-          {s.qaMode && !s.developmentData && (
-            <div className="demo-banner qa-host-banner">
-              <ShieldCheck size={13} />
-              <strong>QA practice workspace</strong>
-              <span>
-                Intake and UX testing only. 2026 production books and Batch A history allocations are
-                not in this database until Owner moves work to production.
-              </span>
-            </div>
-          )}
-          {s.developmentData && (
-            <div className="demo-banner">
-              <ShieldCheck size={13} />
-              <strong>
-                {s.qaMode ? 'PRACTICE / QA (NOT REAL DATA)' : 'TEST / SYNTHETIC (PRACTICE ONLY)'}
-              </strong>
-              <span>
-                This is the local test workspace. Entries here do not go to the real US Padova
-                ledger.
-              </span>
-            </div>
-          )}
-
           <FormAlert onDismiss={() => setError('')}>{error}</FormAlert>
           {view}
           <div className="footer-note">
@@ -5943,7 +12497,6 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                 type="button"
                 className="icon-button"
                 aria-label="Close intake draft"
-                disabled={intakeBusy}
                 onClick={() => closeIntake()}
               >
                 <X size={16} />
@@ -5962,7 +12515,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                             ? `Reading ${intakeFile.name}…`
                             : 'Working…'}
                       </strong>
-                      <span>Escape is disabled until this finishes</span>
+                      <span>Press Escape to cancel</span>
                     </div>
                   )}
                   <div className="intake-preview-left">
@@ -6096,7 +12649,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                             const remapping = intakeRemapRow === row.id;
                             const remapped = selected !== undefined;
                             const required = INTAKE_REQUIRED_ROWS.has(row.id);
-                            const needsAttention = row.status === 'missing' && required;
+                            const needsAttention =
+                              (row.status === 'missing' || row.status === 'confirm') &&
+                              required;
                             return (
                               <li
                                 key={row.id}
@@ -6111,7 +12666,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                                       ) : null}
                                     </strong>
                                     {(row.sourceLabel || row.sourceHint) &&
-                                    row.status === 'found' ? (
+                                    (row.status === 'found' || row.status === 'confirm') ? (
                                       <small>
                                         {row.sourceLabel ? `from “${row.sourceLabel}”` : ''}
                                         {row.sourceLabel && row.sourceHint ? ' · ' : ''}
@@ -6123,11 +12678,9 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                                     <span className="intake-preview-value">{row.value}</span>
                                     <span
                                       className="intake-preview-mark"
-                                      aria-label={
-                                        row.status === 'found' ? 'Found' : 'Missing'
-                                      }
+                                      aria-label={intakePreviewMarkLabel(row.status)}
                                     >
-                                      {row.status === 'found' ? '✓' : '!'}
+                                      {intakePreviewMark(row.status)}
                                     </span>
                                     <button
                                       type="button"
@@ -6541,12 +13094,218 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           </div>
         </div>
       )}
+      {invoicePreview && (
+        <div className="modal-backdrop" role="presentation" onClick={() => setInvoicePreview(null)}>
+          <div
+            className="modal"
+            role="dialog"
+            aria-label="Invoice preview"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-head">
+              <h2>Invoice preview · Draft · {invoicePreview.preview.customer_name}</h2>
+              <button type="button" className="btn" onClick={() => setInvoicePreview(null)}>
+                Close
+              </button>
+            </div>
+            <p className="note">
+              Status: Draft. Sending is not connected. Draft only. Nothing emails the customer
+              automatically.
+            </p>
+            {invoicePreview.preview.incomplete && (
+              <p className="note">Some line amounts are unknown — total is incomplete.</p>
+            )}
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Line</th>
+                    <th className="money">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {invoicePreview.preview.lines.map((line, i) => (
+                    <tr key={`${line.kind}-${i}`}>
+                      <td>
+                        {line.kind === 'total' ? <strong>{line.label}</strong> : line.label}
+                      </td>
+                      <td className="money">
+                        {line.amount_cents == null ? 'Unknown' : money(line.amount_cents)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {invoicePreview.preview.payment && (
+              <div className="note" style={{ marginTop: 12 }}>
+                <div className="detail-label">Payment receipt</div>
+                {formatInvoicePaymentReceiptLines(invoicePreview.preview.payment).map((row) => (
+                  <div key={row}>{row}</div>
+                ))}
+              </div>
+            )}
+            <div className="modal-actions" style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={invoiceBusy || !can('view_sale_price')}
+                onClick={() => {
+                  void (async () => {
+                    setInvoiceBusy(true);
+                    try {
+                      await command('invoice_draft', {
+                        customer_id: invoicePreview.customer_id,
+                        customer_name: invoicePreview.preview.customer_name,
+                        lines: invoicePreview.preview.lines,
+                        total_cents: invoicePreview.preview.total_cents,
+                        incomplete: invoicePreview.preview.incomplete,
+                        note: '',
+                      });
+                      setInvoicePreview(null);
+                      setToast('Invoice draft saved. Status Draft.');
+                      await refresh();
+                      if (selected)
+                        await openRecord(selected.type, selected.id, {
+                          keepTab: bookingDetailTab === 'documents',
+                        });
+                    } catch (e) {
+                      setError((e as Error).message);
+                    } finally {
+                      setInvoiceBusy(false);
+                    }
+                  })();
+                }}
+              >
+                {invoiceBusy ? 'Saving…' : 'Save draft'}
+              </button>
+              <button type="button" className="btn" disabled aria-disabled="true">
+                Mark sent
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  void (async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        formatInvoicePreviewPlainText(invoicePreview.preview),
+                      );
+                      setToast('Invoice text copied — paste into WhatsApp or email yourself.');
+                    } catch {
+                      setToast('Could not copy invoice text.');
+                    }
+                  })();
+                }}
+              >
+                Copy text
+              </button>
+              <button type="button" className="btn" onClick={() => setInvoicePreview(null)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {statementPreview && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => setStatementPreview(null)}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-label="Customer statement preview"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-head">
+              <h2>Statement · {statementPreview.customer_name}</h2>
+              <button type="button" className="btn" onClick={() => setStatementPreview(null)}>
+                Close
+              </button>
+            </div>
+            <p className="note">
+              On-demand statement across bookings and payments as of{' '}
+              {dateLabel(statementPreview.as_of)}. Preview only — nothing emails automatically.
+              Owner sample layout still ☐ open.
+            </p>
+            {statementPreview.incomplete && (
+              <p className="note">Some amounts are unknown — statement is incomplete.</p>
+            )}
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th className="money">Charge</th>
+                    <th className="money">Payment</th>
+                    <th className="money">Balance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {statementPreview.lines.map((line, i) => (
+                    <tr key={`${line.date}-${i}`}>
+                      <td>{line.date ? dateLabel(line.date) : '—'}</td>
+                      <td>{line.label}</td>
+                      <td className="money">
+                        {line.charge_cents == null ? '—' : money(line.charge_cents)}
+                      </td>
+                      <td className="money">
+                        {line.payment_cents == null ? '—' : money(line.payment_cents)}
+                      </td>
+                      <td className="money">
+                        {line.balance_cents == null ? 'Unknown' : money(line.balance_cents)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="statement-balance" style={{ marginTop: 12 }}>
+              <span>Closing balance</span>
+              <span>
+                {statementPreview.closing_balance_cents == null
+                  ? 'Unknown'
+                  : money(statementPreview.closing_balance_cents)}
+              </span>
+            </div>
+            <div className="modal-actions" style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  void (async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        formatCustomerStatementPlainText(statementPreview),
+                      );
+                      setToast('Statement text copied — paste into WhatsApp or email yourself.');
+                    } catch {
+                      setToast('Could not copy statement text.');
+                    }
+                  })();
+                }}
+              >
+                Copy text
+              </button>
+              <button type="button" className="btn" onClick={() => setStatementPreview(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {modal && (
         <CommandForm
           key={modal.key}
           config={modal}
           state={s}
-          onClose={() => setModal(null)}
+          onClose={() => {
+            setModal(null);
+            refreshRecoveryOffer();
+          }}
           onCreateParty={async (data: R, key: string) => {
             // Party create merges into booking local state — skip full /api/state wait.
             return command('party', data, key);
@@ -6561,15 +13320,10 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
             const r = await command(modal.kind, data, modal.key);
             await refresh();
             setModal(null);
+            refreshRecoveryOffer();
             if (modal.kind === 'booking') {
               await openRecord('booking', r.id);
-              if (canAction('commission')) {
-                setToast(
-                  'Booking saved. Use Add commission for who owes Padova (IATA / secondary).',
-                );
-              } else {
-                setToast('Saved. Linked balances and history updated.');
-              }
+              setToast('Booking saved');
             } else {
               setToast('Saved. Linked balances and history updated.');
               if (modal.kind === 'party') await openRecord('person', r.id);
@@ -6589,6 +13343,15 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
   );
 }
 
+function downloadText(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8;' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 function downloadCSV(name: string, rows: R[]) {
   if (!rows.length) return;
   const keys = Object.keys(rows[0]),
@@ -6597,10 +13360,5 @@ function downloadCSV(name: string, rows: R[]) {
     keys.map(cell).join(','),
     ...rows.map((r) => keys.map((k) => cell(r[k])).join(',')),
   ].join('\r\n');
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8;' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadText(name, text);
 }

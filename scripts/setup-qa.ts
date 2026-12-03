@@ -21,8 +21,11 @@ try {
       reporter_id uuid NOT NULL REFERENCES staff(id), reporter_name text NOT NULL,
       type text NOT NULL CHECK(type IN ('Bug','Confusing','Missing','Too Slow','Suggestion')),
       section text NOT NULL, booking text NOT NULL DEFAULT '', expected text NOT NULL,
-      happened text NOT NULL, notes text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now()
+      happened text NOT NULL, notes text NOT NULL DEFAULT '',
+      status text NOT NULL DEFAULT 'Open' CHECK(status IN ('Open','Looking','Fixed','Won''t fix')),
+      created_at timestamptz NOT NULL DEFAULT now()
     );
+    ALTER TABLE qa_issues ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'Open';
     REVOKE ALL ON qa_issues FROM PUBLIC;
     ALTER TABLE qa_issues ENABLE ROW LEVEL SECURITY;`);
   const ownerPassword = randomBytes(24).toString('base64url');

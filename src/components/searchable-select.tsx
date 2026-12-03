@@ -1,12 +1,16 @@
 'use client';
 import { useState, useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { fixedMenuStyleFromRect } from '@/lib/fixed-menu-style';
+import { searchableDropdownOpensFor } from '@/lib/searchable-dropdown-policy';
+import { freeTextCommitValue } from '@/lib/free-text-select';
 type Option = {
   value: string;
   label: string;
   keywords?: string[];
   detail?: string;
   badge?: string;
+  /** Optional section header (e.g. MAIN WAYS / WEBSITES). */
+  group?: string;
 };
 export default function SearchableSelect({
   id,
@@ -24,6 +28,10 @@ export default function SearchableSelect({
   placeholder = 'Search and select…',
   hideCount = false,
   allowClear,
+  /** Place/route pickers: typed text is a valid value (no forced list pick). */
+  freeText = false,
+  /** Extra footer when results are truncated (e.g. “+ 30 more – type to search”). */
+  moreHint,
 }: {
   id: string;
   options: Option[];
@@ -42,6 +50,8 @@ export default function SearchableSelect({
   hideCount?: boolean;
   /** Show an in-field clear control when a value is selected. Defaults to !required. */
   allowClear?: boolean;
+  freeText?: boolean;
+  moreHint?: string;
 }) {
   const frequencies = new Map<string, number>();
   for (const option of options)
@@ -54,7 +64,8 @@ export default function SearchableSelect({
         : option.label,
   }));
   const label = (key: string) => choices.find((option) => option.value === key)?.label ?? '';
-  const selectedLabel = label(value);
+  // freeText place/route pickers keep the typed value even when it is not yet in options.
+  const selectedLabel = label(value) || (freeText && value ? value : '');
   const [text, setText] = useState(selectedLabel);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -64,6 +75,8 @@ export default function SearchableSelect({
   const committed = useRef(value);
   const blurClose = useRef<number | null>(null);
   useEffect(() => {
+    // freeText: while the menu is open the user owns the input — never wipe mid-type.
+    if (freeText && open) return;
     if (value !== committed.current) {
       committed.current = value;
       // Do not wipe the field to blank when the id arrives before the option row —
@@ -76,7 +89,7 @@ export default function SearchableSelect({
     if (value && selectedLabel && !open) {
       setText((prev) => (prev === selectedLabel ? prev : selectedLabel));
     }
-  }, [value, selectedLabel, open]);
+  }, [value, selectedLabel, open, freeText]);
   useLayoutEffect(() => {
     if (!open || !input.current) {
       setMenuStyle(undefined);
@@ -149,10 +162,14 @@ export default function SearchableSelect({
           placeholder={placeholder}
           onFocus={(e) => {
             if (blurClose.current != null) window.clearTimeout(blurClose.current);
+            // Plan Do-now: do not open dropdowns on tab focus alone — covers the screen
+            // and makes it easy to pick the wrong record. Click / type / arrows open.
             e.target.select();
             onSearch?.('');
-            setOpen(true);
-            setActive(0);
+            if (searchableDropdownOpensFor('focus')) {
+              setOpen(true);
+              setActive(0);
+            }
           }}
           onBlur={() => {
             // Delay close so option onMouseDown/onClick can commit the selection.
@@ -160,11 +177,22 @@ export default function SearchableSelect({
               const activeEl = document.activeElement;
               if (results.current?.contains(activeEl)) return;
               setOpen(false);
+              if (freeText && input.current) {
+                const nextVal = freeTextCommitValue(input.current.value, choices);
+                if (nextVal !== value) {
+                  committed.current = nextVal;
+                  setText(nextVal ? label(nextVal) || nextVal : '');
+                  onChange(nextVal);
+                } else if (nextVal) {
+                  setText(label(nextVal) || nextVal);
+                }
+              }
             }, 250);
           }}
           onClick={(e) => {
             e.currentTarget.select();
             setOpen(true);
+            setActive(0);
           }}
           onChange={(e) => {
             const next = e.target.value;
@@ -173,6 +201,12 @@ export default function SearchableSelect({
             setText(next);
             setOpen(true);
             setActive(0);
+            if (freeText) {
+              // Defer parent onChange until blur / Enter / pick — per-keystroke
+              // parent updates were resetting the cursor (typing felt stuck).
+              e.target.setCustomValidity('');
+              return;
+            }
             committed.current = found?.value ?? '';
             // When Add-new is allowed, typing a custom value is valid until Add is clicked.
             e.target.setCustomValidity(
@@ -188,14 +222,32 @@ export default function SearchableSelect({
                 Math.max(
                   0,
                   Math.min(
-                    visible.length - (onAdd ? 0 : 1),
+                    visible.length - (onAdd || freeText ? 0 : 1),
                     index + (e.key === 'ArrowDown' ? 1 : -1),
                   ),
                 ),
               );
             }
-            if (e.key === 'Enter' && open) {
+            if (e.key === 'Enter') {
               e.preventDefault();
+              if (freeText) {
+                if (open && visible[active] && (query || text !== selectedLabel)) {
+                  pick(visible[active]);
+                  return;
+                }
+                const nextVal = freeTextCommitValue(text, choices);
+                if (!nextVal) {
+                  setOpen(false);
+                  return;
+                }
+                committed.current = nextVal;
+                setText(label(nextVal) || nextVal);
+                onChange(nextVal);
+                if (!choices.some((option) => option.value === nextVal)) onAdd?.(nextVal);
+                setOpen(false);
+                return;
+              }
+              if (!open) return;
               // Exact typing already committed this record. Keep it instead of
               // replacing it with the first unfiltered option on Enter.
               if (value && text === label(value)) {
@@ -247,28 +299,40 @@ export default function SearchableSelect({
             role="listbox"
             aria-label={`${accessibleLabel ?? 'Matching records'} choices`}
           >
-            {visible.map((option, index) => (
-              <button
-                key={`${option.value || 'empty'}:${option.label}:${index}`}
-                id={`${id}-option-${index}`}
-                type="button"
-                role="option"
-                tabIndex={-1}
-                aria-selected={value === option.value}
-                className={index === active ? 'active' : ''}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => pick(option)}
-              >
-                <span className="select-option-copy">
-                  <span>
-                    {value === option.value ? '✓ ' : ''}
-                    {option.label}
-                  </span>
-                  {option.detail && <small>{option.detail}</small>}
-                </span>
-                {option.badge && <strong className="select-option-badge">{option.badge}</strong>}
-              </button>
-            ))}
+            {visible.map((option, index) => {
+              const prevGroup = index > 0 ? visible[index - 1]?.group : undefined;
+              const showGroup = option.group && option.group !== prevGroup;
+              return (
+                <div key={`${option.value || 'empty'}:${option.label}:${index}`}>
+                  {showGroup ? (
+                    <div className="search-select-group" role="presentation">
+                      {option.group}
+                    </div>
+                  ) : null}
+                  <button
+                    id={`${id}-option-${index}`}
+                    type="button"
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={value === option.value}
+                    className={index === active ? 'active' : ''}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => pick(option)}
+                  >
+                    <span className="select-option-copy">
+                      <span>
+                        {value === option.value ? '✓ ' : ''}
+                        {option.label}
+                      </span>
+                      {option.detail && <small>{option.detail}</small>}
+                    </span>
+                    {option.badge && (
+                      <strong className="select-option-badge">{option.badge}</strong>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
           </div>
           {onAdd && (
             <button
@@ -284,16 +348,18 @@ export default function SearchableSelect({
               + {addLabel?.(query ? text.trim() : '') ?? 'Add new'}
             </button>
           )}
-          {(!hideCount || !matches.length) && (
+          {(moreHint && matches.length > 0) || !hideCount || !matches.length ? (
             <div className="search-select-hint" role="status">
               {matches.length
-                ? `${matches.length} match${matches.length === 1 ? '' : 'es'}${matches.length > 50 ? ' · showing 50; type to narrow' : ''}`
+                ? moreHint && !query
+                  ? moreHint
+                  : `${matches.length} match${matches.length === 1 ? '' : 'es'}${matches.length > 50 ? ' · showing 50; type to narrow' : ''}`
                 : emptyLabel ||
                   (options.length
                     ? 'No matching records. Try another name.'
                     : 'No records yet. Add the required record first.')}
             </div>
-          )}
+          ) : null}
         </div>
       )}
     </div>

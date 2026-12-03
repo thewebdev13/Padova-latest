@@ -8,6 +8,8 @@ import {
   requiredFieldMessage,
   type FieldErrorMap,
 } from '@/lib/form-field-errors';
+import { ListEmpty, ListEnter, ListErrorRetry, ListSkeleton } from './list-chrome';
+import ListPager, { DEFAULT_LIST_PAGE_SIZE, pageSlice } from './list-pager';
 type R = Record<string, any>;
 export default function UserAdministration() {
   const [state, setState] = useState<R | null>(null),
@@ -17,15 +19,23 @@ export default function UserAdministration() {
     [attempted, setAttempted] = useState(false),
     [busy, setBusy] = useState(false),
     [link, setLink] = useState(''),
-    [message, setMessage] = useState('');
+    [message, setMessage] = useState(''),
+    [tablePage, setTablePage] = useState(1);
   const load = async () => {
     const r = await fetch('/api/users', { cache: 'no-store' });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error);
     setState(data);
+    setError('');
   };
   useEffect(() => {
-    load().catch((e) => setError(e.message));
+    let ignore = false;
+    load().catch((e) => {
+      if (!ignore) setError(e.message);
+    });
+    return () => {
+      ignore = true;
+    };
   }, []);
   const post = async (data: R) => {
     const r = await fetch('/api/users', {
@@ -76,11 +86,7 @@ export default function UserAdministration() {
         </button>
       </div>
       <div className="section-body">
-        <p className="subtitle">
-          Owner/Admin has full access. Employee/Worker starts with operational access and customer
-          payment entry. Financial visibility and additional actions require explicit grants.
-        </p>
-        <FormAlert onDismiss={() => setError('')}>{error}</FormAlert>
+        {state ? <FormAlert onDismiss={() => setError('')}>{error}</FormAlert> : null}
         {link && (
           <div className="note">
             <strong>Private setup / recovery link</strong>
@@ -119,8 +125,12 @@ export default function UserAdministration() {
                 next.email = requiredFieldMessage('Individual email');
               else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(editing.email)))
                 next.email = 'Enter a valid email address';
+              if (editing.id && String(editing.reason ?? '').trim().length < 3)
+                next.reason =
+                  'Enter a reason for this access change (at least 3 characters).';
               if (Object.keys(next).length) {
                 setFieldErrors(next);
+                setError(next.reason || '');
                 return;
               }
               setFieldErrors({});
@@ -218,6 +228,30 @@ export default function UserAdministration() {
                   links.
                 </small>
               </div>
+              {editing.id ? (
+                <div
+                  className={formFieldClass('form-field', attempted && !!fieldErrors.reason)}
+                >
+                  <label htmlFor="staff-reason">
+                    Reason for access change
+                    <ReqMark />
+                  </label>
+                  <input
+                    id="staff-reason"
+                    value={editing.reason ?? ''}
+                    onChange={(e) => {
+                      setFieldErrors((p) => {
+                        const n = { ...p };
+                        delete n.reason;
+                        return n;
+                      });
+                      setEditing({ ...editing, reason: e.target.value });
+                    }}
+                  />
+                  <small>Required. At least 3 characters. Saved in the security history.</small>
+                  {attempted ? <FieldError>{fieldErrors.reason}</FieldError> : null}
+                </div>
+              ) : null}
             </div>
             <fieldset
               style={{
@@ -249,18 +283,6 @@ export default function UserAdministration() {
                 ))}
               </div>
             </fieldset>
-            {editing.id && (
-              <div className="form-field">
-                <label htmlFor="staff-reason">Reason for access change</label>
-                <input
-                  id="staff-reason"
-                  required
-                  minLength={3}
-                  value={editing.reason ?? ''}
-                  onChange={(e) => setEditing({ ...editing, reason: e.target.value })}
-                />
-              </div>
-            )}
             <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
               <button className="btn primary" disabled={busy}>
                 Save user & permissions
@@ -272,61 +294,94 @@ export default function UserAdministration() {
           </form>
         )}
         {!state ? (
-          <p className="subtitle">Loading accounts…</p>
+          error ? (
+            <ListErrorRetry
+              message={error}
+              onRetry={() => {
+                setError('');
+                void load().catch((e) => setError(e.message));
+              }}
+              retryLabel="Retry loading accounts"
+            />
+          ) : (
+            <ListSkeleton rows={5} columns={5} label="Loading accounts" />
+          )
         ) : (
           <>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Individual</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th>Permissions</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {state.users.map((u: R) => (
-                    <tr key={u.id}>
-                      <td>
-                        <strong>{u.name}</strong>
-                        <small>{u.email}</small>
-                      </td>
-                      <td>{u.role === 'OWNER' ? 'Owner / Admin' : 'Employee / Worker'}</td>
-                      <td>{u.active ? 'Active' : 'Deactivated'}</td>
-                      <td>
-                        {u.role === 'OWNER'
-                          ? 'Full system access'
-                          : `${u.permissions.length} explicit grants`}
-                      </td>
-                      <td>
-                        <button
-                          className="btn small"
-                          disabled={busy}
-                          onClick={() => {
-                            setEditing({ ...u, reason: '' });
-                            setLink('');
-                          }}
-                        >
-                          Edit access / deactivate
-                        </button>
-                        {u.active && (
-                          <button
-                            className="btn small"
-                            disabled={busy}
-                            onClick={() => issue(u.id)}
-                            style={{ margin: 5 }}
-                          >
-                            Issue setup / reset link
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {(() => {
+              const users: R[] = Array.isArray(state.users) ? state.users : [];
+              const pager = pageSlice(users, tablePage, DEFAULT_LIST_PAGE_SIZE);
+              if (!users.length) {
+                return <ListEmpty>No staff accounts yet.</ListEmpty>;
+              }
+              return (
+                <>
+                  <ListEnter className="table-wrap users-accounts-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Individual</th>
+                          <th>Role</th>
+                          <th>Status</th>
+                          <th>Permissions</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pager.items.map((u: R) => (
+                          <tr key={u.id}>
+                            <td>
+                              <strong>{u.name}</strong>
+                              <small>{u.email}</small>
+                            </td>
+                            <td>
+                              {u.role === 'OWNER' ? 'Owner / Admin' : 'Employee / Worker'}
+                            </td>
+                            <td>{u.active ? 'Active' : 'Deactivated'}</td>
+                            <td>
+                              {u.role === 'OWNER'
+                                ? 'Full system access'
+                                : `${u.permissions.length} explicit grants`}
+                            </td>
+                            <td>
+                              <button
+                                className="btn small"
+                                disabled={busy}
+                                onClick={() => {
+                                  setEditing({ ...u, reason: '' });
+                                  setLink('');
+                                }}
+                              >
+                                Edit access / deactivate
+                              </button>
+                              {u.active && (
+                                <button
+                                  className="btn small"
+                                  disabled={busy}
+                                  onClick={() => issue(u.id)}
+                                  style={{ margin: 5 }}
+                                >
+                                  Issue setup / reset link
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </ListEnter>
+                  <ListPager
+                    page={pager.page}
+                    totalPages={pager.totalPages}
+                    total={pager.total}
+                    from={pager.from}
+                    to={pager.to}
+                    onPage={setTablePage}
+                    label="accounts"
+                  />
+                </>
+              );
+            })()}
             <h3 style={{ margin: '25px 0 10px' }}>Pending recovery requests</h3>
             {state.recoveryRequests.length ? (
               state.recoveryRequests.map((r: R) => (

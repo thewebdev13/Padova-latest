@@ -140,11 +140,9 @@ test('inventory label separates type/quantity and retains Unknown rather than ma
 
 test('one booking form has six clear sections, one traveler input, direct summary editing and explicit Unknown money', () => {
   const html = render();
-  assert.equal((html.match(/class="booking-section full form-grid"/g) ?? []).length, 6);
-  assert.equal(
-    (html.match(/aria-label="Travelers: search, type or paste names"/g) ?? []).length,
-    1,
-  );
+  // Plan short entry: Customer · Travel · How booked · Price & cost · More (5 sections).
+  assert.equal((html.match(/class="booking-section full form-grid"/g) ?? []).length, 5);
+  assert.match(html, /aria-label="Traveler legal name"/);
   assert.doesNotMatch(
     html,
     /Add several travelers|Customize reservation summary|Discard unfinished booking/,
@@ -158,18 +156,24 @@ test('one booking form has six clear sections, one traveler input, direct summar
 
 test('Flight segments stay separate; Hotel/Car/Other never inherit airport inputs', () => {
   const multi = render({ trip_type: 'Multi-City' });
-  assert.match(multi, /Segment 1 From/);
-  assert.match(multi, /Segment 2 To/);
+  assert.match(multi, /Segment 1/);
+  assert.match(multi, /Segment 2/);
+  assert.match(multi, /aria-label="From"/);
+  assert.match(multi, /aria-label="To"/);
   for (const product of ['Hotel', 'Car', 'Other'])
     assert.doesNotMatch(render({ product }), /aria-label="(?:From|To)"/);
-  assert.match(render({ product: 'Hotel' }), /Check-in date/);
+  assert.match(render({ product: 'Hotel' }), /Check-in/);
+  assert.match(render({ product: 'Hotel' }), /Hotel confirmation/);
   assert.match(render({ product: 'Hotel' }), /Room type and booking date/);
   assert.doesNotMatch(
     render({ product: 'Hotel' }),
     /Flight numbers, cabin, ticket numbers and booking date/,
   );
-  assert.match(render({ product: 'Car' }), /Pickup location/);
+  assert.match(render({ product: 'Car' }), /Pick-up location/);
+  assert.match(render({ product: 'Car' }), /Rental confirmation/);
   assert.match(render({ product: 'Other' }), /What is it/);
+  assert.match(render({ product: 'Flight' }), /Airline confirmation/);
+  assert.match(render({ product: 'Flight' }), />Depart</);
 });
 
 test('provider-direct amount remains separate from cash received by Padova', () => {
@@ -228,7 +232,7 @@ test('return/check-out before start is caught before save with clear copy', () =
       travel_start: '2026-12-14',
       travel_end: '2026-12-10',
     }),
-    'Return Date is before Departure Date. Fix the dates before saving.',
+    'Return is before Depart. Fix the dates before saving.',
   );
   assert.equal(
     travelDateOrderIssue({
@@ -236,7 +240,7 @@ test('return/check-out before start is caught before save with clear copy', () =
       travel_start: '2027-03-04',
       travel_end: '2027-03-01',
     }),
-    'Check-out date is before Check-in date. Fix the dates before saving.',
+    'Check-out is before Check-in. Fix the dates before saving.',
   );
   assert.equal(
     travelDateOrderIssue({
@@ -262,7 +266,7 @@ test('return/check-out before start is caught before save with clear copy', () =
     travel_start: '2026-12-14',
     travel_end: '2026-12-10',
   });
-  assert.match(html, /Return Date is before Departure Date/);
+  assert.match(html, /Return is before Depart/);
 });
 
 test('entry booked cost sums known component money and stays Unknown when blank', () => {

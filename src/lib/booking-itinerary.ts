@@ -58,6 +58,13 @@ export const bookingItinerary = z
       .max(1000)
       .optional(),
     cost_status: z.enum(['Pending', 'Confirmed', 'No supplier cost']).optional(),
+    /**
+     * Sheet / desk recorded cost in integer cents when no funding payee is named yet.
+     * Distinct from inventing $0 — blank stays Unknown (no key / null).
+     */
+    recorded_cost_cents: z.number().int().min(0).max(9_000_000_000_000).nullable().optional(),
+    /** Plan Held PNR ticketing deadline (YYYY-MM-DD). */
+    ticketing_deadline: z.iso.date().optional().nullable(),
     origin: optionalText,
     route: optionalText,
     trip_type: z.enum(['One Way', 'Round Trip', 'Multi-City']).optional(),
