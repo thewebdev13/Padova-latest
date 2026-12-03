@@ -208,35 +208,62 @@ export function buildDraftProfitDrivers(input: {
   }
 }
 
+/** Keys persisted under operational_entry.draft_profit_drivers (and sibling GDS answers). */
+export const DRAFT_PROFIT_DRIVER_FORM_KEYS = [
+  'profit_credits_rewards_earned',
+  'profit_price_match_credit',
+  'profit_amex_points_credits_earned',
+  'profit_points_used',
+  'profit_cost_per_point',
+  'profit_points_cost_total',
+  'profit_taxes_cash',
+  'profit_hotel_commission_amount',
+  'profit_hotel_commission_percent',
+  'profit_airline_gds_commission',
+  'profit_gross_commission',
+  'profit_our_commission_share',
+  'profit_cap1_face_credit',
+  'profit_voucher_cost_on_cap1',
+  'profit_marriott_extra_10',
+  'profit_program_credits',
+  'profit_referrer_payout',
+  'profit_referrer_share',
+  'profit_extras',
+  'pnr_created_by',
+  'sruly_voucher_used',
+  'gds_commissionable',
+] as const;
+
+export type DraftProfitDriverFormKey = (typeof DRAFT_PROFIT_DRIVER_FORM_KEYS)[number];
+
 /** Persistable string bag (no invented money). */
 export function draftProfitDriversForSave(values: Record<string, unknown>): Record<string, string> {
-  const keys = [
-    'profit_credits_rewards_earned',
-    'profit_price_match_credit',
-    'profit_amex_points_credits_earned',
-    'profit_points_used',
-    'profit_cost_per_point',
-    'profit_points_cost_total',
-    'profit_taxes_cash',
-    'profit_hotel_commission_amount',
-    'profit_hotel_commission_percent',
-    'profit_airline_gds_commission',
-    'profit_gross_commission',
-    'profit_our_commission_share',
-    'profit_cap1_face_credit',
-    'profit_voucher_cost_on_cap1',
-    'profit_marriott_extra_10',
-    'profit_program_credits',
-    'profit_referrer_payout',
-    'profit_referrer_share',
-    'profit_extras',
-    'pnr_created_by',
-    'sruly_voucher_used',
-    'gds_commissionable',
-  ] as const;
   const out: Record<string, string> = {};
-  for (const key of keys) {
+  for (const key of DRAFT_PROFIT_DRIVER_FORM_KEYS) {
     const raw = String(values[key] ?? '').trim();
+    if (raw) out[key] = raw.slice(0, 80);
+  }
+  return out;
+}
+
+/**
+ * Re-open Edit from operational_entry.draft_profit_drivers (+ top-level gds_commissionable).
+ * Blank keys stay omitted — never invent $0.
+ */
+export function seedDraftProfitDriversFromOperational(
+  operational: Record<string, unknown> | null | undefined,
+): Partial<Record<DraftProfitDriverFormKey, string>> {
+  const op = operational && typeof operational === 'object' ? operational : {};
+  const bag =
+    op.draft_profit_drivers && typeof op.draft_profit_drivers === 'object'
+      ? (op.draft_profit_drivers as Record<string, unknown>)
+      : {};
+  const out: Partial<Record<DraftProfitDriverFormKey, string>> = {};
+  for (const key of DRAFT_PROFIT_DRIVER_FORM_KEYS) {
+    const fromBag = String(bag[key] ?? '').trim();
+    const fromTop =
+      key === 'gds_commissionable' ? String(op.gds_commissionable ?? '').trim() : '';
+    const raw = fromBag || fromTop;
     if (raw) out[key] = raw.slice(0, 80);
   }
   return out;

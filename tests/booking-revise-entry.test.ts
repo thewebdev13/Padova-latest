@@ -240,6 +240,76 @@ test('revise submit persists notes, booked_on, and keeps type vs source confirma
   assert.equal(itin.cost_status, 'Confirmed');
 });
 
+test('revise seeds and submits Amex profit drivers + online price', () => {
+  const seeded = buildBookingReviseEntryDefaults({
+    booking: {
+      id: 'b-amex',
+      product: 'Flight',
+      customer_id: 'c1',
+      sale: 100_00,
+      travel_start: '2026-06-01',
+      travel_end: '2026-06-10',
+      booked_on: '2026-01-15',
+      itinerary: {
+        route: 'JFK to MIA',
+        operational_entry: {
+          version: 1,
+          how_booked: 'Cash / GDS',
+          draft_profit_drivers: {
+            profit_credits_rewards_earned: '3',
+            profit_extras: '4',
+            profit_marriott_extra_10: '55',
+          },
+        },
+      },
+    },
+    primaryTravel: {
+      details: {
+        online_price_text: '344',
+        primary_reference: 'test',
+        booking_source_confirmation: ['44'],
+      },
+    },
+  });
+  assert.equal(seeded.profit_credits_rewards_earned, '3');
+  assert.equal(seeded.profit_extras, '4');
+  assert.equal(seeded.profit_marriott_extra_10, '55');
+  assert.equal(seeded.comparable_price, '344');
+  assert.equal(seeded.primary_reference, 'test');
+
+  const body = buildBookingReviseSubmit({
+    bookingId: 'b-amex',
+    today: '2026-12-03',
+    channelName: 'Amex Travel / Business Platinum',
+    previousItinerary: {
+      cost_status: 'Confirmed',
+      operational_entry: { version: 1, components: [{ cost: 8500 }] },
+    },
+    values: {
+      product: 'Flight',
+      route: 'JFK to MIA',
+      travel_start: '2026-06-01',
+      travel_end: '2026-06-10',
+      primary_reference: 'test',
+      booking_source_confirmation: '44',
+      comparable_price: '344',
+      online_price_text: '344',
+      profit_credits_rewards_earned: '3',
+      profit_extras: '4',
+      profit_marriott_extra_10: '55',
+      traveler_ids: [],
+      reason: 'Keep Amex drivers',
+    },
+  });
+  assert.equal(body.online_price_text, '344');
+  assert.deepEqual(body.draft_profit_drivers, {
+    profit_credits_rewards_earned: '3',
+    profit_extras: '4',
+    profit_marriott_extra_10: '55',
+  });
+  assert.equal((body.itinerary as Record<string, unknown>).operational_entry, undefined);
+});
+
 test('Edit booking page uses BookingEntry Simple with revise save', () => {
   const form = readFileSync(join(process.cwd(), 'src/components/command-form.tsx'), 'utf8');
   assert.match(form, /config\.kind === 'revise' && props\.presentation === 'page'/);

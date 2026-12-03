@@ -13,6 +13,7 @@ import { Upload } from 'lucide-react';
 import SearchableSelect from './searchable-select';
 import AirportInput from './airport-input';
 import FlightTripFields, { FlightTripTypeChips } from './flight-trip-fields';
+import BookingProfitBreakdown from './booking-profit-breakdown';
 import BookingTicketing from './booking-ticketing';
 import PnrInput from './pnr-input';
 import BookingTravelerDetails from './booking-traveler-details';
@@ -2701,10 +2702,20 @@ export default function BookingEntry(props: Props) {
       } else if (batchReview.length) {
         throw new Error('Finish reviewing pasted travelers before saving.');
       }
-      // Mock Simple: commit paste list into new_travelers (Plan paste → people on save).
+      // Mock Simple: commit paste into new_travelers on Save — still run PDF #6 name gates.
+      if (travelerAddPrompt) {
+        throw new Error('Confirm the traveler name (Add anyway / Use existing) before saving.');
+      }
       let pendingNewTravelers = [...(v.new_travelers ?? [])];
+      /** Existing directory people to link this Save (state may lag setState). */
+      const linkTravelerIdsOnSave: string[] = [];
       const pasteNames = travelerNames(traveler);
-      if (pasteNames.length) {
+      const liveNames = pasteNames.length
+        ? pasteNames
+        : traveler.trim()
+          ? [traveler.trim()]
+          : [];
+      if (liveNames.length) {
         const existing = new Set(
           [
             ...pendingNewTravelers.map((n: string) => n.toLowerCase()),
@@ -2713,23 +2724,56 @@ export default function BookingEntry(props: Props) {
             ),
           ].filter(Boolean),
         );
-        for (const name of pasteNames) {
-          if (!existing.has(name.toLowerCase())) {
-            pendingNewTravelers.push(name);
-            existing.add(name.toLowerCase());
+        for (const name of liveNames) {
+          if (existing.has(name.toLowerCase())) continue;
+          // PDF #6: never auto-save odd / numeric junk as a person via Save.
+          if (!looksLikePersonName(name)) {
+            setTravelerAddPrompt({ kind: 'odd_name', name, forceNew: false });
+            setTraveler(name);
+            throw new Error(
+              `"${name}" doesn't look like a name. Confirm Add anyway or Fix it before saving.`,
+            );
           }
+          const exact = exactSamePersonTravelerMatches(name, [
+            ...travelerResults,
+            ...rows('parties'),
+          ]).filter((p) => partyReusableAsTraveler(p) && !v.traveler_ids.includes(String(p.id)));
+          if (exact.length > 1) {
+            setError('Choose which existing person to use as traveler.');
+            setTraveler(name);
+            throw new Error('Choose which existing traveler to use before saving.');
+          }
+          if (exact.length === 1) {
+            const person = exact[0] as R;
+            linkTravelerIdsOnSave.push(String(person.id));
+            // Ensure traveler role when needed (same as Use existing).
+            if (!partyAlreadyTraveler(person) && onInlineCommand) {
+              try {
+                await onInlineCommand(
+                  'edit_party',
+                  {
+                    party_id: person.id,
+                    name: person.name,
+                    email: person.email ?? '',
+                    phone: person.phone ?? '',
+                    roles: rolesWithTraveler(person.roles),
+                    details: person.details ?? {},
+                    reason: 'Add traveler role — same person (Save)',
+                  },
+                  crypto.randomUUID(),
+                );
+              } catch {
+                /* booking save still ensurePartyHasTravelerRole */
+              }
+            }
+            existing.add(name.toLowerCase());
+            continue;
+          }
+          pendingNewTravelers.push(name);
+          existing.add(name.toLowerCase());
         }
         setTraveler('');
         setBatchReview([]);
-      } else if (traveler.trim()) {
-        if (mockCard) {
-          // Single token with empty travelerNames edge — still chip, never block Save.
-          pendingNewTravelers.push(traveler.trim());
-          setTraveler('');
-          setBatchReview([]);
-        } else {
-          throw new Error('Finish the traveler name (select a match or create) before saving.');
-        }
       }
       const dateIssue = travelDateOrderIssue(v);
       if (dateIssue) throw new Error(dateIssue);
@@ -2737,7 +2781,9 @@ export default function BookingEntry(props: Props) {
         const bookingId = String(v.booking_id || props.config.defaults.booking_id || '');
         if (!bookingId) throw new Error('Open a booking before editing.');
         const method = rows('bookingSourceMethods').find((m) => m.id === v.source_method_id);
-        let travelerIds = [...(v.traveler_ids ?? [])];
+        let travelerIds = [
+          ...new Set([...(v.traveler_ids ?? []).map(String), ...linkTravelerIdsOnSave]),
+        ];
         for (const name of pendingNewTravelers) {
           if (!onInlineCommand) throw new Error('Cannot create travelers while editing');
           const created = await onInlineCommand(
@@ -3272,7 +3318,9 @@ export default function BookingEntry(props: Props) {
         booked_on: v.booked_on,
         travel_start: start,
         travel_end: travel.travel_end,
-        traveler_ids: v.traveler_ids,
+        traveler_ids: [
+          ...new Set([...(v.traveler_ids ?? []).map(String), ...linkTravelerIdsOnSave]),
+        ],
         confirmations: [...new Set(refs.map((r) => r.value))],
         sale: baseSale ?? 0,
         reservation_status: v.held_pnr ? 'Held' : 'Booked',
@@ -3698,7 +3746,9 @@ export default function BookingEntry(props: Props) {
                   roles: ['customer'],
                   required: true,
                   fieldError: customerMissing
-                    ? 'Select a customer, or Save Draft if still incomplete.'
+                    ? isRevise
+                      ? 'Select a customer before saving.'
+                      : 'Select a customer, or Save Draft if still incomplete.'
                     : '',
                 })}
               </div>
@@ -3882,7 +3932,7 @@ export default function BookingEntry(props: Props) {
               paidBySlot={
                 can('edit_payments') ? (
                   <div
-                    className="booking-mock-payer"
+                    className="booking-mock-payer booking-payments-paid-by"
                     title="Defaults to the customer — change only if someone else paid"
                   >
                     {entity(
@@ -4262,7 +4312,9 @@ export default function BookingEntry(props: Props) {
                     })()}
                     {customerMissing ? (
                       <small className="field-hint-error" role="alert">
-                        Select a customer, or Save Draft if still incomplete.
+                        {isRevise
+                          ? 'Select a customer before saving.'
+                          : 'Select a customer, or Save Draft if still incomplete.'}
                       </small>
                     ) : null}
                   </div>
@@ -4766,7 +4818,9 @@ export default function BookingEntry(props: Props) {
                     )}
                     {otherDescriptionMissing ? (
                       <small className="field-hint-error" role="alert">
-                        Enter what this booking is for, or use Save Draft.
+                        {isRevise
+                          ? 'Enter what this booking is for before saving.'
+                          : 'Enter what this booking is for, or use Save Draft.'}
                       </small>
                     ) : fromToPairMissing ? (
                       <small className="field-hint-error" role="alert">
@@ -5871,22 +5925,7 @@ export default function BookingEntry(props: Props) {
                   {text('dropoff_location', 'Drop-off location')}
                 </>
               )}
-              {v.product === 'Other' && !mockCard && (
-                <div
-                  className={
-                    otherDescriptionMissing
-                      ? 'booking-field-wrap is-invalid full'
-                      : 'booking-field-wrap full'
-                  }
-                >
-                  {text('description', 'What is it?', 'text', true)}
-                  {otherDescriptionMissing ? (
-                    <small className="field-hint-error" role="alert">
-                      Enter what this booking is for, or use Save Draft.
-                    </small>
-                  ) : null}
-                </div>
-              )}
+              {/* Feedback #11: What is it? lives only in the mock people row — no second Other field. */}
               {!mockCard && !(v.product === 'Flight' && v.trip_type === 'Multi-City') && (
                 <div
                   className={
@@ -8556,13 +8595,13 @@ export default function BookingEntry(props: Props) {
           {/* Simple only — Expand matches mock Expanded (Cancel + Save, no calc strip). */}
           {mockCard && !pageExpand ? (
             <div className="booking-mock-calc" aria-live="polite">
-              <div>
+              <div className="booking-mock-calc-profit">
                 <div className="booking-mock-calc-label">
                   Profit (calculated)
                   {draftProfit.status === 'ok' ? (
                     <span className="profit-badge is-estimated">Estimated</span>
                   ) : null}
-                  {draftProfit.status === 'incomplete' && howBooked ? (
+                  {draftProfit.status === 'incomplete' ? (
                     <span className="profit-badge is-needs-info">Needs info</span>
                   ) : null}
                 </div>
@@ -8575,10 +8614,13 @@ export default function BookingEntry(props: Props) {
                         : 'booking-mock-calc-value is-ok'
                   }
                 >
+                  {/* SAMPLE: value “Incomplete” + Needs info badge (not “Incomplete – needs info” twice). */}
                   {draftProfit.status === 'incomplete'
-                    ? draftProfit.incomplete_label
+                    ? 'Incomplete'
                     : dollars(draftProfit.profit_cents ?? 0)}
                 </div>
+                {/* PDF #2: short line list under Profit (Sale · costs · credits / missing). */}
+                <BookingProfitBreakdown draftProfit={draftProfit} dollars={dollars} />
               </div>
               <div>
                 <div className="booking-mock-calc-label">Balance owed (calculated)</div>

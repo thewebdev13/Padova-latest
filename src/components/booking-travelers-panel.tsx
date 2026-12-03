@@ -23,6 +23,8 @@ export type BookingTravelersPanelProps = {
   busy?: boolean;
   canEdit?: boolean;
   searchId?: string;
+  /** PDF #5: Hotel uses Guests wording. */
+  peopleLabel?: 'travelers' | 'guests';
   onSearchSelect: (id: string) => void;
   onPasteChange: (value: string) => void;
   onPasteCommit: () => void;
@@ -39,13 +41,18 @@ export default function BookingTravelersPanel({
   busy = false,
   canEdit = true,
   searchId = 'booking-traveler-search',
+  peopleLabel = 'travelers',
   onSearchSelect,
   onPasteChange,
   onPasteCommit,
   onChipClick,
-  emptyLabel = 'No travelers linked yet.',
+  emptyLabel,
   footerSlot,
 }: BookingTravelersPanelProps) {
+  const isGuests = peopleLabel === 'guests';
+  const peopleWord = isGuests ? 'guests' : 'travelers';
+  const resolvedEmpty =
+    emptyLabel ?? (isGuests ? 'No guests yet.' : 'No travelers linked yet.');
   return (
     <div
       className="section-body booking-travelers-panel booking-expand-tab-travelers"
@@ -53,45 +60,62 @@ export default function BookingTravelersPanel({
       data-mode={mode}
     >
       {chips.length ? (
-        <div className="booking-traveler-tags" aria-label="Travelers on this booking">
+        <div
+          className="booking-traveler-tags"
+          aria-label={isGuests ? 'Guests on this booking' : 'Travelers on this booking'}
+        >
           {chips.map((t) =>
             onChipClick ? (
               <button
                 key={t.id}
                 type="button"
-                className={`booking-traveler-tag${t.cancelled ? ' is-cancelled' : ''}`}
+                className={`booking-traveler-tag${t.cancelled ? ' is-cancelled' : ''}${
+                  String(t.id).startsWith('name:') ? ' is-new' : ''
+                }`}
                 onClick={() => onChipClick(t.id)}
               >
                 {t.name}
+                {String(t.id).startsWith('name:') ? (
+                  <span className="traveler-chip-new-badge" aria-label={`New ${peopleWord.slice(0, -1)}`}>
+                    NEW
+                  </span>
+                ) : null}
                 {t.cancelled ? ' (cancelled)' : ''}
               </button>
             ) : (
               <span
                 key={t.id}
-                className={`booking-traveler-tag${t.cancelled ? ' is-cancelled' : ''}`}
+                className={`booking-traveler-tag${t.cancelled ? ' is-cancelled' : ''}${
+                  String(t.id).startsWith('name:') ? ' is-new' : ''
+                }`}
               >
                 {t.name}
+                {String(t.id).startsWith('name:') ? (
+                  <span className="traveler-chip-new-badge" aria-label={`New ${peopleWord.slice(0, -1)}`}>
+                    NEW
+                  </span>
+                ) : null}
                 {t.cancelled ? ' (cancelled)' : ''}
               </span>
             ),
           )}
         </div>
       ) : (
-        <p className="muted booking-expand-empty">{emptyLabel}</p>
+        <p className="muted booking-expand-empty">{resolvedEmpty}</p>
       )}
 
       {canEdit ? (
         <div className="booking-traveler-add">
           <label className="booking-traveler-paste-label" style={{ display: 'block' }}>
-            Search travelers
+            {isGuests ? 'Search guests' : 'Search travelers'}
             <SearchableSelect
               id={searchId}
-              label="Search travelers"
+              label={isGuests ? 'Search guests' : 'Search travelers'}
               value=""
               options={searchOptions}
               allowClear
               hideCount
-              emptyLabel="Search saved travelers"
+              emptyLabel={isGuests ? 'Search saved guests' : 'Search saved travelers'}
               onChange={(id) => {
                 if (!id || busy) return;
                 onSearchSelect(id);
@@ -99,12 +123,12 @@ export default function BookingTravelersPanel({
             />
           </label>
           <label className="booking-traveler-paste-label booking-traveler-paste-field">
-            Add travelers
+            {isGuests ? 'Add guests' : 'Add travelers'}
             <textarea
               rows={2}
               className="booking-expand-paste"
               value={pasteValue}
-              placeholder="Paste a list"
+              placeholder={isGuests ? 'Paste guest names' : 'Paste a list'}
               disabled={busy}
               onChange={(e) => onPasteChange(e.target.value)}
               onBlur={() => {

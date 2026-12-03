@@ -7,6 +7,11 @@
 
 import type { EntryPaymentLine } from './booking-entry-payment-lines';
 import { seedCap1PmFormFromDetails } from './cap1-pm-entry';
+import {
+  draftProfitDriversForSave,
+  seedDraftProfitDriversFromOperational,
+} from './draft-profit-drivers';
+import { onlinePriceDetailsPatch } from './booking-credits-online';
 import { flightEndpoints, isTravelDateSpan } from './booking-ux';
 
 function dollarsFromCents(cents: unknown): string {
@@ -55,6 +60,29 @@ export type BookingReviseEntrySeed = {
   sheet_paid_text?: string;
   sheet_paid_cash?: string;
   sheet_tc_voucher?: string;
+  /** PDF #2 profit drivers restored from operational_entry.draft_profit_drivers. */
+  profit_credits_rewards_earned?: string;
+  profit_price_match_credit?: string;
+  profit_amex_points_credits_earned?: string;
+  profit_points_used?: string;
+  profit_cost_per_point?: string;
+  profit_points_cost_total?: string;
+  profit_taxes_cash?: string;
+  profit_hotel_commission_amount?: string;
+  profit_hotel_commission_percent?: string;
+  profit_airline_gds_commission?: string;
+  profit_gross_commission?: string;
+  profit_our_commission_share?: string;
+  profit_cap1_face_credit?: string;
+  profit_voucher_cost_on_cap1?: string;
+  profit_marriott_extra_10?: string;
+  profit_program_credits?: string;
+  profit_referrer_payout?: string;
+  profit_referrer_share?: string;
+  profit_extras?: string;
+  pnr_created_by?: string;
+  sruly_voucher_used?: string;
+  gds_commissionable?: string;
   /** Cap1 / PM evidence fields (Prompt 3/8) — evidence only. */
   pm_account_under?: string;
   pm_website?: string;
@@ -275,6 +303,8 @@ export function buildBookingReviseEntryDefaults(input: {
         details.booking_source_confirmation || sourceConf,
     }),
     notes: text(operational.notes) || text(itinerary.notes) || text(b.notes),
+    // PDF #2 drivers — re-open what create saved under operational_entry.draft_profit_drivers.
+    ...seedDraftProfitDriversFromOperational(operational),
     sale: dollarsFromCents(priorSale),
     sale_touched: priorSale != null,
     pricing_method: 'Manual Customer Price',
@@ -433,6 +463,8 @@ export function buildBookingReviseSubmit(input: {
     itinerary.cost_status = costToRecord === 0 ? 'No supplier cost' : 'Pending';
   }
   const referringOrganizationId = text(v.referring_organization_id) || undefined;
+  const driverBag = draftProfitDriversForSave(v);
+  const onlinePatch = onlinePriceDetailsPatch(v);
   return {
     booking_id: input.bookingId,
     product,
@@ -454,6 +486,9 @@ export function buildBookingReviseSubmit(input: {
     padova_change_fee: 0,
     additional_customer_charge: 0,
     ...(referringOrganizationId ? { referring_organization_id: referringOrganizationId } : {}),
+    // Soft desk patches — finance merges into prior operational_entry / travel.details (never wipe costs).
+    ...(Object.keys(driverBag).length ? { draft_profit_drivers: driverBag } : {}),
+    ...(onlinePatch ? { online_price_text: onlinePatch.online_price_text } : { online_price_text: '' }),
     // Merge travel edits onto prior itinerary — cost_status stays; notes/source conf top-level.
     itinerary,
   };

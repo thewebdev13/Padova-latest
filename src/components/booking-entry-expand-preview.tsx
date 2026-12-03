@@ -14,7 +14,6 @@ import {
   bookingTypeConfirmationLabel,
   travelDateLabels,
 } from '@/lib/booking-derived';
-import { travelerNames } from '@/lib/booking-ux';
 import { HOW_BOOKED_PRESETS, decimalUnits, mergePaymentMethodOptions, type HowBookedPreset } from '@/lib/entry-options';
 import { howBookedVisibility } from '@/lib/how-booked';
 import type { DraftProfitResult } from '@/lib/profit-by-how-booked';
@@ -44,7 +43,9 @@ import { BOOKING_COST_QUICK_ADDS } from '@/lib/booking-cost-quick-adds';
 import type { BookingPaymentTabRow } from '@/lib/booking-payments-tab';
 import SearchableSelect from './searchable-select';
 import FlightTripFields from './flight-trip-fields';
-import { flightDisplayRoute } from '@/lib/booking-ux';
+import BookingProfitBreakdown from './booking-profit-breakdown';
+import { flightDisplayRoute, travelerNames } from '@/lib/booking-ux';
+import { looksLikePersonName } from '@/lib/traveler-name-guard';
 
 type R = Record<string, any>;
 
@@ -268,17 +269,27 @@ export default function BookingEntryExpandPreview({
           </div>
           <div
             className={`booking-money-sum-item ${
-              profitCents == null
-                ? 'tone-neutral is-empty'
-                : profitCents < 0
-                  ? 'tone-loss is-loss'
-                  : 'tone-ok'
+              profitIncompleteLabel
+                ? 'tone-neutral is-incomplete'
+                : profitCents == null
+                  ? 'tone-neutral is-empty'
+                  : profitCents < 0
+                    ? 'tone-loss is-loss'
+                    : 'tone-ok'
             }`}
           >
-            <span className="booking-money-sum-label">Profit</span>
+            <span className="booking-money-sum-label">
+              Profit
+              {draftProfit?.status === 'ok' ? (
+                <span className="profit-badge is-estimated">Estimated</span>
+              ) : null}
+              {draftProfit?.status === 'incomplete' ? (
+                <span className="profit-badge is-needs-info">Needs info</span>
+              ) : null}
+            </span>
             <strong>
               {profitIncompleteLabel
-                ? profitIncompleteLabel
+                ? 'Incomplete'
                 : moneyDisplay(profitCents, dollars, blankAsIncomplete)}
             </strong>
           </div>
@@ -305,6 +316,9 @@ export default function BookingEntryExpandPreview({
             </strong>
           </div>
         </div>
+        {draftProfit ? (
+          <BookingProfitBreakdown draftProfit={draftProfit} dollars={dollars} />
+        ) : null}
       </div>
 
       {product === 'Flight' && onFlightChange ? (
@@ -957,7 +971,8 @@ export default function BookingEntryExpandPreview({
               busy={busy}
               canEdit
               searchId="expand-traveler-search"
-              emptyLabel="No travelers yet."
+              peopleLabel={product === 'Hotel' ? 'guests' : 'travelers'}
+              emptyLabel={product === 'Hotel' ? 'No guests yet.' : 'No travelers yet.'}
               onSearchSelect={(id) => {
                 if (!onTravelerIdsChange || busy) return;
                 if (travelerIds.includes(id)) return;
@@ -972,13 +987,18 @@ export default function BookingEntryExpandPreview({
                     n.toLowerCase(),
                   ),
                 );
-                const toAdd = names.filter((n) => !existing.has(n.toLowerCase()));
-                if (!toAdd.length) return;
-                change('new_travelers', [
-                  ...(Array.isArray(v.new_travelers) ? v.new_travelers : []),
-                  ...toAdd,
-                ]);
-                change('traveler_paste', '');
+                // PDF #6: only chip names that look like people; leave odd junk in the paste box.
+                const toAdd = names.filter(
+                  (n) => !existing.has(n.toLowerCase()) && looksLikePersonName(n),
+                );
+                const leftover = names.filter((n) => !looksLikePersonName(n));
+                if (toAdd.length) {
+                  change('new_travelers', [
+                    ...(Array.isArray(v.new_travelers) ? v.new_travelers : []),
+                    ...toAdd,
+                  ]);
+                }
+                change('traveler_paste', leftover.join(', '));
               }}
             />
           ) : null}
