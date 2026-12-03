@@ -18,7 +18,10 @@ import { travelerNames } from '@/lib/booking-ux';
 import { HOW_BOOKED_PRESETS, decimalUnits, mergePaymentMethodOptions, type HowBookedPreset } from '@/lib/entry-options';
 import { howBookedVisibility } from '@/lib/how-booked';
 import type { DraftProfitResult } from '@/lib/profit-by-how-booked';
-import { defaultOurCommissionSharePercent } from '@/lib/profit-by-how-booked';
+import {
+  defaultOurCommissionSharePercent,
+  resolveProfitFamily,
+} from '@/lib/profit-by-how-booked';
 import { GDS_COMMISSIONABLE_OPTIONS } from '@/lib/gds-commissionable';
 import { HOTEL_PAID_BY_OPTIONS, type HotelPaidBy } from '@/lib/hotel-paid-by';
 import { hotelCommissionEntryTerms } from '@/lib/booking-commission-split';
@@ -520,7 +523,7 @@ export default function BookingEntryExpandPreview({
                     </button>
                   ))}
                 </div>
-                {howBooked === 'Cash / GDS' ? (
+                {resolveProfitFamily({ howBooked, methodName: channelName }) === 'cash_gds' ? (
                   <div className="booking-how-followup">
                     <span className="booking-how-followup-label">Fare commissionable?</span>
                     <div className="fee-note-chips" role="group" aria-label="GDS fare commissionable">

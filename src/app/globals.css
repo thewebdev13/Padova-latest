@@ -8693,10 +8693,15 @@ details.optional-block.payments-activity-more > summary {
   width: 100%;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-/* Quiet optional Online price — one line, not a sheet-extras dump. */
+/* Quiet optional Online price — share the same 3-col rhythm as confirm/drivers (no lone orphan gap). */
 .booking-entry.booking-entry-mock-simple .booking-mock-sheet-extras.booking-mock-online-only {
-  grid-template-columns: minmax(0, 220px) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   margin-top: 10px;
+}
+.booking-entry.booking-entry-mock-simple
+  .booking-mock-sheet-extras.booking-mock-online-only
+  > .form-field {
+  max-width: none;
 }
 .booking-entry.booking-entry-mock-simple .booking-mock-sheet-extras .linkish {
   color: var(--padova-green, #1f6b4a);
@@ -9726,7 +9731,7 @@ details.optional-block.payments-activity-more > summary {
 .booking-profit-drivers {
   display: grid;
   /* G2/G6: driver fields wide enough — labels/placeholders must not clip. */
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px 14px;
   margin-top: 10px;
   width: 100%;
@@ -9739,16 +9744,37 @@ details.optional-block.payments-activity-more > summary {
   overflow: visible;
   text-overflow: clip;
 }
+/* Chips/hints must never share auto columns with money fields (lg broken Amex/Sruly mix). */
+.booking-profit-drivers > .field-hint,
+.booking-profit-drivers > .fee-note-chips {
+  grid-column: 1 / -1;
+}
 .booking-profit-drivers > .form-field input {
   min-width: 0;
   width: 100%;
 }
+/* Sruly follow-up: stacked block, not the money-field grid. */
+.booking-profit-sruly {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  width: 100%;
+}
+.booking-profit-sruly .fee-note-chips {
+  margin-bottom: 0;
+}
 .booking-profit-sruly-heading {
-  grid-column: 1 / -1;
   margin: 0;
   font-size: 13px;
   font-weight: 650;
   color: #14352c;
+}
+@media (max-width: 900px) {
+  .booking-profit-drivers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 720px) {
   .booking-profit-drivers {
