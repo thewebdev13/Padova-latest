@@ -893,6 +893,13 @@ const schemas = {
     additional_customer_charge: money.default(0),
     /** Optional partnership referrer change after create (same apply path as booking). */
     referring_organization_id: optionalID,
+    /**
+     * Soft desk patches on revise — merge into prior operational_entry / travel.details.
+     * Never rewrite funding components, commission, or sale_known.
+     */
+    draft_profit_drivers: z.record(z.string(), z.string().max(80)).optional(),
+    /** Online price reference only (Unknown blank clears). Never invents sale. */
+    online_price_text: z.string().trim().max(80).optional(),
     itinerary: bookingItinerary.default({}),
     reservation_status: reservationStatus.default('Booked'),
     confirmation_status: text.default('Confirmed'),
@@ -7588,6 +7595,29 @@ export async function execute(
           d.itinerary?.ticketing_deadline ?? before.itinerary?.ticketing_deadline ?? null;
         if (d.reservation_status === 'Held' && !reviseDeadline)
           throw new Error('Held PNR requires a ticketing deadline date');
+        const priorOperational =
+          before.itinerary?.operational_entry &&
+          typeof before.itinerary.operational_entry === 'object'
+            ? { ...before.itinerary.operational_entry }
+            : {};
+        // Soft-merge PDF #2 drivers only — never touch components / commission / sale_known.
+        if (d.draft_profit_drivers && typeof d.draft_profit_drivers === 'object') {
+          const nextDrivers: Record<string, string> = {};
+          for (const [key, value] of Object.entries(d.draft_profit_drivers)) {
+            const raw = String(value ?? '').trim();
+            if (raw) nextDrivers[key] = raw.slice(0, 80);
+          }
+          if (Object.keys(nextDrivers).length) priorOperational.draft_profit_drivers = nextDrivers;
+          else delete priorOperational.draft_profit_drivers;
+          const gds = String(nextDrivers.gds_commissionable || '').trim();
+          if (gds === 'Yes' || gds === 'No' || gds === 'Unknown') {
+            priorOperational.gds_commissionable = gds;
+          } else if (!Object.prototype.hasOwnProperty.call(nextDrivers, 'gds_commissionable')) {
+            // Bag omitted GDS → leave prior top-level answer alone.
+          } else {
+            delete priorOperational.gds_commissionable;
+          }
+        }
         result = await one(
           tx,
           'UPDATE bookings SET summary=$2,travel_start=$3,travel_end=$4,itinerary=$5,reservation_status=$6,confirmation_status=$7,document_status=$8,product=COALESCE($9,product),channel=COALESCE($10,channel),supplier_id=COALESCE($11,supplier_id),booked_on=COALESCE($12,booked_on),revision=revision+1 WHERE id=$1 RETURNING *',
@@ -7601,8 +7631,8 @@ export async function execute(
               ticketing_deadline: reviseDeadline,
               price_match_history: before.itinerary.price_match_history,
               historical_sources: before.itinerary.historical_sources,
-              // Preserve prior financial ops blob exactly (revise may not rewrite it).
-              operational_entry: before.itinerary?.operational_entry,
+              // Preserve prior financial ops blob; soft-merge desk drivers above.
+              operational_entry: priorOperational,
             }),
             d.reservation_status,
             d.confirmation_status,
@@ -7663,6 +7693,12 @@ export async function execute(
           }
           if (d.itinerary?.primary_reference)
             travel.details.primary_reference = d.itinerary.primary_reference;
+          // Online price reference only — blank clears; never invents sale.
+          if (d.online_price_text !== undefined) {
+            const online = String(d.online_price_text || '').trim();
+            if (online) travel.details.online_price_text = online.slice(0, 80);
+            else delete travel.details.online_price_text;
+          }
           await appendTravelReferences(tx, command_id, travel);
         }
         await insert(tx, 'itinerary_revisions', {

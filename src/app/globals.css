@@ -9670,9 +9670,41 @@ details.optional-block.payments-activity-more > summary {
 .booking-mock-calc-value.is-loss {
   color: #b42318;
 }
+/* PDF #2 / #3: negative profit red in legacy Costs summary too. */
+.customer-money-summary dd.is-loss {
+  color: #b42318;
+}
+.customer-money-summary dd.is-incomplete {
+  color: #6a7c73;
+  font-weight: 650;
+}
+.booking-mock-calc-profit {
+  min-width: 0;
+  max-width: 360px;
+}
 .booking-mock-profit-breakdown {
   margin-top: 6px;
   max-width: 320px;
+}
+.booking-mock-profit-breakdown-head {
+  margin: 0 0 6px;
+  display: grid;
+  gap: 1px;
+}
+.booking-mock-profit-breakdown-kicker {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6a7c73;
+}
+.booking-mock-profit-breakdown-head strong {
+  font-size: 13px;
+  color: #14352c;
+}
+.booking-mock-profit-breakdown-detail {
+  color: #6a7c73;
+  font-weight: 450;
 }
 .booking-mock-profit-breakdown ul {
   list-style: none;
@@ -9709,6 +9741,7 @@ details.optional-block.payments-activity-more > summary {
   line-height: 1.35;
 }
 .booking-mock-calc-label .profit-badge,
+.booking-money-sum-label .profit-badge,
 .booking-mock-profit-breakdown .profit-badge {
   display: inline-block;
   margin-left: 6px;
@@ -9717,16 +9750,24 @@ details.optional-block.payments-activity-more > summary {
   font-size: 10px;
   font-weight: 650;
   vertical-align: middle;
+  text-transform: none;
+  letter-spacing: 0;
 }
 .booking-mock-calc-label .profit-badge.is-estimated,
+.booking-money-sum-label .profit-badge.is-estimated,
 .booking-mock-profit-breakdown .profit-badge.is-estimated {
   background: #e8f0ff;
   color: #2a4f8f;
 }
 .booking-mock-calc-label .profit-badge.is-needs-info,
+.booking-money-sum-label .profit-badge.is-needs-info,
 .booking-mock-profit-breakdown .profit-badge.is-needs-info {
   background: #f5e6d3;
   color: #8a5a18;
+}
+.booking-entry-expand-preview .booking-money-sum-wrap .booking-mock-profit-breakdown {
+  margin: 8px 0 0;
+  max-width: 420px;
 }
 .booking-profit-drivers {
   display: grid;

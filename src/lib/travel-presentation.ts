@@ -1,4 +1,5 @@
 import { flightRouteChain } from './booking-ux';
+import { listDisplayText } from './list-text';
 import { workspaceRecordUrl } from './workspace-routes';
 
 type R = Record<string, any>;
@@ -29,16 +30,18 @@ export function tripTitle(b: R): string {
         : product === 'Car'
           ? i.pickup_location || b.pickup_location
           : '';
-  if (location) return `${product} · ${location}`;
+  if (location) return listDisplayText(`${product} · ${location}`);
   const fallback =
     b.summary ||
     (product && product !== 'Other' ? product : null) ||
     (b.product ? String(b.product) : null) ||
     'Booking';
   // Remove only machine-formatted date suffixes, never arbitrary employee prose.
-  return String(fallback).replace(
-    /\s*[·|]\s*\d{4}-\d{2}-\d{2}(?:\s*[– - -]\s*\d{4}-\d{2}-\d{2})?\s*$/,
-    '',
+  return listDisplayText(
+    String(fallback).replace(
+      /\s*[·|]\s*\d{4}-\d{2}-\d{2}(?:\s*[– - -]\s*\d{4}-\d{2}-\d{2})?\s*$/,
+      '',
+    ),
   );
 }
 

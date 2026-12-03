@@ -1,6 +1,7 @@
 'use client';
 import TravelCalendar from '@/components/travel-calendar';
 import { bookingShortName, calendarBookingSharePath, tripTitle } from '@/lib/travel-presentation';
+import { listDisplayText } from '@/lib/list-text';
 import { flightRouteChain, isTravelDateSpan } from '@/lib/booking-ux';
 import QAReports from '@/components/qa-reports';
 import Partnerships from '@/components/partnerships/workspace';
@@ -2449,10 +2450,12 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                   >
                     <td>
                       <div className="booking-home-stack">
-                        <strong title={customer}>{customer}</strong>
+                        <strong title={listDisplayText(customer)}>
+                          {listDisplayText(customer)}
+                        </strong>
                         <small className={!travelers ? 'text-amber' : undefined}>
                           {travelers && !travelersSame
-                            ? travelers
+                            ? listDisplayText(travelers)
                             : travelers
                               ? null
                               : 'Traveler missing'}
@@ -2461,7 +2464,7 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
                     </td>
                     <td>
                       <div className="booking-home-stack">
-                        <strong title={b.summary} className="booking-home-trip">
+                        <strong title={listDisplayText(b.summary)} className="booking-home-trip">
                           <Icon name={b.product} /> {bookingShortName(tripView(b))}
                         </strong>
                         <small title={subline}>{subline}</small>
@@ -12036,54 +12039,58 @@ export default function Workspace({ synthetic = false }: { synthetic?: boolean }
           return (
             <div className="list-block">
               <Card title="Recent events" count={filteredAudit.length}>
-                {activityPager.items.map((a: R) => (
-                  <div className="activity" key={a.id}>
-                    <span className="activity-dot" />
-                    <div>
-                      <strong>{a.summary || pretty(a.kind)}</strong>
-                      <p>
-                        {dateTimeLabel(a.created_at)} · {a.actor_name ?? a.actor}
-                        {a.source_label ? (
-                          <>
-                            {' · '}
-                            <Badge
-                              tone={
-                                a.source_channel === 'whatsapp' || a.source_channel === 'email'
-                                  ? 'blue'
-                                  : a.source_channel === 'import'
-                                    ? 'amber'
-                                    : 'gray'
-                              }
+                {!filteredAudit.length ? (
+                  <Empty>No recent events.</Empty>
+                ) : (
+                  activityPager.items.map((a: R) => (
+                    <div className="activity" key={a.id}>
+                      <span className="activity-dot" />
+                      <div>
+                        <strong>{a.summary || pretty(a.kind)}</strong>
+                        <p>
+                          {dateTimeLabel(a.created_at)} · {a.actor_name ?? a.actor}
+                          {a.source_label ? (
+                            <>
+                              {' · '}
+                              <Badge
+                                tone={
+                                  a.source_channel === 'whatsapp' || a.source_channel === 'email'
+                                    ? 'blue'
+                                    : a.source_channel === 'import'
+                                      ? 'amber'
+                                      : 'gray'
+                                }
+                              >
+                                {a.source_label}
+                              </Badge>
+                            </>
+                          ) : null}
+                        </p>
+                        {bks.some((b) => b.id === a.record_id) ? (
+                          <div className="activity-actions" style={{ marginTop: 8 }}>
+                            <button
+                              className="btn ghost"
+                              onClick={() => openRecord('booking', a.record_id)}
                             >
-                              {a.source_label}
-                            </Badge>
-                          </>
+                              Open booking <ArrowRight size={12} />
+                            </button>
+                            <button
+                              type="button"
+                              className="btn small ghost"
+                              aria-label="Copy shareable link"
+                              onClick={() => {
+                                const path = calendarBookingSharePath(a.record_id);
+                                if (path) void copyWorkspacePath(path);
+                              }}
+                            >
+                              Copy link
+                            </button>
+                          </div>
                         ) : null}
-                      </p>
-                      {bks.some((b) => b.id === a.record_id) ? (
-                        <div className="activity-actions" style={{ marginTop: 8 }}>
-                          <button
-                            className="btn ghost"
-                            onClick={() => openRecord('booking', a.record_id)}
-                          >
-                            Open booking <ArrowRight size={12} />
-                          </button>
-                          <button
-                            type="button"
-                            className="btn small ghost"
-                            aria-label="Copy shareable link"
-                            onClick={() => {
-                              const path = calendarBookingSharePath(a.record_id);
-                              if (path) void copyWorkspacePath(path);
-                            }}
-                          >
-                            Copy link
-                          </button>
-                        </div>
-                      ) : null}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </Card>
               <ListPager
                 page={activityPager.page}

@@ -24,9 +24,10 @@ test('mock travelers use searchable picker (input + matches + create)', () => {
   assert.match(entry, /peopleFieldHint = guestPeopleField \? 'guest' : 'traveler'/);
   assert.match(entry, /pushNewTravelerChip/);
   assert.match(entry, /forceNew/);
-  // Save also commits pending paste (blur may not have fired).
-  assert.match(entry, /Mock Simple: commit pending paste on Save/);
-  assert.match(entry, /Single token with empty travelerNames edge/);
+  // Save commits pending paste but still runs PDF #6 odd-name / duplicate gates.
+  assert.match(entry, /still run PDF #6 name gates/);
+  assert.match(entry, /never auto-save odd \/ numeric junk/);
+  assert.match(entry, /Confirm the traveler name \(Add anyway \/ Use existing\) before saving/);
   // Live input must not also render pending chips (duplicate “dsfsd” chip + text).
   assert.match(entry, /Do not mirror live input as pending chips/);
   assert.doesNotMatch(entry, /booking-mock-tag is-pending/);
@@ -43,11 +44,11 @@ test('Feedback #1 travelers chips: wrap, Already added, Backspace arm, Enter sel
   assert.match(entry, /travelerMenuHighlight/);
   assert.match(entry, /traveler-chip-new-badge/);
   assert.match(css, /Feedback #1: chips wrap/);
-  assert.match(css, /\.booking-mock-traveler-control \{[\s\S]*?flex-wrap:\s*wrap/);
-  assert.match(css, /display:\s*contents/);
+  assert.match(css, /not display:contents/);
+  assert.match(css, /\.booking-mock-traveler-control \.booking-mock-traveler-tags[\s\S]*?flex-wrap:\s*wrap/);
   assert.doesNotMatch(
     css,
-    /\.booking-entry\.booking-entry-mock-simple \.booking-mock-traveler-tags \.traveler-chip[^{]*\{[^}]*text-overflow:\s*ellipsis/,
+    /\.booking-entry\.booking-entry-mock-simple \.booking-mock-traveler-control \.traveler-chip[^{]*\{[^}]*text-overflow:\s*ellipsis/,
   );
 });
 
@@ -61,10 +62,13 @@ test('mock traveler multi-paste does not live-open yellow batch; single name sea
 
 test('Hotel / Car / Flight place pickers use past values + Add new', () => {
   const entry = readFileSync(join(process.cwd(), 'src/components/booking-entry.tsx'), 'utf8');
+  const flight = readFileSync(join(process.cwd(), 'src/components/flight-trip-fields.tsx'), 'utf8');
   assert.match(entry, /mock-entry-hotel-place/);
   assert.match(entry, /mock-entry-car-pickup/);
   assert.match(entry, /mock-entry-car-dropoff/);
-  assert.match(entry, /mock-entry-origin/);
+  // Flight From/To live in FlightTripFields (shared Simple + Expand).
+  assert.match(flight, /mock-entry-origin/);
+  assert.match(flight, /mock-entry-destination/);
   assert.match(entry, /pastHotelPlaceOptions/);
   assert.match(entry, /pastCarLocationOptions/);
   assert.match(entry, /setCarPlaces/);

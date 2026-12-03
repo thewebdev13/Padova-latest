@@ -17,6 +17,11 @@ test('list text keeps markup characters and unicode (no entity encoding)', () =>
   assert.doesNotMatch(shown, /&lt;|&gt;|&amp;|&quot;|&#39;/);
 });
 
+test('list text one-pass decodes legacy stored entities (PDF #9)', () => {
+  assert.equal(listDisplayText('Marriott &amp; Spa &lt;Miami&gt;'), 'Marriott & Spa <Miami>');
+  assert.equal(listDisplayText('already & fine'), 'already & fine');
+});
+
 test('booking short name keeps & < > quotes and accents', () => {
   assert.equal(
     bookingShortName({
@@ -37,14 +42,14 @@ test('booking short name keeps & < > quotes and accents', () => {
 test('Bookings list renders typed text — never pre-escapes for React children', () => {
   const workspace = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
   assert.doesNotMatch(workspace, /escapeListText/);
-  assert.doesNotMatch(workspace, /from ['"]@\/lib\/list-text['"]/);
+  assert.match(workspace, /from ['"]@\/lib\/list-text['"]/);
   assert.doesNotMatch(workspace, /dangerouslySetInnerHTML/);
   // Home Booking cell: plain short name as text child (React escapes once).
   assert.match(
     workspace,
     /booking-home-trip[\s\S]*?\{bookingShortName\(tripView\(b\)\)\}/,
   );
-  assert.match(workspace, /<strong title=\{customer\}>\{customer\}<\/strong>/);
+  assert.match(workspace, /listDisplayText\(customer\)/);
 });
 
 test('status row is one reservation pill plus one follow-up', () => {

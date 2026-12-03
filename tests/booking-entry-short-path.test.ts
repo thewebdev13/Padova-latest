@@ -55,10 +55,11 @@ test('Page Simple is mock one-card (no section nav / Quick start; Type + money +
   assert.match(entry, /Save and go to Bookings/);
   assert.match(entry, /Balance owed \(calculated\)/);
   assert.match(entry, /open_after_save/);
-  assert.match(entry, /'Booked through'/);
+  assert.match(entry, /label="Booked through"/);
   assert.match(entry, /sheetSourceConfirmationLabel/);
-  assert.match(entry, /booking-mock-route-pick/);
-  assert.match(entry, /mock-entry-origin/);
+  assert.match(entry, /booking-mock-route/);
+  const flight = readFileSync(join(process.cwd(), 'src/components/flight-trip-fields.tsx'), 'utf8');
+  assert.match(flight, /mock-entry-origin/);
   assert.match(entry, /Property or city/);
   // Mock Simple order: Route → money row → Booked through (not dates before money).
   assert.match(
@@ -72,7 +73,7 @@ test('Page Simple is mock one-card (no section nav / Quick start; Type + money +
   assert.doesNotMatch(entry, /booking-mock-expand-tabs/);
   assert.match(
     entry,
-    /props\.presentation === 'page' \? BOOKING_ENTRY_DEPTH\.simple : BOOKING_ENTRY_DEPTH\.expand/,
+    /props\.presentation === 'page' \|\| props\.presentation === 'module'[\s\S]*BOOKING_ENTRY_DEPTH\.simple/,
   );
   assert.match(css, /\.booking-entry\.booking-entry-mock-simple/);
   assert.match(css, /\.booking-mock-type-seg/);
@@ -97,7 +98,7 @@ test('Page Simple money matches mock (no Trip Type; How paid always; Expand keep
     /booking-mock-money-row[\s\S]*How paid[\s\S]*Reference[\s\S]*booking-mock-dates-row/,
   );
   assert.match(entry, /booking-mock-traveler-paste/);
-  assert.match(entry, /First and last name/);
+  assert.match(entry, /Type first and last name/);
   assert.match(entry, /Travelers \(Pax\)/);
   assert.match(entry, /booking-mock-people-row/);
   assert.doesNotMatch(entry, /Search or type a new one/);
@@ -111,7 +112,7 @@ test('Page Simple money matches mock (no Trip Type; How paid always; Expand keep
     /booking-mock-money-row[\s\S]*usd\(v\.received\) \? \([\s\S]*How paid/,
   );
   assert.match(entry, /receipt_method: 'Zelle'/);
-  assert.match(entry, /!pageMode \|\| readingPasteFile/);
+  assert.match(entry, /readingPasteFile \? 'Stop reading'/);
 });
 
 test('staff UI has no TEST / SYNTHETIC or yellow PRACTICE banners', () => {
