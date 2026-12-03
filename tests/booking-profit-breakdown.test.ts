@@ -34,6 +34,23 @@ test('Simple footer and Expand wire BookingProfitBreakdown + badges', () => {
   assert.match(entry, /isRevise\s*\?\s*'Select a customer before saving\.'/);
 });
 
+test('Expand Costs shares profit driver fields (Cap1 / Points / GDS)', () => {
+  const expand = readFileSync(
+    join(root, 'src/components/booking-entry-expand-preview.tsx'),
+    'utf8',
+  );
+  const drivers = readFileSync(
+    join(root, 'src/components/booking-profit-driver-fields.tsx'),
+    'utf8',
+  );
+  assert.match(expand, /BookingProfitDriverFields/);
+  assert.match(expand, /expandProfitDrivers/);
+  assert.match(expand, /onOddTravelerName/);
+  assert.match(drivers, /profit_cap1_face_credit/);
+  assert.match(drivers, /profit_points_used/);
+  assert.match(drivers, /profit_gross_commission/);
+});
+
 test('negative profit uses is-loss (red) not green-only ok', () => {
   const entry = readFileSync(join(root, 'src/components/booking-entry.tsx'), 'utf8');
   const css = readFileSync(join(root, 'src/app/globals.css'), 'utf8');

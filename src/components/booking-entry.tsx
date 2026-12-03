@@ -14,6 +14,7 @@ import SearchableSelect from './searchable-select';
 import AirportInput from './airport-input';
 import FlightTripFields, { FlightTripTypeChips } from './flight-trip-fields';
 import BookingProfitBreakdown from './booking-profit-breakdown';
+import BookingProfitDriverFields from './booking-profit-driver-fields';
 import BookingTicketing from './booking-ticketing';
 import PnrInput from './pnr-input';
 import BookingTravelerDetails from './booking-traveler-details';
@@ -591,11 +592,27 @@ export default function BookingEntry(props: Props) {
               ),
             ].filter(Boolean),
           );
-          const toAdd = review
+          const candidates = review
             .map((r) => r.name)
             .filter((n) => !existing.has(n.toLowerCase()));
-          if (toAdd.length) change('new_travelers', [...v.new_travelers, ...toAdd]);
+          // PDF #6: odd / numeric junk must confirm before becoming a pending chip.
+          const good: string[] = [];
+          let odd: string | null = null;
+          for (const n of candidates) {
+            if (!looksLikePersonName(n)) {
+              if (!odd) odd = n;
+              continue;
+            }
+            good.push(n);
+          }
+          if (good.length) change('new_travelers', [...v.new_travelers, ...good]);
           setBatchReview([]);
+          if (odd) {
+            setTravelerAddPrompt({ kind: 'odd_name', name: odd, forceNew: false });
+            setTraveler(odd);
+            setError('');
+            return;
+          }
           setTraveler('');
           setError('');
           return;
@@ -3929,6 +3946,9 @@ export default function BookingEntry(props: Props) {
               onRemovePayment={removeDraftPayment}
               paymentDraftError={paymentDraftError}
               onClearPaymentDraftError={() => setPaymentDraftError('')}
+              onOddTravelerName={(name) =>
+                requestPendingTraveler(name, { forceNew: true })
+              }
               paidBySlot={
                 can('edit_payments') ? (
                   <div
@@ -5443,118 +5463,39 @@ export default function BookingEntry(props: Props) {
                     </div>
                   ) : null}
                   {profitDriverFields.length ? (
-                    <div
-                      className="booking-profit-drivers"
-                      aria-label="Profit drivers for how booked"
-                    >
-                      {profitDriverFields.map((field) => {
-                        const formKey =
-                          field.key === 'credits_rewards_earned'
-                            ? 'profit_credits_rewards_earned'
-                            : field.key === 'price_match_credit'
-                              ? 'profit_price_match_credit'
-                              : field.key === 'amex_points_credits_earned'
-                                ? 'profit_amex_points_credits_earned'
-                                : field.key === 'points_used'
-                                  ? 'profit_points_used'
-                                  : field.key === 'cost_per_point_cents'
-                                    ? 'profit_cost_per_point'
-                                    : field.key === 'taxes_cash'
-                                      ? 'profit_taxes_cash'
-                                      : field.key === 'hotel_commission_amount'
-                                        ? 'profit_hotel_commission_amount'
-                                        : field.key === 'hotel_commission_percent'
-                                          ? 'profit_hotel_commission_percent'
-                                          : field.key === 'airline_gds_commission'
-                                            ? 'profit_airline_gds_commission'
-                                            : field.key === 'gross_commission'
-                                              ? 'profit_gross_commission'
-                                              : field.key === 'our_commission_share_bps'
-                                                ? 'profit_our_commission_share'
-                                                : field.key === 'cap1_face_credit'
-                                                  ? 'profit_cap1_face_credit'
-                                                  : field.key === 'voucher_cost_on_cap1'
-                                                    ? 'profit_voucher_cost_on_cap1'
-                                                    : field.key === 'marriott_extra_10'
-                                                      ? 'profit_marriott_extra_10'
-                                                      : field.key === 'program_credits'
-                                                        ? 'profit_program_credits'
-                                                        : field.key === 'referrer_payout'
-                                                          ? 'profit_referrer_payout'
-                                                          : field.key === 'fees_charged'
-                                                            ? 'additional_charge'
-                                                            : field.key === 'extras'
-                                                              ? 'profit_extras'
-                                                              : `profit_${field.key}`;
-                        const syncHotelCommission =
-                          formKey === 'profit_hotel_commission_amount'
-                            ? (raw: string) => {
-                                change('profit_hotel_commission_amount', raw);
-                              }
-                            : formKey === 'profit_gross_commission'
-                              ? (raw: string) => {
-                                  change('profit_gross_commission', raw);
-                                  change('commission_gross', raw);
-                                }
-                              : null;
-                        const shareDefault =
-                          formKey === 'profit_our_commission_share' &&
-                          !String(v.profit_our_commission_share || '').trim()
-                            ? defaultOurCommissionSharePercent(
-                                parsePnrCreatedBy(v.pnr_created_by),
-                              )
-                            : '';
-                        return (
-                          <Field
-                            key={field.key}
-                            label={`${field.label}${field.required ? '' : ''}`}
-                          >
-                            <input
-                              aria-label={field.label}
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              placeholder={field.hint || (field.required ? 'Required' : 'Optional')}
-                              value={String(v[formKey] ?? shareDefault ?? '')}
-                              onChange={(e) => {
-                                if (syncHotelCommission) syncHotelCommission(e.target.value);
-                                else change(formKey, e.target.value);
-                                if (formKey === 'profit_points_used' || formKey === 'profit_cost_per_point') {
-                                  const pts =
-                                    formKey === 'profit_points_used'
-                                      ? e.target.value
-                                      : String(v.profit_points_used || '');
-                                  const cpp =
-                                    formKey === 'profit_cost_per_point'
-                                      ? e.target.value
-                                      : String(v.profit_cost_per_point || '');
-                                  setComponents((old) => {
-                                    const row = old[0] || {
-                                      type: 'Owned value',
-                                      unit: 'points',
-                                      date: v.booked_on,
-                                      payment_status: 'Paid',
-                                    };
-                                    return [
-                                      {
-                                        ...row,
-                                        type: row.type || 'Owned value',
-                                        unit: 'points',
-                                        quantity: pts,
-                                        quoted_rate: cpp,
-                                        rate_unit: 'cents per point',
-                                        entry_placeholder: !String(pts || '').trim(),
-                                      },
-                                      ...old.slice(1),
-                                    ];
-                                  });
-                                }
-                              }}
-                            />
-                          </Field>
-                        );
-                      })}
-                    </div>
+                    <BookingProfitDriverFields
+                      fields={profitDriverFields}
+                      values={v}
+                      busy={busy}
+                      change={change}
+                      renderField={({ key, label, children }) => (
+                        <Field key={key} label={label}>
+                          {children}
+                        </Field>
+                      )}
+                      onPointsDriversChange={(pts, cpp) => {
+                        setComponents((old) => {
+                          const row = old[0] || {
+                            type: 'Owned value',
+                            unit: 'points',
+                            date: v.booked_on,
+                            payment_status: 'Paid',
+                          };
+                          return [
+                            {
+                              ...row,
+                              type: row.type || 'Owned value',
+                              unit: 'points',
+                              quantity: pts,
+                              quoted_rate: cpp,
+                              rate_unit: 'cents per point',
+                              entry_placeholder: !String(pts || '').trim(),
+                            },
+                            ...old.slice(1),
+                          ];
+                        });
+                      }}
+                    />
                   ) : null}
                   {/* Expand lives only in the header Simple/Expand segs (depth sync). */}
                 </>

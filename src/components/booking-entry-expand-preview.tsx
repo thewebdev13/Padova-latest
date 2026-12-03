@@ -19,8 +19,10 @@ import { howBookedVisibility } from '@/lib/how-booked';
 import type { DraftProfitResult } from '@/lib/profit-by-how-booked';
 import {
   defaultOurCommissionSharePercent,
+  profitDriverFieldsFor,
   resolveProfitFamily,
 } from '@/lib/profit-by-how-booked';
+import { buildProfitComputeOptions } from '@/lib/draft-profit-drivers';
 import { GDS_COMMISSIONABLE_OPTIONS } from '@/lib/gds-commissionable';
 import { HOTEL_PAID_BY_OPTIONS, type HotelPaidBy } from '@/lib/hotel-paid-by';
 import { hotelCommissionEntryTerms } from '@/lib/booking-commission-split';
@@ -44,6 +46,7 @@ import type { BookingPaymentTabRow } from '@/lib/booking-payments-tab';
 import SearchableSelect from './searchable-select';
 import FlightTripFields from './flight-trip-fields';
 import BookingProfitBreakdown from './booking-profit-breakdown';
+import BookingProfitDriverFields from './booking-profit-driver-fields';
 import { flightDisplayRoute, travelerNames } from '@/lib/booking-ux';
 import { looksLikePersonName } from '@/lib/traveler-name-guard';
 
@@ -96,6 +99,8 @@ type Props = {
   onClearPaymentDraftError?: () => void;
   /** G4: Paid by control for Expand payment capture. */
   paidBySlot?: ReactNode;
+  /** PDF #6: odd Expand paste names → parent odd-name confirm (Add anyway). */
+  onOddTravelerName?: (name: string) => void;
 };
 
 /** Entry Expand blank = "—" (not filled yet). Saved/revise unknown stays Incomplete ≠ $0. */
@@ -142,6 +147,7 @@ export default function BookingEntryExpandPreview({
   paymentDraftError = '',
   onClearPaymentDraftError,
   paidBySlot,
+  onOddTravelerName,
 }: Props) {
   const [tab, setTab] = useState<BookingDetailTabId>('payments');
   const dateLabels = travelDateLabels(
@@ -153,6 +159,12 @@ export default function BookingEntryExpandPreview({
   const throughLabel = bookedThroughConfirmationLabel(channelName || undefined);
   const typeConfLabel = bookingTypeConfirmationLabel(product);
   const howVis = howBookedVisibility(howBooked);
+  const expandProfitFamily = resolveProfitFamily({
+    howBooked,
+    methodName: channelName,
+  });
+  const expandProfitOpts = buildProfitComputeOptions(v);
+  const expandProfitDrivers = profitDriverFieldsFor(expandProfitFamily, expandProfitOpts);
   const travelerTags = useMemo(() => {
     const fromIds = Array.isArray(v.traveler_ids) ? v.traveler_ids.length : 0;
     const names = [
@@ -744,6 +756,18 @@ export default function BookingEntryExpandPreview({
                     profiles={sourceProfiles}
                   />
                 ) : null}
+                {/* PDF #2: Expand-only paths need Cap1/Points/GDS driver boxes (same as Simple). */}
+                {expandProfitDrivers.length ? (
+                  <div className="booking-how-followup" style={{ marginTop: 10 }}>
+                    <span className="booking-how-followup-label">Profit drivers</span>
+                    <BookingProfitDriverFields
+                      fields={expandProfitDrivers}
+                      values={v}
+                      busy={busy}
+                      change={change}
+                    />
+                  </div>
+                ) : null}
                 {howVis.showOutsideSeller ? (
                   <div className="booking-how-followup">
                     {onPurchasedFromChange ? (
@@ -987,18 +1011,27 @@ export default function BookingEntryExpandPreview({
                     n.toLowerCase(),
                   ),
                 );
-                // PDF #6: only chip names that look like people; leave odd junk in the paste box.
-                const toAdd = names.filter(
-                  (n) => !existing.has(n.toLowerCase()) && looksLikePersonName(n),
-                );
-                const leftover = names.filter((n) => !looksLikePersonName(n));
+                const toAdd: string[] = [];
+                let odd: string | null = null;
+                for (const n of names) {
+                  if (existing.has(n.toLowerCase())) continue;
+                  if (!looksLikePersonName(n)) {
+                    if (!odd) odd = n;
+                    continue;
+                  }
+                  toAdd.push(n);
+                  existing.add(n.toLowerCase());
+                }
                 if (toAdd.length) {
                   change('new_travelers', [
                     ...(Array.isArray(v.new_travelers) ? v.new_travelers : []),
                     ...toAdd,
                   ]);
                 }
+                // PDF #6: odd names need Add anyway (parent prompt) — keep remainder in paste.
+                const leftover = names.filter((n) => !looksLikePersonName(n));
                 change('traveler_paste', leftover.join(', '));
+                if (odd && onOddTravelerName) onOddTravelerName(odd);
               }}
             />
           ) : null}
