@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+test('Money came in matches mock card: Amount · From · Method · Reference + leftover', () => {
+  const form = readFileSync(join(process.cwd(), 'src/components/money-came-in.tsx'), 'utf8');
+  const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8');
+  assert.match(form, /money-came-in-title/);
+  assert.match(form, /money-came-in-fields/);
+  assert.match(form, /aria-label="Amount"/);
+  assert.match(form, /SearchableSelect/);
+  assert.match(form, /id="mci-from"/);
+  assert.match(form, /Name or account, e\.g\. Lonely Cat/);
+  assert.match(form, /Search the directory/);
+  assert.doesNotMatch(form, /Do not invent a payer/);
+  assert.doesNotMatch(form, /<select[\s\S]*aria-label="From"/);
+  assert.match(form, /aria-label="Method"/);
+  assert.match(form, /aria-label="Reference"/);
+  assert.match(form, /Tick the bookings this money covers, oldest first/);
+  assert.match(form, /Left over:/);
+  assert.match(form, /goes to customer credit/);
+  assert.match(form, /amountCents == null[\s\S]*Incomplete/);
+  assert.match(form, /Unknown ≠ \$0/);
+  assert.match(form, /busy \? 'Saving…' : 'Save'/);
+  assert.doesNotMatch(form, /Never invents a sale/);
+  assert.match(form, /money-came-in-card-fees/);
+  assert.match(css, /\.money-came-in-fields/);
+  assert.match(css, /flex: 1 1 150px/);
+});

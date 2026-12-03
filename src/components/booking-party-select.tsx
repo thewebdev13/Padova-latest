@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import SearchableSelect from './searchable-select';
+import { ENTRY_SEARCH_DEBOUNCE_MS } from '@/lib/entry-search';
 
 type R = Record<string, any>;
 
@@ -19,7 +20,9 @@ export default function BookingPartySelect({
   allowedIds,
   createDefaults,
   onChange,
+  onSelectParty,
   onCreate,
+  compactCreate = false,
 }: {
   id: string;
   label: string;
@@ -30,12 +33,16 @@ export default function BookingPartySelect({
   /** Prefill optional contact fields when opening Add (e.g. intake paste). */
   createDefaults?: PartyCreateExtras;
   onChange: (v: string) => void;
+  /** Select existing → parent autofills known phone/email (never invents). */
+  onSelectParty?: (party: R | null) => void;
   onCreate?: (
     name: string,
     key: string,
     kind?: 'person' | 'company',
     extras?: PartyCreateExtras,
   ) => Promise<R>;
+  /** Mock Simple people row — keep New customer card in-column (no layout blowout). */
+  compactCreate?: boolean;
 }) {
   const [query, setQuery] = useState(''),
     [rows, setRows] = useState<R[]>(initial.slice(0, 30));
@@ -85,6 +92,7 @@ export default function BookingPartySelect({
     );
     if (exact.length === 1) {
       onChange(exact[0].id);
+      onSelectParty?.(exact[0]);
       setAdding(false);
       setQuery('');
       resetContactFields();
@@ -114,6 +122,7 @@ export default function BookingPartySelect({
       const row = await onCreate(name, creation.current!.key, kind, extras);
       setRows((old) => [...old, row]);
       onChange(row.id);
+      onSelectParty?.(row);
       setQuery('');
       resetContactFields();
       setAdding(false);
@@ -189,7 +198,7 @@ export default function BookingPartySelect({
             setLookupFailed(true);
           }
         });
-    }, 180);
+    }, ENTRY_SEARCH_DEBOUNCE_MS);
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -197,6 +206,17 @@ export default function BookingPartySelect({
   }, [query, role, allowedIds?.join(','), adding]);
   const selected = initial.find((r) => r.id === value) || rows.find((r) => r.id === value),
     all = selected ? [selected, ...rows.filter((r) => r.id !== value)] : rows;
+  const pickExisting = (id: string) => {
+    onChange(id);
+    if (!id) {
+      onSelectParty?.(null);
+      return;
+    }
+    const party =
+      initial.find((r) => r.id === id) || rows.find((r) => r.id === id) || selected || null;
+    onSelectParty?.(party);
+    setQuery('');
+  };
   return (
     <>
       {!adding && (
@@ -204,14 +224,15 @@ export default function BookingPartySelect({
           id={id}
           label={label}
           value={value}
-          options={all.map((r) => ({ value: r.id, label: r.name }))}
-          onChange={(id) => {
-            onChange(id);
-            if (id) setQuery('');
-          }}
+          options={all.map((r) => ({
+            value: r.id,
+            label: r.name,
+            detail: [r.phone, r.email].filter(Boolean).join(' · ') || undefined,
+          }))}
+          onChange={pickExisting}
           onSearch={(q) => {
+            // Debounced fetch owns `searching` — do not flip spinner on every letter.
             setQuery(q);
-            setSearching(!!q.trim());
             setLookupFailed(false);
           }}
           hideCount
@@ -234,12 +255,16 @@ export default function BookingPartySelect({
           }
           addLabel={(name) => (name ? `Add “${name}”` : `Add ${roleLabel}`)}
           addDisabled={creating}
-          emptyLabel={`No matching ${roleLabel}`}
+          emptyLabel={
+            searching ? `Searching ${roleLabel}…` : `No matching ${roleLabel}`
+          }
         />
       )}
       {adding && (
         <div
-          className="inline-add-panel"
+          className={
+            compactCreate ? 'inline-add-panel is-compact' : 'inline-add-panel'
+          }
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
               e.preventDefault();

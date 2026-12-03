@@ -10,6 +10,7 @@ export default function RolesInput({
   heading,
   help,
   showLockedChips = true,
+  allowCustom = true,
 }: {
   value: unknown;
   onChange: (roles: string[]) => void;
@@ -21,6 +22,8 @@ export default function RolesInput({
   help?: string;
   /** When false, locked roles stay in data but are not rendered again. */
   showLockedChips?: boolean;
+  /** Show the optional custom-role entry. Off for short Add person. */
+  allowCustom?: boolean;
 }) {
   const [custom, setCustom] = useState('');
   const selected = parseList(value);
@@ -73,28 +76,30 @@ export default function RolesInput({
           );
         })}
       </div>
-      <details className="optional-section">
-        <summary>+ Other role</summary>
-        <div className="inline-entry">
-          <input
-            aria-label="Other role"
-            placeholder="Other role (optional)"
-            value={custom}
-            onChange={(e) => setCustom(e.target.value)}
-          />
-          <button
-            type="button"
-            className="btn small"
-            disabled={!custom.trim()}
-            onClick={() => {
-              setRoles(parseList([...selected, ...parseList(custom)]));
-              setCustom('');
-            }}
-          >
-            Add role
-          </button>
-        </div>
-      </details>
+      {allowCustom ? (
+        <details className="optional-section">
+          <summary>+ Other role</summary>
+          <div className="inline-entry">
+            <input
+              aria-label="Other role"
+              placeholder="Other role (optional)"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn small"
+              disabled={!custom.trim()}
+              onClick={() => {
+                setRoles(parseList([...selected, ...parseList(custom)]));
+                setCustom('');
+              }}
+            >
+              Add role
+            </button>
+          </div>
+        </details>
+      ) : null}
       {help ? <small>{help}</small> : null}
     </div>
   );

@@ -30,10 +30,49 @@ test('transactions slug maps to Bookings page', () => {
   assert.equal(isWorkspaceSlug('nope'), false);
 });
 
-test('Plan home is Bookings (transactions slug)', () => {
-  assert.equal(WORKSPACE_HOME_PAGE, 'Bookings');
-  assert.equal(workspacePath(WORKSPACE_HOME_PAGE), '/w/transactions');
-  assert.equal(workspacePathToPage('/w'), 'Bookings');
+test('New booking opens a module; slug stays new-booking', () => {
+  assert.equal(workspacePageToSlug('New booking'), 'new-booking');
+  assert.equal(workspaceSlugToPage('new-booking'), 'New booking');
+  assert.equal(workspacePath('New booking'), '/w/new-booking');
+  assert.equal(isWorkspaceSlug('new-booking'), true);
+  const workspace = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
+  assert.match(workspace, /presentation="module"/);
+  assert.match(workspace, /go\('New booking'\)/);
+  assert.match(workspace, /opens a module/);
+  // Owner: New booking is not a sidebar item — CTA on Bookings list only.
+  assert.match(workspace, /New booking CTA lives on Bookings list only/);
+  assert.match(workspace, /\['Dashboard', LayoutDashboard\],\s*\['Bookings', Plane\]/);
+  assert.doesNotMatch(workspace, /'Bookings',\s*'New booking',\s*'Dashboard'/);
+  // New booking / Edit still highlight Bookings in the sidebar.
+  assert.match(workspace, /sidebarPageIsActive/);
+  assert.match(
+    readFileSync(join(process.cwd(), 'src/lib/sidebar-nav.ts'), 'utf8'),
+    /page === 'New booking' \|\| Boolean\(opts\?\.bookingRevise\)/,
+  );
+  const entry = readFileSync(join(process.cwd(), 'src/components/booking-entry.tsx'), 'utf8');
+  assert.match(entry, /presentation\?: 'modal' \| 'page' \| 'module'/);
+  assert.match(entry, /booking-entry-module-backdrop/);
+});
+
+test('Edit booking stays on #booking= as page mode (no revise popup)', () => {
+  const workspace = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
+  assert.match(workspace, /setBookingRevise/);
+  assert.match(workspace, /booking-revise-route/);
+  assert.match(workspace, /Edit booking stays on #booking=/);
+  assert.match(workspace, /kind === 'revise'/);
+  assert.match(workspace, /buildBookingReviseEntryDefaults/);
+  // Revise must not fall through to generic setModal for the main edit path.
+  assert.match(workspace, /void openRecord\('booking', bookingId\)/);
+  const form = readFileSync(join(process.cwd(), 'src/components/command-form.tsx'), 'utf8');
+  assert.match(form, /presentation\?: 'modal' \| 'page'/);
+  assert.match(form, /config\.kind === 'revise' && props\.presentation === 'page'/);
+  assert.match(form, /Edit booking/);
+});
+
+test('Owner home is Dashboard', () => {
+  assert.equal(WORKSPACE_HOME_PAGE, 'Dashboard');
+  assert.equal(workspacePath(WORKSPACE_HOME_PAGE), '/w/dashboard');
+  assert.equal(workspacePathToPage('/w'), 'Dashboard');
 });
 
 test('path routes map both ways', () => {
@@ -41,7 +80,7 @@ test('path routes map both ways', () => {
   assert.equal(workspacePath('Dashboard'), '/w/dashboard');
   assert.equal(workspacePathToPage('/w/transactions'), 'Bookings');
   assert.equal(workspacePathToPage('/w/transactions/'), 'Bookings');
-  assert.equal(workspacePathToPage('/w'), 'Bookings');
+  assert.equal(workspacePathToPage('/w'), 'Dashboard');
   assert.equal(workspacePathToPage('/partnerships/connect'), null);
   assert.equal(workspacePathToPage('/api/state'), null);
 });
@@ -59,7 +98,7 @@ test('readWorkspaceLocation prefers path over legacy hash page', () => {
   });
   assert.deepEqual(readWorkspaceLocation('/', ''), {
     reset: false,
-    page: 'Bookings',
+    page: 'Dashboard',
     fromLegacyHash: false,
   });
 });
@@ -73,7 +112,7 @@ test('password reset hash is preserved and not confused with section', () => {
   });
   assert.deepEqual(readWorkspaceLocation('/', '#reset=abc'), {
     reset: true,
-    page: 'Bookings',
+    page: 'Dashboard',
     fromLegacyHash: false,
   });
 });
@@ -225,6 +264,12 @@ test('Plan To-do slug; legacy tasks opens To-do', () => {
   assert.equal(workspacePath('To-do'), '/w/todo');
 });
 
+test('Unresolved register slug (daily work queue)', () => {
+  assert.equal(workspacePageToSlug('Unresolved'), 'unresolved');
+  assert.equal(workspaceSlugToPage('unresolved'), 'Unresolved');
+  assert.equal(workspacePath('Unresolved'), '/w/unresolved');
+});
+
 test('Directory list rows offer person Copy link', () => {
   const src = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
   assert.match(
@@ -235,8 +280,10 @@ test('Directory list rows offer person Copy link', () => {
   assert.match(css, /\.directory-actions/);
 });
 
-test('Drafts list cards offer draft Copy link', () => {
+test('Drafts filter table offers draft Copy link', () => {
   const src = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
+  assert.match(src, /showDraftsFilter/);
+  assert.match(src, /data-draft-table="bookings"/);
   assert.match(
     src,
     /intake-draft-copy-link[\s\S]*workspaceRecordUrl\('draft', draft\.id\)[\s\S]*copyWorkspacePath/,

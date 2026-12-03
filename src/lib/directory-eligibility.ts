@@ -1,5 +1,6 @@
 import type { Row, SQL } from './db';
 import { eligibleProfileContact } from './booking-ux';
+import { rolesWithTraveler } from './same-person-traveler';
 
 export const directoryRoles = [
   'customer',
@@ -50,6 +51,24 @@ export async function requirePartyRole(tx: SQL, id: string, role: DirectoryRole)
   const p = (await tx.query('SELECT * FROM parties WHERE id=$1', [id])).rows[0];
   if (!p || !eligibleParty(p, role)) throw new Error(`Selected party is not eligible as ${role}`);
   return p;
+}
+
+/**
+ * Plan: one person, many roles. Staff picked this person as a traveler — add the
+ * traveler role instead of rejecting (which pushed desks to create a duplicate).
+ */
+export async function ensurePartyHasTravelerRole(tx: SQL, personId: string) {
+  const p = (await tx.query('SELECT * FROM parties WHERE id=$1 FOR UPDATE', [personId])).rows[0];
+  if (!p || p.archived_at || p.details?.traveler_review_only)
+    throw new Error('Selected party is not eligible as traveler');
+  if (p.kind !== 'person') throw new Error('Booking traveler must be a person');
+  const roles = Array.isArray(p.roles) ? p.roles : [];
+  if (roles.includes('traveler')) return p;
+  const next = rolesWithTraveler(roles);
+  const updated = (
+    await tx.query('UPDATE parties SET roles=$2 WHERE id=$1 RETURNING *', [personId, next])
+  ).rows[0];
+  return updated;
 }
 export function accountSupports(a: Row, method: string): boolean {
   const methods =

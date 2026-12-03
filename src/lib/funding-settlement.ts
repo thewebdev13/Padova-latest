@@ -107,3 +107,131 @@ export function fundingSettlementSummary(s: FundingSettlement): string {
   if (s.paid_to) parts.push(s.paid_to);
   return parts.join(' · ');
 }
+
+/**
+ * Mock Costs “Paying the seller”: seed supplier `payment` when a seller is owed.
+ * Never invents amount — only prefill when remaining cents are known and > 0.
+ */
+export function fundingSellerPayPaymentDefaults(input: {
+  settlement: FundingSettlement;
+  seller_id?: string | null;
+  booking_id: string;
+  obligation_remaining_cents?: unknown;
+}): {
+  direction: 'supplier';
+  party_id: string;
+  booking_id: string;
+  amount?: string;
+} | null {
+  const sellerId = String(input.seller_id || '').trim();
+  if (!sellerId) return null;
+  if (input.settlement.status === 'Paid') return null;
+  const remaining = asCents(input.obligation_remaining_cents);
+  const defaults: {
+    direction: 'supplier';
+    party_id: string;
+    booking_id: string;
+    amount?: string;
+  } = {
+    direction: 'supplier',
+    party_id: sellerId,
+    booking_id: String(input.booking_id),
+  };
+  if (remaining != null && remaining > 0) {
+    defaults.amount = (remaining / 100).toFixed(2);
+  }
+  return defaults;
+}
+
+/** Known unpaid remainder for display (null = Unknown ≠ invent $0). */
+export function fundingSellerPayRemainingCents(
+  obligation_remaining_cents?: unknown,
+): number | null {
+  const remaining = asCents(obligation_remaining_cents);
+  if (remaining == null) return null;
+  return remaining > 0 ? remaining : 0;
+}
+
+export type FundingSellerPayDetailItem = {
+  id: string;
+  label: string;
+  value: string;
+  incomplete?: boolean;
+};
+
+/**
+ * Mock Paying the seller detail fields: Amount · Date paid · How · Reference.
+ * Uses posted settlement evidence only — blank stays Incomplete (never invent).
+ */
+export function fundingSellerPayDetailItems(input: {
+  settlement: FundingSettlement;
+  /** Cents still owed when Unpaid (null = Unknown). */
+  obligation_remaining_cents?: unknown;
+  /** Cents already settled onto the obligation (null = Unknown). */
+  paid_amount_cents?: unknown;
+  paid_method?: unknown;
+  paid_reference?: unknown;
+  formatMoney: (cents: number) => string;
+  formatDate: (isoDay: string) => string;
+}): FundingSellerPayDetailItem[] {
+  const status = input.settlement.status;
+  const remaining = asCents(input.obligation_remaining_cents);
+  const paidAmount = asCents(input.paid_amount_cents);
+  const method = String(input.paid_method || '').trim();
+  const reference = String(input.paid_reference || '').trim();
+  const paidOn = input.settlement.paid_on;
+
+  let amountValue: string;
+  let amountIncomplete = false;
+  if (status === 'Paid') {
+    if (paidAmount != null && paidAmount > 0) amountValue = input.formatMoney(paidAmount);
+    else if (paidAmount === 0) amountValue = input.formatMoney(0);
+    else {
+      amountValue = 'Incomplete';
+      amountIncomplete = true;
+    }
+  } else if (status === 'Unpaid') {
+    if (remaining != null) amountValue = input.formatMoney(remaining);
+    else {
+      amountValue = 'Incomplete';
+      amountIncomplete = true;
+    }
+  } else {
+    amountValue = 'Incomplete';
+    amountIncomplete = true;
+  }
+
+  const dateValue =
+    status === 'Paid'
+      ? paidOn
+        ? input.formatDate(paidOn)
+        : 'Incomplete'
+      : status === 'Unpaid'
+        ? 'Not yet paid'
+        : 'Incomplete';
+  const dateIncomplete = status === 'Paid' ? !paidOn : status === 'Incomplete';
+
+  const howValue =
+    status === 'Paid'
+      ? method || 'Incomplete'
+      : status === 'Unpaid'
+        ? '—'
+        : 'Incomplete';
+  const howIncomplete = status === 'Paid' ? !method : status === 'Incomplete';
+
+  const refValue =
+    status === 'Paid'
+      ? reference || '—'
+      : status === 'Unpaid'
+        ? '—'
+        : 'Incomplete';
+  // Reference optional when Paid — blank is — not Incomplete.
+  const refIncomplete = status === 'Incomplete';
+
+  return [
+    { id: 'amount', label: 'Amount', value: amountValue, incomplete: amountIncomplete },
+    { id: 'date_paid', label: 'Date paid', value: dateValue, incomplete: dateIncomplete },
+    { id: 'how', label: 'How', value: howValue, incomplete: howIncomplete },
+    { id: 'reference', label: 'Reference', value: refValue, incomplete: refIncomplete },
+  ];
+}

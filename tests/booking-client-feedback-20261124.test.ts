@@ -42,8 +42,8 @@ test('2. Traveler details prioritize legal name; display name optional', () => {
 });
 
 test('3. Inline party create skips full workspace refresh (fast customer save)', () => {
-  assert.match(workspace, /kind !== 'party'\) await refresh/);
-  assert.match(workspace, /skip full \/api\/state wait|Party create merges/i);
+  assert.match(workspace, /kind !== 'party' && kind !== 'edit_party'\) await refresh/);
+  assert.match(workspace, /skip full \/api\/state wait|Party create merges|merge locally/i);
 });
 
 test('4. Points booking exposes type, cost/pt, taxes, tax card, email, Amex 100k−35%=65k', () => {

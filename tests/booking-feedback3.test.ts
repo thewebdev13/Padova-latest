@@ -12,6 +12,7 @@ import {
   calendarEntryMatchesSearch,
   calendarEntryVisibleWithCancelled,
   calendarLanes,
+  filterCalendarRowsForRange,
   tripTitle,
 } from '../src/lib/travel-presentation';
 import { readFileSync } from 'node:fs';
@@ -138,6 +139,60 @@ test('calendar spans source components, keeps cancellations and never invents pa
   assert.equal(lanes[0].end, 5);
   assert.equal(calendarEntries(bookings, parts, 'Car').length, 1);
   assert.equal(tripTitle({ summary: 'Hotel · Miami · 2026-11-04 – 2026-11-07' }), 'Hotel · Miami');
+  const ranged = filterCalendarRowsForRange(bookings, parts, '2026-11-02', '2026-11-08');
+  assert.equal(ranged.bookings.length, 1);
+  assert.equal(ranged.components.length, 1);
+  assert.equal(ranged.components[0].product, 'Hotel');
+  const far = filterCalendarRowsForRange(bookings, parts, '2027-01-01', '2027-01-07');
+  assert.equal(far.bookings.length, 0);
+  assert.equal(far.components.length, 0);
+});
+
+test('Calendar: round-trip Flight without components paints endpoints only (not every day)', () => {
+  const bookings = [
+    {
+      id: 'flt-rt',
+      code: 'ABC123',
+      product: 'Flight',
+      customer: 'Test',
+      travelers: 'Ada',
+      summary: 'JFK–MIA',
+      travel_start: '2026-10-05',
+      travel_end: '2026-11-20',
+      itinerary: { route: 'JFK–MIA' },
+    },
+  ];
+  const entries = calendarEntries(bookings, [], 'All');
+  assert.equal(entries.length, 2);
+  assert.deepEqual(
+    entries.map((e) => e.travel_start).sort(),
+    ['2026-10-05', '2026-11-20'],
+  );
+  assert.ok(entries.every((e) => e.travel_start === e.travel_end));
+  // Mid-trip week must not show the flight as a continuous bar.
+  const midWeek = [
+    '2026-10-20',
+    '2026-10-21',
+    '2026-10-22',
+    '2026-10-23',
+    '2026-10-24',
+    '2026-10-25',
+    '2026-10-26',
+  ];
+  assert.equal(calendarLanes(entries, midWeek).length, 0);
+  const outWeek = [
+    '2026-10-05',
+    '2026-10-06',
+    '2026-10-07',
+    '2026-10-08',
+    '2026-10-09',
+    '2026-10-10',
+    '2026-10-11',
+  ];
+  const outLanes = calendarLanes(entries, outWeek);
+  assert.equal(outLanes.length, 1);
+  assert.equal(outLanes[0].start, 0);
+  assert.equal(outLanes[0].end, 0);
 });
 
 test('Plan one short booking name — product · place; blank route does not invent', () => {
@@ -155,9 +210,18 @@ test('Plan one short booking name — product · place; blank route does not inv
   );
   assert.equal(bookingShortName({}), 'Booking');
   const src = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
-  assert.match(src, /Traveling today[\s\S]*bookingShortName\(tripView\(b\)\)/);
-  assert.match(src, /Upcoming bookings[\s\S]*bookingShortName\(tripView\(b\)\)/);
+  assert.match(src, /title="Travel"/);
+  assert.match(src, /bookingShortName\(tripView\(b\)\)/);
   assert.match(src, /label: `\$\{b\.code\} · \$\{bookingShortName\(tripView\(b\)\)\}`/);
+  // Mock home Bookings row: one short name only (no product · bookingShortName double).
+  assert.match(
+    src,
+    /booking-table-home[\s\S]*Icon name=\{b\.product\} \/> \{bookingShortName\(tripView\(b\)\)\}/,
+  );
+  assert.doesNotMatch(
+    src,
+    /booking-table-home[\s\S]*\{b\.product \|\| '—'\}[\s\S]*\{bookingShortName\(tripView\(b\)\)\}/,
+  );
 });
 
 test('Calendar Copy link uses shareable booking path; blank id never invents', () => {

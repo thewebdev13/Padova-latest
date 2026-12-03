@@ -21,7 +21,10 @@ import {
   suggestPaymentCardFees,
   isCardPaymentMethod,
   normalizeCardFeeSettings,
+  paidNowCardFeeFieldTexts,
 } from '../src/lib/card-fees';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 test('card fee math uses integer cents with half-up percent', () => {
   assert.equal(customerCardFeeCents(10000, 290), 290);
@@ -38,6 +41,26 @@ test('card fee math uses integer cents with half-up percent', () => {
     customer_card_fee: 290,
     padova_card_cost: 300,
   });
+  assert.equal(paidNowCardFeeFieldTexts('100.00', 'Zelle'), null);
+  assert.equal(paidNowCardFeeFieldTexts('', 'Card'), null);
+  assert.deepEqual(paidNowCardFeeFieldTexts('100.00', 'Card'), {
+    customer_card_fee: '2.90',
+    padova_card_cost: '3.00',
+  });
+});
+
+test('Paid now Card fee on booking entry posts separate payment fee fields', () => {
+  const entry = readFileSync(join(process.cwd(), 'src/components/booking-entry.tsx'), 'utf8');
+  assert.match(entry, /paidNowCardFeeFieldTexts/);
+  assert.match(entry, /receipt_customer_card_fee/);
+  assert.match(entry, /receipt_padova_card_cost/);
+  assert.match(entry, /customer_card_fee, padova_card_cost/);
+  assert.match(entry, /Card fee posts as a separate booking charge/);
+  const finance = readFileSync(join(process.cwd(), 'src/lib/finance.ts'), 'utf8');
+  assert.match(
+    finance,
+    /customerPaymentSchema[\s\S]{0,900}customer_card_fee: money\.default\(0\)[\s\S]{0,240}padova_card_cost: money\.default\(0\)/,
+  );
 });
 
 test('normalizeCardFeeSettings accepts pg bigint strings (QA crash regression)', () => {

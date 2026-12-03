@@ -29,14 +29,14 @@ export const BOOKING_CHANNELS = [
 ];
 /** Plan customer methods: card, Zelle, check, wire, cash, PayPal (+ ACH/Bank). List can grow. */
 export const PAYMENT_METHODS = [
-  'ACH',
-  'Zelle',
   'Card',
+  'Zelle',
   'Check',
   'Wire',
-  'Bank',
   'Cash',
   'PayPal',
+  'ACH',
+  'Bank',
 ];
 
 /** Plan: payment methods are a list the owner can extend — Other… for a new name. */

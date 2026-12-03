@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   assetMatchesCap1ProfileFilter,
+  cap1CreditHolderLabel,
   cap1ProfileBalanceLabel,
   creditLedgerStatus,
   isCreditVoided,
@@ -146,7 +147,7 @@ after(async () => {
   await db.close();
 });
 
-async function seedBookingWithProfile() {
+async function seedBookingWithProfile(opts?: { withHolder?: boolean }) {
   const customer = await execute(db, owner, {
     id: randomUUID(),
     kind: 'party',
@@ -161,6 +162,13 @@ async function seedBookingWithProfile() {
     await db.query("SELECT id FROM booking_source_methods WHERE name='Capital One Travel'")
   ).rows[0];
   assert.ok(method?.id, 'Capital One Travel method seeded');
+  const holder = opts?.withHolder
+    ? await execute(db, owner, {
+        id: randomUUID(),
+        kind: 'party',
+        data: { kind: 'person', name: 'Cap1 Account Owner', roles: ['customer'] },
+      })
+    : null;
   const profile = await execute(db, owner, {
     id: randomUUID(),
     kind: 'booking_source_profile',
@@ -169,6 +177,7 @@ async function seedBookingWithProfile() {
       source_method_id: method.id,
       provider: 'Capital One',
       status: 'Active',
+      ...(holder ? { holder_id: holder.id } : {}),
     },
   });
   const booking = await execute(db, owner, {
@@ -186,7 +195,7 @@ async function seedBookingWithProfile() {
       sale: 79060,
     },
   });
-  return { booking, profile, method };
+  return { booking, profile, method, holder, customer, supplier };
 }
 
 test('acquire_asset Cap1 credit requires profile and links source_profile_assets', async () => {
@@ -313,4 +322,170 @@ test('void_credit zeros remaining Cap1 face and reverses earned credit', async (
       }),
     /already voided/i,
   );
+});
+
+test('cap1CreditHolderLabel prefers party then Cap1 profile', () => {
+  assert.equal(
+    cap1CreditHolderLabel({ holderName: 'Cap1 Account Owner', profileName: 'Profile A' }),
+    'Cap1 Account Owner',
+  );
+  assert.equal(
+    cap1CreditHolderLabel({ holderName: '—', profileName: 'Profile A' }),
+    'Cap1 profile · Profile A',
+  );
+  assert.equal(cap1CreditHolderLabel({ holderName: '', profileName: 'Profile A' }), 'Cap1 profile · Profile A');
+  assert.equal(cap1CreditHolderLabel({ holderName: '', profileName: '' }), '');
+});
+
+test('benefit Cap1 credit copies profile holder_id and keeps source booking', async () => {
+  const { booking, profile, holder } = await seedBookingWithProfile({ withHolder: true });
+  assert.ok(holder?.id);
+  const credit = await execute(db, owner, {
+    id: randomUUID(),
+    kind: 'benefit',
+    data: {
+      booking_id: booking.id,
+      name: 'PM credit with holder',
+      amount: 19792,
+      date,
+      profile_id: profile.id,
+    },
+  });
+  const asset = await one(db, 'SELECT holder_id, source_booking_id FROM assets WHERE id=$1', [
+    credit.id,
+  ]);
+  assert.equal(asset.holder_id, holder.id);
+  assert.equal(asset.source_booking_id, booking.id);
+  const link = await one(
+    db,
+    'SELECT profile_id FROM source_profile_assets WHERE asset_id=$1',
+    [credit.id],
+  );
+  assert.equal(link.profile_id, profile.id);
+});
+
+test('acquire_asset Cap1 credit copies profile holder_id when blank', async () => {
+  const method = (
+    await db.query("SELECT id FROM booking_source_methods WHERE name='Capital One Travel'")
+  ).rows[0];
+  assert.ok(method?.id);
+  const ownerParty = await execute(db, owner, {
+    id: randomUUID(),
+    kind: 'party',
+    data: { kind: 'person', name: 'Buy Profile Owner', roles: ['customer'] },
+  });
+  const profile = await execute(db, owner, {
+    id: randomUUID(),
+    kind: 'booking_source_profile',
+    data: {
+      name: 'Cap1 Buy Holder Profile',
+      source_method_id: method.id,
+      provider: 'Capital One',
+      status: 'Active',
+      holder_id: ownerParty.id,
+    },
+  });
+  const asset = await execute(db, owner, {
+    id: randomUUID(),
+    kind: 'acquire_asset',
+    data: {
+      name: 'Bought Cap1 with holder',
+      kind: 'Capital One credit',
+      issuer: 'Capital One',
+      quantity: 15000,
+      cost: 10000,
+      date,
+      ownership: 'Padova',
+      profile_id: profile.id,
+    },
+  });
+  const row = await one(db, 'SELECT holder_id FROM assets WHERE id=$1', [asset.id]);
+  assert.equal(row.holder_id, ownerParty.id);
+});
+
+test('Cap1 credit from booking A spends on booking B at face; profile balance drops', async () => {
+  // Plan QA: spending a credit on a second booking (face as cost; no duplicate earned income).
+  // Same Cap1 account profile required on the spend booking.
+  const { booking: source, profile, method, customer } = await seedBookingWithProfile();
+  const credit = await execute(db, owner, {
+    id: randomUUID(),
+    kind: 'benefit',
+    data: {
+      booking_id: source.id,
+      name: 'PM credit for reuse',
+      amount: 19792,
+      date,
+      profile_id: profile.id,
+    },
+  });
+  const before = profileCreditBalanceCents(
+    [{ profile_id: profile.id, asset_id: credit.id }],
+    [{ id: credit.id, kind: 'Capital One credit', balance: 19792 }],
+    profile.id,
+  );
+  assert.equal(before.balance_cents, 19792);
+  const second = await execute(db, owner, {
+    id: randomUUID(),
+    kind: 'booking',
+    data: {
+      customer_id: customer.id,
+      product: 'Flight',
+      channel: 'Capital One',
+      summary: 'Second booking uses Cap1 credit',
+      booked_on: date,
+      travel_start: '2026-12-10',
+      travel_end: '2026-12-15',
+      sale: 50000,
+      travel_components_input: [
+        {
+          product: 'Flight',
+          summary: 'Second booking uses Cap1 credit',
+          travel_start: '2026-12-10',
+          travel_end: '2026-12-15',
+          details: { end_date_known: true, trip_type: 'Round Trip' },
+        },
+      ],
+      operational: {
+        version: 1,
+        trip_type: 'Round Trip',
+        sale_known: true,
+        source_method_id: method.id,
+        source_profile_id: profile.id,
+        components: [],
+      },
+    },
+  });
+  await execute(db, owner, {
+    id: randomUUID(),
+    kind: 'fund',
+    data: {
+      booking_id: second.id,
+      kind: 'Capital One credit',
+      asset_id: credit.id,
+      face_amount: 19792,
+      date,
+    },
+  });
+  const bal = await one(db, 'SELECT balance FROM asset_balances WHERE id=$1', [credit.id]);
+  assert.equal(Number(bal.balance), 0);
+  const after = profileCreditBalanceCents(
+    [{ profile_id: profile.id, asset_id: credit.id }],
+    [{ id: credit.id, kind: 'Capital One credit', balance: Number(bal.balance) }],
+    profile.id,
+  );
+  assert.equal(after.balance_cents, 0);
+  const funding = await one(
+    db,
+    'SELECT cost, face_amount FROM funding_components WHERE booking_id=$1 AND asset_id=$2',
+    [second.id, credit.id],
+  );
+  assert.equal(Number(funding.face_amount), 19792);
+  assert.equal(Number(funding.cost), 19792);
+  const earned = await one(
+    db,
+    `SELECT count(*)::int AS n FROM profit_movements
+     WHERE kind='earned_credit' AND booking_id=$1`,
+    [second.id],
+  );
+  assert.equal(Number(earned.n), 0);
 });

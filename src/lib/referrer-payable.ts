@@ -65,11 +65,38 @@ export function referralHoldForPayableWhen(input: {
     return 'Customer payment pending';
   if (rule === 'After commission confirmed' && !input.commissionConfirmed)
     return 'Commission not confirmed yet';
-  if (
-    rule === 'After commission received' &&
-    (input.commissionIncomplete ||
-      Number(input.expectedCommission) > Number(input.receivedCommission))
-  )
-    return 'Commission receipt pending';
+  if (rule === 'After commission received') {
+    const expected = Number(input.expectedCommission);
+    const received = Number(input.receivedCommission);
+    const covered =
+      input.commissionConfirmed &&
+      !input.commissionIncomplete &&
+      received > 0 &&
+      received >= expected;
+    if (!covered) return 'Commission receipt pending';
+  }
   return '';
+}
+
+/**
+ * A deal that is payable only after commission is received must not display
+ * payable or paid until that receipt exists. Deals without that gate are unchanged.
+ */
+export function referralGateBlocksPayable(row: {
+  payable_when?: string | null;
+  after_receipt?: boolean | null;
+  hold_reason?: string | null;
+  status?: string | null;
+}): boolean {
+  const rule = resolveReferralPayableWhen({
+    payable_when: row.payable_when,
+    after_receipt: row.after_receipt,
+  });
+  if (rule !== 'After commission received') return false;
+  const hold = String(row.hold_reason || '');
+  if (hold === 'Commission receipt pending') return true;
+  if (hold) return false;
+  const status = String(row.status || '');
+  if (status === 'Payable' || status === 'Paid') return false;
+  return true;
 }

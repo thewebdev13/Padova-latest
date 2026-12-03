@@ -132,7 +132,27 @@ export function listCap1ProfileBalances(
       credit_count: sum.credit_count,
     });
   }
-  return rows.sort((a, b) => a.name.localeCompare(b.name));
+  // Positive remaining first, then Incomplete, then known $0 — avoids a “wall of zeros”.
+  return rows.sort((a, b) => {
+    const rank = (r: Cap1ProfileBalanceRow) => {
+      if (r.balance_cents == null) return 1;
+      if (r.balance_cents > 0) return 0;
+      return 2;
+    };
+    return rank(a) - rank(b) || a.name.localeCompare(b.name);
+  });
+}
+
+/**
+ * UI filter for Cap1 profile strip: hide known-zero rows (still show Incomplete).
+ * Never treats Incomplete as $0.
+ */
+export function filterCap1ProfileBalanceRows(
+  rows: Cap1ProfileBalanceRow[],
+  options?: { hideKnownZeros?: boolean },
+): Cap1ProfileBalanceRow[] {
+  if (!options?.hideKnownZeros) return rows;
+  return rows.filter((r) => r.balance_cents == null || r.balance_cents !== 0);
 }
 
 /** Compact label for profile remaining (Incomplete when all Unknown). */
@@ -168,4 +188,19 @@ export function toggleCap1ProfileFilter(current: string, clickedProfileId: strin
   const id = String(clickedProfileId || '').trim();
   if (!id) return current || 'All';
   return current === id ? 'All' : id;
+}
+
+/**
+ * Plan QA: Cap1 credit Holder = where the profile belongs.
+ * Prefer the profile's contact party name; else Cap1 profile name; blank stays blank (never invent).
+ */
+export function cap1CreditHolderLabel(input: {
+  holderName?: string | null;
+  profileName?: string | null;
+}): string {
+  const holder = String(input.holderName || '').trim();
+  if (holder && holder !== '—') return holder;
+  const profile = String(input.profileName || '').trim();
+  if (profile) return `Cap1 profile · ${profile}`;
+  return '';
 }

@@ -8,12 +8,13 @@ import {
   partyReferralRateBps,
   suggestReferrerShareCents,
 } from '@/lib/referrer-defaults';
+import { postedRetainedCents } from '@/lib/booking-commission-split';
 import {
   defaultCommissionIataPartner,
   defaultHotelCommissionPayerId,
   isHotelCommissionBooking,
-  suggestSruly9010RetainedDollars,
 } from '@/lib/hotel-commission-defaults';
+import { inlinePartyCreateDefaults } from '@/lib/inline-party-defaults';
 
 type R = Record<string, any>;
 
@@ -24,6 +25,8 @@ type PayerRow = {
   retained: string;
   due_on: string;
   is_iata_partner: boolean;
+  split_changed: boolean;
+  keep_percent: string;
 };
 
 const emptyPayer = (): PayerRow => ({
@@ -33,6 +36,8 @@ const emptyPayer = (): PayerRow => ({
   retained: '',
   due_on: '',
   is_iata_partner: false,
+  split_changed: false,
+  keep_percent: '',
 });
 
 const money = (cents: number) =>
@@ -44,6 +49,14 @@ function parseUsd(raw: string): number | undefined {
   const n = Number(t);
   if (!Number.isFinite(n)) throw new Error('Enter exact dollar amounts');
   return Math.round(n * 100);
+}
+
+function centsOrBlank(raw: string): number | undefined {
+  try {
+    return parseUsd(raw);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Add commission — Owner sample layout (multi-payer + optional referrer). */
@@ -75,7 +88,6 @@ export default function CommissionBundleForm({
     String(config.defaults?.date || state.today || new Date().toISOString().slice(0, 10)),
   );
   const selectedBooking = (state.bookings ?? []).find((b: R) => b.id === bookingId);
-  const hotelCommissionBooking = isHotelCommissionBooking(selectedBooking);
   const srulyParty = (state.parties ?? []).find(
     (p: R) =>
       !p.archived_at &&
@@ -131,6 +143,12 @@ export default function CommissionBundleForm({
   }, [existingReferral]);
 
   const [extraParties, setExtraParties] = useState<R[]>([]);
+  /** Plan triage: Add new payer/referrer inside this form — never window.prompt. */
+  const [inlineCreate, setInlineCreate] = useState<null | {
+    role: 'payer' | 'referrer';
+    payerIndex?: number;
+    name: string;
+  }>(null);
   const parties = [...(state.parties ?? []).filter((p: R) => !p.archived_at), ...extraParties];
   const partyOptions = parties.map((p: R) => ({ value: p.id, label: p.name }));
   const bookingOptions = (state.bookings ?? []).map((b: R) => ({
@@ -157,26 +175,47 @@ export default function CommissionBundleForm({
 
   const updatePayer = (index: number, patch: Partial<PayerRow>) => {
     for (const key of Object.keys(patch)) clearFieldError(`payer_${index}_${key}`);
-    const current = payers[index];
-    const merged = current ? { ...current, ...patch } : null;
-    const seeded =
-      patch.gross !== undefined && merged
-        ? suggestSruly9010RetainedDollars({
-            shouldSeed: merged.is_iata_partner || hotelCommissionBooking,
-            grossRaw: merged.gross,
-            retainedRaw: merged.retained,
-          })
-        : null;
-    if (seeded) setShowMore(true);
     setPayers((rows) =>
       rows.map((row, i) => {
         if (i !== index) {
           if (patch.is_iata_partner === true) return { ...row, is_iata_partner: false };
           return row;
         }
+        const userEditedKeep = patch.retained !== undefined || patch.keep_percent !== undefined;
         const next = { ...row, ...patch };
-        // Sruly hotel / IATA partner: when gross entered, seed 10% retained if blank.
-        if (seeded) next.retained = seeded;
+        if (userEditedKeep) next.split_changed = true;
+        if (patch.keep_percent !== undefined && String(patch.keep_percent).trim()) {
+          const gross = centsOrBlank(next.gross);
+          const bps = Math.round(Number(patch.keep_percent) * 100);
+          if (gross && Number.isInteger(bps)) {
+            const keep = postedRetainedCents({
+              grossCents: gross,
+              isIataPartner: true,
+              retainedCents: 0,
+              splitChanged: false,
+            });
+            const custom = Math.trunc((gross * bps) / 10000);
+            if (custom >= 0 && custom <= gross && (gross * bps) % 10000 === 0)
+              next.retained = (custom / 100).toFixed(2);
+            else if (bps === 1000) next.retained = (keep / 100).toFixed(2);
+          }
+        }
+        const seed =
+          next.is_iata_partner &&
+          !next.split_changed &&
+          (patch.gross !== undefined || patch.is_iata_partner === true);
+        if (seed) {
+          const gross = centsOrBlank(next.gross);
+          if (gross) {
+            const cents = postedRetainedCents({
+              grossCents: gross,
+              isIataPartner: true,
+              retainedCents: 0,
+              splitChanged: false,
+            });
+            if (cents > 0) next.retained = (cents / 100).toFixed(2);
+          }
+        }
         return next;
       }),
     );
@@ -259,6 +298,7 @@ export default function CommissionBundleForm({
           retained,
           due_on: p.due_on || undefined,
           is_iata_partner: Boolean(p.is_iata_partner),
+          split_changed: Boolean(p.split_changed),
         };
       });
       const payload: R = {
@@ -290,23 +330,6 @@ export default function CommissionBundleForm({
     }
   };
 
-  const addPayerParty = async (index: number) => {
-    if (!onCreateParty) return;
-    const name = window.prompt('New commission payer name');
-    if (!name?.trim()) return;
-    const created = await onCreateParty(
-      {
-        name: name.trim(),
-        kind: 'company',
-        roles: ['commission_payer'],
-        date: state.today,
-      },
-      crypto.randomUUID(),
-    );
-    setExtraParties((rows) => [...rows.filter((p) => p.id !== created.id), created]);
-    updatePayer(index, { payer_id: created.id });
-  };
-
   const applyReferrerDefaults = (referrerId: string) => {
     if (!referrerId) {
       setReferral((r) => ({ ...r, referrer_id: '', rate_bps: '', fixed_amount: r.fixed_amount }));
@@ -330,21 +353,49 @@ export default function CommissionBundleForm({
     }));
   };
 
-  const addReferrerParty = async () => {
+  const openInlineCreate = (role: 'payer' | 'referrer', payerIndex?: number) => {
     if (!onCreateParty) return;
-    const name = window.prompt('New referrer name');
-    if (!name?.trim()) return;
-    const created = await onCreateParty(
-      {
-        name: name.trim(),
-        kind: 'person',
-        roles: ['referrer'],
-        date: state.today,
-      },
-      crypto.randomUUID(),
-    );
-    setExtraParties((rows) => [...rows.filter((p) => p.id !== created.id), created]);
-    applyReferrerDefaults(created.id);
+    setError('');
+    setInlineCreate({ role, payerIndex, name: '' });
+  };
+
+  const submitInlineCreate = async () => {
+    if (!onCreateParty || !inlineCreate) return;
+    const name = String(inlineCreate.name || '').trim();
+    if (!name) {
+      setError(
+        inlineCreate.role === 'referrer'
+          ? 'Enter the new referrer name'
+          : 'Enter the new commission payer name',
+      );
+      return;
+    }
+    const defaults = inlinePartyCreateDefaults({
+      fieldKey: inlineCreate.role === 'referrer' ? 'referrer_id' : 'payer_id',
+      commandKind: 'commission',
+    });
+    setBusy(true);
+    setError('');
+    try {
+      const created = await onCreateParty(
+        {
+          name,
+          kind: defaults.kind,
+          roles: defaults.roles,
+          date: state.today,
+        },
+        crypto.randomUUID(),
+      );
+      setExtraParties((rows) => [...rows.filter((p) => p.id !== created.id), created]);
+      if (inlineCreate.role === 'referrer') applyReferrerDefaults(created.id);
+      else if (inlineCreate.payerIndex != null)
+        updatePayer(inlineCreate.payerIndex, { payer_id: created.id });
+      setInlineCreate(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not create contact');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -407,11 +458,10 @@ export default function CommissionBundleForm({
           </label>
 
           <p className="commission-model-hint">
-            <strong>IATA partner</strong> = agency that keeps supplier commission and owes Padova
-            ~90% (checkbox off by default). <strong>Hotels</strong> default to Sruly ~90% Padova /
-            10% retained. <strong>Secondary</strong> = another party that also owes Padova (add
-            another payer, leave IATA unchecked). <strong>Referring org</strong> = Padova owes
-            them, prefer booking affiliate field, not a second payout here.
+            <strong>IATA collecting agency</strong> on this booking keeps 10% and Padova’s share is
+            90%, until you change this booking’s split. Other bookings are not given 10/90. A 9%
+            keep or a fixed amount stays on this line only. <strong>Secondary</strong> is another
+            party that also owes Padova (for example 10% of the room).
           </p>
 
           <div className="commission-payer-stack">
@@ -444,7 +494,7 @@ export default function CommissionBundleForm({
                       updatePayer(index, { is_iata_partner: e.target.checked })
                     }
                   />
-                  <span>IATA partner (owes Padova the partner split, usually ~90%)</span>
+                  <span>IATA collecting agency on this booking (agency keeps 10%, Padova 90%)</span>
                 </label>
 
                 <div className="commission-payer-row commission-payer-row--inline">
@@ -465,7 +515,7 @@ export default function CommissionBundleForm({
                           : []),
                       ]}
                       onChange={(id) => {
-                        if (id === '__add__') void addPayerParty(index);
+                        if (id === '__add__') openInlineCreate('payer', index);
                         else updatePayer(index, { payer_id: id });
                       }}
                     />
@@ -511,6 +561,65 @@ export default function CommissionBundleForm({
                     ) : null}
                   </label>
                 </div>
+                <div className="commission-payer-row commission-payer-row--inline">
+                  <label
+                    className={`commission-field form-field ${attempted && fieldErrors[`payer_${index}_retained`] ? 'has-error' : ''}`}
+                  >
+                    <span>Agency keep</span>
+                    <div className="commission-money-input">
+                      <span aria-hidden>$</span>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={p.retained}
+                        aria-label={`Agency keep payer ${index + 1}`}
+                        onChange={(e) => updatePayer(index, { retained: e.target.value })}
+                      />
+                    </div>
+                    {attempted ? (
+                      <FieldError>{fieldErrors[`payer_${index}_retained`]}</FieldError>
+                    ) : null}
+                  </label>
+                  <p className="commission-field">
+                    <span>Padova net</span>
+                    <strong>
+                      {(() => {
+                        try {
+                          const gross = parseUsd(p.gross);
+                          const keep = parseUsd(p.retained) ?? 0;
+                          if (gross == null) return 'Unknown';
+                          if (keep > gross) return 'Unknown';
+                          return money(gross - keep);
+                        } catch {
+                          return 'Unknown';
+                        }
+                      })()}
+                    </strong>
+                  </p>
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => updatePayer(index, { split_changed: true })}
+                  >
+                    Change this booking&apos;s split
+                  </button>
+                </div>
+                {p.split_changed ? (
+                  <label className="commission-field">
+                    <span>Agency keep percent on this booking</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="100"
+                      value={p.keep_percent}
+                      aria-label={`Agency keep percent payer ${index + 1}`}
+                      placeholder={p.is_iata_partner ? '10' : 'Custom'}
+                      onChange={(e) => updatePayer(index, { keep_percent: e.target.value })}
+                    />
+                  </label>
+                ) : null}
               </article>
             ))}
           </div>
@@ -553,10 +662,26 @@ export default function CommissionBundleForm({
                       : []),
                   ]}
                   onChange={(id) => {
-                    if (id === '__add_referrer__') void addReferrerParty();
+                    if (id === '__add_referrer__') openInlineCreate('referrer');
                     else applyReferrerDefaults(id);
                   }}
                 />
+              </label>
+              <label className="commission-field">
+                <span>Payable when</span>
+                <select
+                  aria-label="Referral payable when"
+                  value={referral.payable_when}
+                  onChange={(e) =>
+                    setReferral((r) => ({ ...r, payable_when: e.target.value }))
+                  }
+                >
+                  <option value="After commission confirmed">After commission confirmed</option>
+                  <option value="After commission received">After commission received</option>
+                  <option value="When earned">When earned</option>
+                  <option value="After travel">After travel</option>
+                  <option value="After customer paid">After customer paid</option>
+                </select>
               </label>
               {referral.referrer_id && (
                 <p className="commission-note">
@@ -624,7 +749,7 @@ export default function CommissionBundleForm({
               <span>
                 More options{' '}
                 <span className="commission-more-hint">
-                  (Paid through / collecting agency · Collector keeps · Effective date (today))
+                  (Paid through / collecting agency · Effective date (today))
                 </span>
               </span>
               <ChevronDown size={16} aria-hidden className="commission-more-chevron" />
@@ -642,19 +767,6 @@ export default function CommissionBundleForm({
                       options={[{ value: '', label: 'None' }, ...partyOptions]}
                       onChange={(id) => updatePayer(index, { collector_id: id })}
                     />
-                  </label>
-                  <label className="commission-field">
-                    <span>Collector keeps</span>
-                    <div className="commission-money-input">
-                      <span aria-hidden>$</span>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={p.retained}
-                        onChange={(e) => updatePayer(index, { retained: e.target.value })}
-                      />
-                    </div>
                   </label>
                 </div>
               ))}
@@ -679,6 +791,69 @@ export default function CommissionBundleForm({
             </div>
           </details>
 
+          {inlineCreate ? (
+            <div
+              className="commission-inline-create"
+              role="group"
+              aria-label={
+                inlineCreate.role === 'referrer'
+                  ? 'Add new referrer'
+                  : 'Add new commission payer'
+              }
+            >
+              <label className="commission-field form-field">
+                <span>
+                  {inlineCreate.role === 'referrer'
+                    ? 'New referrer name'
+                    : 'New commission payer name'}{' '}
+                  <abbr title="required">*</abbr>
+                </span>
+                <input
+                  type="text"
+                  autoFocus
+                  value={inlineCreate.name}
+                  disabled={busy}
+                  placeholder={
+                    inlineCreate.role === 'referrer'
+                      ? 'Person who gets a share of profit'
+                      : 'Company or agency that owes Padova'
+                  }
+                  onChange={(e) =>
+                    setInlineCreate((cur) => (cur ? { ...cur, name: e.target.value } : cur))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void submitInlineCreate();
+                    }
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setInlineCreate(null);
+                    }
+                  }}
+                />
+              </label>
+              <div className="commission-inline-create-actions">
+                <button
+                  type="button"
+                  className="btn ghost"
+                  disabled={busy}
+                  onClick={() => setInlineCreate(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={busy}
+                  onClick={() => void submitInlineCreate()}
+                >
+                  {busy ? 'Saving…' : 'Add contact'}
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           {Object.keys(fieldErrors).length === 0 ? (
             <FormAlert onDismiss={() => setError('')}>{error}</FormAlert>
           ) : null}
@@ -689,7 +864,7 @@ export default function CommissionBundleForm({
             <button type="button" className="btn ghost" disabled={busy} onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn primary" disabled={busy}>
+            <button type="submit" className="btn primary" disabled={busy || !!inlineCreate}>
               {busy ? 'Saving…' : `Save ${saveCount} item${saveCount === 1 ? '' : 's'}`}
             </button>
           </div>

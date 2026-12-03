@@ -1,6 +1,6 @@
 /**
- * Plan triage Change: "IATA partner on by default" → off.
- * Hotels still default to Sruly as payer with ~90% Padova / 10% retained seed.
+ * IATA partner stays off unless this booking is explicitly a collecting-agency deal.
+ * 10% agency keep / 90% Padova is not a hotel-wide default.
  * Never invents a payer or retained amount when facts are missing.
  */
 
@@ -37,8 +37,8 @@ export function defaultHotelCommissionPayerId(input: {
 }
 
 /**
- * When gross is known and retained blank: seed 10% collector keep (Sruly hotel path).
- * Returns dollar string for the form, or null when not applicable.
+ * When this booking is an explicit IATA collecting-agency deal and retained is blank:
+ * seed 10% agency keep. Returns a dollar string, or null when not applicable.
  */
 export function suggestSruly9010RetainedDollars(input: {
   shouldSeed: boolean;

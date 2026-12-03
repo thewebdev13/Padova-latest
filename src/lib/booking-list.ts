@@ -22,6 +22,190 @@ export const PLAN_BOOKING_LIST_COLUMNS = [
   'Confirmed / expected',
 ] as const;
 
+/** Clickable mock Bookings home columns (money gated in UI). */
+export const MOCK_BOOKING_HOME_COLUMNS = [
+  'Customer',
+  'Booking',
+  'Sale',
+  'Cost',
+  'Paid',
+  'Balance',
+  'Status',
+] as const;
+
+/**
+ * Mock primary list filters (rule 02): All · Owed to me · Seller unpaid · Needs review · Drafts.
+ * Drafts = non-live intake/sheet drafts only (never mixed into All).
+ * Needs dates stays available under More filters (Excel-exit), not the mock top row.
+ */
+export type BookingPrimaryFilter =
+  | 'All'
+  | 'Owed'
+  | 'Needs dates'
+  | 'Incomplete'
+  | 'Seller unpaid'
+  | 'Needs review'
+  | 'Drafts';
+
+export const BOOKING_PRIMARY_FILTERS: ReadonlyArray<BookingPrimaryFilter> = [
+  'All',
+  'Owed',
+  'Seller unpaid',
+  'Needs review',
+  'Drafts',
+];
+
+/** Sheet / history draft tagged Missing dates (never invent a day). */
+export function bookingDraftIsMissingDates(draft: {
+  title?: string | null;
+  kind?: string | null;
+  history_tag?: string | null;
+  itinerary?: { history_tag?: string | null; history_tags?: string[] | null } | null;
+}): boolean {
+  const title = String(draft.title || '');
+  if (/^Missing dates\b/i.test(title)) return true;
+  const tag = String(draft.history_tag || draft.itinerary?.history_tag || '');
+  if (tag === 'Missing dates') return true;
+  const tags = draft.itinerary?.history_tags;
+  return Array.isArray(tags) && tags.includes('Missing dates');
+}
+
+/**
+ * Integer cents when the draft actually has a sale.
+ * Sheet rows store `sale_cents`. The booking form stores a dollar string in `sale`.
+ * Explicit 0 stays 0. Blank stays null (Unknown ≠ $0).
+ */
+export function draftListSaleCents(source: {
+  sale_cents?: unknown;
+  sale?: unknown;
+}): number | null {
+  const fromSheet = integerCents(source.sale_cents);
+  if (fromSheet != null) return fromSheet;
+  return dollarOrIntegerCents(source.sale);
+}
+
+/** Sheet `cost` is integer cents (0 is explicit). A form dollar string is converted. Blank stays null. */
+export function draftListCostCents(source: { cost?: unknown; funding_cost?: unknown }): number | null {
+  const raw = source.cost !== undefined && source.cost !== null && source.cost !== ''
+    ? source.cost
+    : source.funding_cost;
+  return dollarOrIntegerCents(raw);
+}
+
+/** Paid is unknown on a sheet draft unless a real amount was stored. Never invent $0. */
+export function draftListPaidCents(source: { paid?: unknown; paid_now?: unknown }): number | null {
+  const raw =
+    source.paid !== undefined && source.paid !== null && source.paid !== ''
+      ? source.paid
+      : source.paid_now;
+  return dollarOrIntegerCents(raw);
+}
+
+/** Status pill for the Drafts table. Missing dates wins over a generic Draft label. */
+export function draftListStatusLabel(draft: {
+  title?: string | null;
+  kind?: string | null;
+  history_tag?: string | null;
+  itinerary?: { history_tag?: string | null; history_tags?: string[] | null } | null;
+}): string {
+  if (bookingDraftIsMissingDates(draft)) return 'Missing dates';
+  const tag = String(draft.history_tag || draft.itinerary?.history_tag || '');
+  if (tag === 'Needs Review' || /^Needs Review\b/i.test(String(draft.title || '')))
+    return 'Needs review';
+  if (draft.kind === 'voucher_sale') return 'Voucher';
+  if (draft.kind === 'historical_booking') return 'Needs review';
+  return 'Draft';
+}
+
+/** Email / WhatsApp only — a sheet draft has no intake channel and must not grow a chip. */
+export function draftListSourceChip(source: string | null | undefined): string | null {
+  const s = String(source || '').trim().toLowerCase();
+  if (!s) return null;
+  if (s.includes('email') || s.includes('gmail')) return 'Email';
+  if (s.includes('whatsapp')) return 'WhatsApp';
+  return null;
+}
+
+/** Booking cell: route/product when known. Do not repeat the Missing dates prefix as the title. */
+export function draftListBookingSummary(draft: {
+  title?: string | null;
+  summary?: string | null;
+  intake_product?: string | null;
+  product?: string | null;
+  intake_route?: string | null;
+  route?: string | null;
+  intake_pnr?: string | null;
+  confirmations?: string | null;
+}): { title: string; subline: string } {
+  const product = String(draft.intake_product || draft.product || '').trim();
+  const route = String(draft.intake_route || draft.route || '').trim();
+  const pnr = String(draft.intake_pnr || draft.confirmations || '').trim();
+  const summary = String(draft.summary || '').trim();
+  const stripped = String(draft.title || '')
+    .replace(/^(Missing dates|Needs Review)(\s·\s|\s+)?/i, '')
+    .trim();
+  const title =
+    [product, route].filter(Boolean).join(' · ') ||
+    summary ||
+    (stripped && !/^blank customer\b/i.test(stripped) ? stripped : '') ||
+    'Draft';
+  const subline = [pnr && pnr !== title ? pnr : ''].filter(Boolean).join(' · ');
+  return { title, subline };
+}
+
+function integerCents(value: unknown): number | null {
+  if (value == null || value === '') return null;
+  if (typeof value === 'string' && /[.]/.test(value)) return null;
+  const n = typeof value === 'number' ? value : Number(String(value).replace(/[$,\s]/g, ''));
+  if (!Number.isFinite(n)) return null;
+  return Math.trunc(n);
+}
+
+/** Dollar string ("1,234.56") → cents. Integer (sheet/promote) stays cents. Blank → null. */
+function dollarOrIntegerCents(value: unknown): number | null {
+  if (value == null || value === '') return null;
+  if (typeof value === 'string') {
+    const cleaned = value.replace(/[$,\s]/g, '');
+    if (!cleaned) return null;
+    if (/[.]/.test(cleaned)) {
+      const dollars = Number(cleaned);
+      return Number.isFinite(dollars) ? Math.round(dollars * 100) : null;
+    }
+    return integerCents(cleaned);
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    if (!Number.isInteger(value)) return Math.round(value * 100);
+    return Math.trunc(value);
+  }
+  return null;
+}
+
+/** Live booking tagged Missing dates from sheet import. */
+export function bookingListIsMissingDates(booking: {
+  itinerary?: { history_tags?: string[] | null; history_tag?: string | null } | null;
+  travel_start?: string | null;
+  booked_on?: string | null;
+}): boolean {
+  const tags = booking.itinerary?.history_tags;
+  if (Array.isArray(tags) && tags.includes('Missing dates')) return true;
+  if (String(booking.itinerary?.history_tag || '') === 'Missing dates') return true;
+  return false;
+}
+
+export function bookingListMissingDatesCount(
+  bookings: ReadonlyArray<Parameters<typeof bookingListIsMissingDates>[0]>,
+  drafts?: ReadonlyArray<Parameters<typeof bookingDraftIsMissingDates>[0]>,
+): number {
+  let n = 0;
+  for (const b of bookings) {
+    if (bookingListIsMissingDates(b)) n += 1;
+  }
+  for (const d of drafts ?? []) {
+    if (bookingDraftIsMissingDates(d)) n += 1;
+  }
+  return n;
+}
+
 /**
  * Plan Bookings list: PNR / confirmation visible at a glance.
  * Blank stays null (UI shows Unknown) — never invent a code from booking number.
@@ -33,6 +217,29 @@ export function bookingListPnr(booking: {
   if (raw == null) return null;
   const s = String(raw).trim();
   return s || null;
+}
+
+/**
+ * Mock Booking cell subline: `PDV · through: c1 · c2` when known.
+ * Never invent through or confirmations — blank parts stay omitted.
+ */
+export function bookingListBookingSubline(booking: {
+  code?: string | null;
+  confirmations?: string | null;
+  itinerary?: { operational_entry?: { how_booked?: string | null } | null } | null;
+  channel?: string | null;
+}): string {
+  const code = String(booking.code || '').trim();
+  const through =
+    bookingListHowBooked(booking) ||
+    (String(booking.channel || '').trim() &&
+    !/^unknown$/i.test(String(booking.channel || '').trim())
+      ? String(booking.channel).trim()
+      : null);
+  const conf = bookingListPnr(booking);
+  const mid =
+    through && conf ? `${through}: ${conf}` : through || conf || null;
+  return [code, mid].filter(Boolean).join(' · ') || '—';
 }
 
 export function bookingListHowBooked(booking: {
@@ -200,6 +407,164 @@ export function bookingListOwedTotalLabel(
 /** Toggle Owed filter on/off (independent of reservation status chips). */
 export function toggleBookingOwedFilter(current: boolean): boolean {
   return !current;
+}
+
+/**
+ * Plan: sellers paid ASAP — known positive supplier_balance on a non-cancelled booking.
+ * Unknown / blank / ≤0 → not unpaid (never invent).
+ */
+export function bookingListIsSellerUnpaid(booking: {
+  supplier_balance?: number | null;
+  reservation_status?: string | null;
+}): boolean {
+  if (bookingListIsCancelled(booking)) return false;
+  if (booking.supplier_balance == null || !Number.isFinite(Number(booking.supplier_balance)))
+    return false;
+  return Math.trunc(Number(booking.supplier_balance)) > 0;
+}
+
+export function bookingListSellerUnpaidCount(
+  bookings: ReadonlyArray<{
+    supplier_balance?: number | null;
+    reservation_status?: string | null;
+  }>,
+): number {
+  let n = 0;
+  for (const b of bookings) {
+    if (bookingListIsSellerUnpaid(b)) n += 1;
+  }
+  return n;
+}
+
+/**
+ * Mock “Needs review”: refund pending, missing sale, or incomplete cost — never invent.
+ */
+export function bookingListNeedsReview(booking: {
+  reservation_status?: string | null;
+  sale?: number | null;
+  cost_incomplete?: boolean | null;
+  funding_cost?: number | null;
+}): boolean {
+  if (String(booking.reservation_status || '') === 'Refund Pending') return true;
+  if (booking.sale == null || !Number.isFinite(Number(booking.sale))) return true;
+  if (booking.cost_incomplete) return true;
+  return false;
+}
+
+export function bookingListNeedsReviewCount(
+  bookings: ReadonlyArray<{
+    reservation_status?: string | null;
+    sale?: number | null;
+    cost_incomplete?: boolean | null;
+    funding_cost?: number | null;
+  }>,
+): number {
+  let n = 0;
+  for (const b of bookings) {
+    if (bookingListNeedsReview(b)) n += 1;
+  }
+  return n;
+}
+
+/** Mock primary filter match; All → true. */
+export function bookingMatchesPrimaryFilter(
+  booking: {
+    customer_balance?: number | null;
+    supplier_balance?: number | null;
+    reservation_status?: string | null;
+    sale?: number | null;
+    cost_incomplete?: boolean | null;
+    funding_cost?: number | null;
+    itinerary?: { history_tags?: string[] | null; history_tag?: string | null } | null;
+    travel_start?: string | null;
+    booked_on?: string | null;
+  },
+  filter: BookingPrimaryFilter | string | null | undefined,
+): boolean {
+  const f = String(filter || 'All').trim() || 'All';
+  if (f === 'All') return true;
+  // Drafts filter is non-live only — never mix draft rows into the live bookings table.
+  if (f === 'Drafts') return false;
+  if (f === 'Owed') return bookingListIsOwed(booking);
+  if (f === 'Seller unpaid') return bookingListIsSellerUnpaid(booking);
+  if (f === 'Needs dates') return bookingListIsMissingDates(booking);
+  // Incomplete = money/review gaps (Unknown ≠ $0); alias for legacy Needs review.
+  if (f === 'Incomplete' || f === 'Needs review') return bookingListNeedsReview(booking);
+  return true;
+}
+
+/**
+ * Follow-up chips for a row (mock). Highest priority first.
+ * Never invents chips from blank facts.
+ */
+export function bookingListFollowUpChips(booking: {
+  customer_balance?: number | null;
+  supplier_balance?: number | null;
+  reservation_status?: string | null;
+  sale?: number | null;
+  cost_incomplete?: boolean | null;
+}): string[] {
+  const chips: string[] = [];
+  if (bookingListIsSellerUnpaid(booking)) chips.push('Seller unpaid');
+  if (String(booking.reservation_status || '') === 'Refund Pending') chips.push('Refund pending');
+  if (bookingListIsOwed(booking)) chips.push('Balance open');
+  if (booking.sale == null || !Number.isFinite(Number(booking.sale))) chips.push('Needs price');
+  else if (booking.cost_incomplete) chips.push('Needs review');
+  return chips;
+}
+
+/** One follow-up pill. Drops a chip that repeats the reservation label. */
+export function bookingListVisibleFollowUps(
+  booking: Parameters<typeof bookingListFollowUpChips>[0],
+  statusLabel: string,
+): string[] {
+  const status = statusLabel.trim().toLowerCase();
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const chip of bookingListFollowUpChips(booking)) {
+    const key = chip.trim().toLowerCase();
+    if (!key || key === status || seen.has(key)) continue;
+    seen.add(key);
+    out.push(chip);
+  }
+  return out;
+}
+
+/** One primary chip + remaining count for “+N more”. */
+export function bookingListPrimaryFollowUp(booking: Parameters<typeof bookingListFollowUpChips>[0]): {
+  primary: string | null;
+  more: number;
+} {
+  const chips = bookingListFollowUpChips(booking);
+  return { primary: chips[0] ?? null, more: Math.max(0, chips.length - 1) };
+}
+
+/** Soft list status tones — light Excel readability, never neon / dark. */
+export type BookingListBadgeTone = 'green' | 'amber' | 'red' | 'gray' | 'rose' | '';
+
+/** Active/Booked = calm green; Cancelled = soft rose; Held/Refund = amber. */
+export function bookingListReservationBadgeTone(
+  status: string | null | undefined,
+): BookingListBadgeTone {
+  const s = String(status || '').trim();
+  if (!s) return 'gray';
+  if (s === 'Cancelled') return 'rose';
+  if (s === 'Refund Pending' || s === 'Held') return 'amber';
+  if (isActiveReservationStatus(s) || isCompletedReservationStatus(s)) return 'green';
+  return 'gray';
+}
+
+/**
+ * Follow-up chips (Balance open, Seller unpaid, Needs…) — soft amber/rose, not loud red.
+ * Balance open uses rose so it stays distinct from Incomplete amber.
+ */
+export function bookingListFollowUpBadgeTone(
+  label: string | null | undefined,
+): BookingListBadgeTone {
+  const t = String(label || '').trim();
+  if (!t) return 'gray';
+  if (/^Balance open$/i.test(t)) return 'rose';
+  return 'amber';
 }
 
 /** Plan Active (stored Booked) — count for Bookings home quick filter. */

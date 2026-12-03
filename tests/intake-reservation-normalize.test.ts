@@ -35,7 +35,9 @@ test('Capital One Bangkok confirmation maps primary traveler as customer (not ca
   assert.notEqual(String(paste.fields.customer || '').toLowerCase(), 'shmuel padawer');
   const preview = buildIntakeMappingPreview(fixtureText);
   assert.equal(preview.unread, false);
-  assert.ok(preview.found >= 6);
+  // Mapping rows stay found even when preview.found is zeroed by reservationBlock caution.
+  const mapped = preview.rows.filter((r) => r.status === 'found').length;
+  assert.ok(mapped >= 6);
   assert.equal(preview.rows.find((r) => r.id === 'customer')?.status, 'found');
 });
 
@@ -178,7 +180,9 @@ test('Amex Travel hotel Sunny Isles maps guest as customer (not agency card)', (
   assert.equal(paste.fields.customer, 'Abraham Stefansky');
   assert.equal(paste.fields.traveler, 'Abraham Stefansky');
   assert.match(String(paste.fields.room_type || ''), /Intracoastal/i);
-  assert.equal(paste.fields.sale, '960.50');
+  // Amex "Total Cost" is card charge → Cost only. Sale stays Unknown until Customer Price.
+  assert.equal(paste.fields.sale, undefined);
+  assert.equal(paste.fields.paste_cost, '960.50');
   assert.equal(paste.fields.method, 'American Express Travel');
   // Agency Amex imprint and trip fragment must not become Customer / flight.
   assert.notEqual(String(paste.fields.customer || '').toLowerCase(), 'shmuel padawer');
@@ -203,7 +207,8 @@ test('client Amex Sunny Isles Beach hotel PDF extracts and maps', async () => {
   assert.equal(paste.fields.customer, 'Abraham Stefansky');
   assert.equal(paste.fields.primary_reference, '9106373710690');
   assert.match(String(paste.fields.property || ''), /Acqualina/i);
-  assert.equal(paste.fields.sale, '960.50');
+  assert.equal(paste.fields.sale, undefined);
+  assert.equal(paste.fields.paste_cost, '960.50');
 });
 
 test('Expedia TAAP Hilton Buffalo hotel maps guest, stay, itinerary, total', () => {

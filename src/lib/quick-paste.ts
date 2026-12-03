@@ -93,12 +93,17 @@ const labels: Record<string, string> = {
   'taxes paid by': 'tax_bearer',
   card: 'account',
   // Longer “customer price” / “seller cost” win over short “price” / “cost”.
+  // Plan: Cost / Total Cost = Padova trip cost (paste_cost). Sale only from Customer Price / Total.
   'customer price': 'sale',
+  'client price': 'sale',
   price: 'sale',
   total: 'sale',
   amount: 'sale',
   rate: 'sale',
-  cost: 'sale',
+  cost: 'paste_cost',
+  'total cost': 'paste_cost',
+  'padova cost': 'paste_cost',
+  'trip cost': 'paste_cost',
   'customer paid': 'customer_paid',
   'amount received': 'received',
   'customer received': 'received',
@@ -115,6 +120,9 @@ const labels: Record<string, string> = {
   summary: 'reservation_summary',
   'what is it': 'description',
   'booking source confirmation': 'booking_source_confirmation',
+  'source confirmation': 'booking_source_confirmation',
+  'agency confirmation': 'booking_source_confirmation',
+  'portal confirmation': 'booking_source_confirmation',
   'source account/profile': 'source_profile',
   'points/miles quantity': 'points_quantity',
   'agreed rate': 'quoted_rate',
@@ -128,6 +136,7 @@ const labels: Record<string, string> = {
 
 const MONEY_KEYS = new Set([
   'sale',
+  'paste_cost',
   'seller_cost',
   'tax_amount',
   'received',
@@ -135,11 +144,39 @@ const MONEY_KEYS = new Set([
   'quoted_rate',
 ]);
 
+/**
+ * When several paste labels map to sale, prefer Customer Price over Cost
+ * (Plan QA: Cost $790.60 must not beat Customer Price $700).
+ */
+export function saleLabelRank(label: string): number {
+  const key = String(label || '')
+    .trim()
+    .toLowerCase();
+  if (key === 'customer price' || key === 'client price') return 100;
+  if (key === 'price') return 90;
+  if (key === 'total') return 80;
+  if (key === 'amount') return 70;
+  if (key === 'rate') return 40;
+  // cost / total cost map to paste_cost now — rank kept for legacy demotion paths
+  if (key === 'cost' || key === 'total cost') return 30;
+  return 10;
+}
+
 /** Strip $ / commas for paste money; do not invent amounts. */
 export function normalizePasteMoney(value: string): string {
   const trimmed = value.trim();
   if (!/^\$?\s*-?\d/.test(trimmed)) return trimmed;
   return trimmed.replace(/^\$\s*/, '').replace(/,/g, '').trim();
+}
+
+/** Mock / Cap1 “Confirmation at {channel}: CODE” → source confirmation. */
+export function isPasteSourceConfirmationLabel(label: string): boolean {
+  const key = String(label || '')
+    .trim()
+    .toLowerCase();
+  if (!key) return false;
+  if (/^confirmation at\b/.test(key)) return true;
+  return ['source confirmation', 'agency confirmation', 'portal confirmation'].includes(key);
 }
 
 export type PastePreview = {
@@ -180,6 +217,26 @@ export function parseQuickPaste(raw: string): PastePreview {
         key = labels[label.toLowerCase()];
       const value = MONEY_KEYS.has(key) ? normalizePasteMoney(rawValue) : rawValue;
       if (fields[key] !== undefined) {
+        if (key === 'sale') {
+          const prevLabel = String(fieldSources.sale || '');
+          const prevRank = saleLabelRank(prevLabel);
+          const nextRank = saleLabelRank(label);
+          if (nextRank > prevRank) {
+            // Demote weaker Cost/rate into paste_cost when Customer Price wins.
+            if (prevRank <= 30 && fields.paste_cost === undefined) {
+              fields.paste_cost = fields.sale;
+              fieldSources.paste_cost = prevLabel;
+            }
+            fields.sale = value;
+            fieldSources.sale = label;
+            continue;
+          }
+          if (nextRank < prevRank && nextRank <= 30 && fields.paste_cost === undefined) {
+            fields.paste_cost = value;
+            fieldSources.paste_cost = label;
+            continue;
+          }
+        }
         issues.push(`Repeated ${label}; review before applying`);
         unknown.push({ label: `Repeated ${label} / Needs Review`, value: rawValue });
       } else if (!/^(unknown|not applicable|n\/a)$/i.test(value)) {
@@ -188,6 +245,23 @@ export function parseQuickPaste(raw: string): PastePreview {
       }
     }
   }
+  // Cap1 / mock: “Confirmation at Capital One Travel: CODE” lands as unknown unless promoted.
+  const keptUnknown: PastePreview['unknown'] = [];
+  for (const row of unknown) {
+    if (
+      isPasteSourceConfirmationLabel(row.label) &&
+      fields.booking_source_confirmation === undefined &&
+      row.value &&
+      !/^(unknown|not applicable|n\/a)$/i.test(row.value)
+    ) {
+      fields.booking_source_confirmation = row.value.trim();
+      fieldSources.booking_source_confirmation = row.label;
+      continue;
+    }
+    keptUnknown.push(row);
+  }
+  unknown.length = 0;
+  unknown.push(...keptUnknown);
   for (const [key, label, amount] of [
     ['customer_paid', 'Customer Paid', 'received'],
     ['seller_paid', 'Seller Paid', 'seller_amount_paid'],
@@ -279,6 +353,28 @@ export function bookingSourceMethodMatch(rows: R[], label: string) {
     return n === key || n.includes(key) || key.includes(n);
   });
   return soft.length === 1 ? soft[0] : undefined;
+}
+
+/**
+ * Plan QA: Booked Through paste — try product-scoped methods first, then all methods
+ * when product is blank / method not listed for that product (never invent when ambiguous).
+ */
+export function resolveBookingSourceMethodFromPaste(
+  methods: R[],
+  label: string,
+  product?: string | null,
+): R | undefined {
+  const productKey = String(product || '').trim();
+  const scoped = productKey
+    ? methods.filter(
+        (m) => Array.isArray(m.products) && m.products.includes(productKey),
+      )
+    : [];
+  const inProduct = scoped.length
+    ? bookingSourceMethodMatch(scoped, label)
+    : undefined;
+  if (inProduct) return inProduct;
+  return bookingSourceMethodMatch(methods, label);
 }
 export function exactPointCost(quantity: number, rate: string, unit: string): number {
   if (!['USD per point', 'USD per 1,000 points', 'cents per point'].includes(unit))

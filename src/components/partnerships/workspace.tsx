@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { stages, relationships, displayStage } from '@/lib/partnerships/contracts';
 import styles from './workspace.module.css';
 import SearchableSelect from '@/components/searchable-select';
-import ListPager, { offsetMeta, pageSlice } from '@/components/list-pager';
+import ListPager, { DEFAULT_LIST_PAGE_SIZE, offsetMeta, pageSlice } from '@/components/list-pager';
+import { ListEmpty, ListEnter, ListSkeleton } from '@/components/list-chrome';
 import { FieldError, FormAlert } from '@/components/form-feedback';
 import {
   isEmptyFieldValue,
@@ -12,7 +13,7 @@ import {
   type FieldErrorMap,
 } from '@/lib/form-field-errors';
 type R = Record<string, any>;
-const PAGE = 12;
+const PAGE = DEFAULT_LIST_PAGE_SIZE;
 const views = [
   ['queue', 'Work queue'],
   ['all', 'All organizations'],
@@ -27,6 +28,17 @@ const views = [
   ['hotels', 'Hotel directory'],
   ['sources', 'Imports & review'],
 ] as const;
+/** Primary pills stay short; remaining views live in More (QA rarely needs all at once). */
+const PRIMARY_VIEW_KEYS = new Set([
+  'queue',
+  'all',
+  'due',
+  'active',
+  'hotels',
+  'sources',
+]);
+const primaryViews = views.filter(([key]) => PRIMARY_VIEW_KEYS.has(key));
+const moreViews = views.filter(([key]) => !PRIMARY_VIEW_KEYS.has(key));
 const label = (v: unknown) => (v == null || v === '' ? 'Not recorded' : String(v));
 const money = (v: unknown) =>
   v == null
@@ -972,10 +984,6 @@ export default function Partnerships() {
         <div className={styles.headingCopy}>
           <p className={styles.eyebrow}>Relationships & referrals</p>
           <h1>Partnerships</h1>
-          <p className={styles.headingLead}>
-            Organizations refer guests. After a deal is accepted, mark the org on the booking
-            and keep each conversation moving to a clear next step.
-          </p>
         </div>
         <div className={styles.actions}>
           {can('manage_partnerships') && (
@@ -1015,7 +1023,7 @@ export default function Partnerships() {
         </div>
       )}
       <nav className={styles.views} aria-label="Partnership views">
-        {views.map(([key, title]) => (
+        {primaryViews.map(([key, title]) => (
           <button
             key={key}
             aria-pressed={view === key}
@@ -1029,6 +1037,28 @@ export default function Partnerships() {
             {title}
           </button>
         ))}
+        <label className={styles.moreViews}>
+          <span className={styles.moreViewsLabel}>More</span>
+          <select
+            aria-label="More partnership views"
+            value={moreViews.some(([k]) => k === view) ? view : ''}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (!next) return;
+              setView(next);
+              setOffset(0);
+              setSelected(null);
+              setDetail(null);
+            }}
+          >
+            <option value="">Choose…</option>
+            {moreViews.map(([key, title]) => (
+              <option key={key} value={key}>
+                {title}
+              </option>
+            ))}
+          </select>
+        </label>
       </nav>
       {view === 'hotels' && (
         <div className={styles.filters}>
@@ -1125,7 +1155,7 @@ export default function Partnerships() {
         </div>
       )}
       {loading && !state ? (
-        <p>Loading partnerships…</p>
+        <ListSkeleton rows={6} columns={4} label="Loading partnerships" />
       ) : view === 'outreach' ? (
         <div>
           <h2>Review exact messages and recipients</h2>
@@ -1238,10 +1268,15 @@ export default function Partnerships() {
             </table>
             {!(hotels.length ? hotels : state?.hotels ?? []).length &&
               state?.enabled !== false && (
-                <p className={styles.empty}>
-                  No hotels yet. Use + Add hotel for location, corp code, IATA, commission, and best
-                  book tips. Booking form can look these up for tips only. Nothing posts money.
-                </p>
+                <div className={styles.emptyPremium}>
+                  <ListEmpty>
+                    <strong className={styles.emptyTitle}>Hotel directory is empty</strong>
+                    <p className={styles.emptyCopy}>
+                      Add a hotel with location, corp code, IATA, commission, and best book tips.
+                      Booking form can look these up for tips only — nothing posts money.
+                    </p>
+                  </ListEmpty>
+                </div>
               )}
           </div>
           {(() => {
@@ -1391,7 +1426,7 @@ export default function Partnerships() {
         </div>
       ) : (
         <>
-          <div className={styles.tableScroll}>
+          <ListEnter className={styles.tableScroll} key={`pq:${view}:${offset}:${search}`}>
             <table className={styles.queueTable}>
               <thead>
                 <tr>
@@ -1471,11 +1506,22 @@ export default function Partnerships() {
               </tbody>
             </table>
             {!state?.rows?.length && (
-              <p className={styles.empty}>
-                No matching opportunities. Add an organization or choose another view.
-              </p>
+              <div className={styles.emptyPremium}>
+                <ListEmpty>
+                  <strong className={styles.emptyTitle}>Work queue is clear</strong>
+                  <p className={styles.emptyCopy}>
+                    No matching opportunities in this view. Add an organization to start outreach,
+                    or pick another view above.
+                  </p>
+                  {can('manage_partnerships') ? (
+                    <button type="button" className={styles.primary} onClick={() => organizationForm()}>
+                      + Add organization
+                    </button>
+                  ) : null}
+                </ListEmpty>
+              </div>
             )}
-          </div>
+          </ListEnter>
           {(() => {
             const m = offsetMeta(Number(state?.total ?? 0), offset, PAGE);
             return (

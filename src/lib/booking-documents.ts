@@ -180,3 +180,201 @@ export function hideBookingDocument(
   );
   return { ...base, document_links: next };
 }
+
+/** Shown on Mark sent. Drafts stay drafts — this screen does not send. */
+export const DOCUMENT_SEND_BLOCKED = 'Sending is not connected. Draft only.';
+
+export const ITINERARY_DRAFT_STATUS = 'Draft' as const;
+
+export type BookingStoredFile = {
+  id: string;
+  filename: string;
+  mime_type: string;
+  byte_length: number;
+  sha256: string;
+  storage_key: string;
+  added_on: string;
+  added_at: string;
+  added_by: string;
+  added_by_name?: string;
+};
+
+export type ItineraryDraft = {
+  id: string;
+  status: typeof ITINERARY_DRAFT_STATUS;
+  prepared_at: string;
+  prepared_by: string;
+  prepared_by_name?: string;
+  travelers: string[];
+  travel_start: string | null;
+  travel_end: string | null;
+  supplier: string | null;
+  confirmations: string[];
+  summary: string;
+};
+
+function operationalBase(op: OpLike): Record<string, unknown> {
+  return op && typeof op === 'object' && (op as Record<string, unknown>).version === 1
+    ? { ...(op as Record<string, unknown>) }
+    : { version: 1 as const, sale_known: true };
+}
+
+function textList(raw: unknown, max: number): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const item of raw) {
+    const text = String(item || '').trim();
+    if (!text) continue;
+    out.push(text.slice(0, 200));
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** Files already stored for this booking. Bytes stay in restricted storage, not in this list. */
+export function bookingStoredFiles(op: OpLike): BookingStoredFile[] {
+  if (!op || typeof op !== 'object') return [];
+  const raw = (op as Record<string, unknown>).document_files;
+  if (!Array.isArray(raw)) return [];
+  const out: BookingStoredFile[] = [];
+  for (const row of raw) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as Record<string, unknown>;
+    const id = String(r.id || '').trim();
+    const filename = String(r.filename || '').trim();
+    const added_at = String(r.added_at || '').trim();
+    const added_on = String(r.added_on || '').trim();
+    const storage_key = String(r.storage_key || '').trim();
+    if (!id || !filename || !added_at || !/^\d{4}-\d{2}-\d{2}$/.test(added_on)) continue;
+    if (!storage_key.startsWith('booking-files/')) continue;
+    out.push({
+      id,
+      filename: filename.slice(0, 180),
+      mime_type: String(r.mime_type || 'application/octet-stream').slice(0, 120),
+      byte_length: Number(r.byte_length) || 0,
+      sha256: String(r.sha256 || '').slice(0, 64),
+      storage_key: storage_key.slice(0, 240),
+      added_on,
+      added_at,
+      added_by: String(r.added_by || '').slice(0, 80),
+      ...(String(r.added_by_name || '').trim()
+        ? { added_by_name: String(r.added_by_name).trim().slice(0, 200) }
+        : {}),
+    });
+  }
+  return out;
+}
+
+export function appendBookingFile(
+  op: OpLike,
+  file: BookingStoredFile,
+): Record<string, unknown> {
+  const base = operationalBase(op);
+  const existing = bookingStoredFiles(base);
+  if (existing.some((row) => row.id === file.id))
+    throw new Error('File already attached on this booking');
+  if (!file.filename.trim()) throw new Error('File name is required');
+  if (!file.storage_key.startsWith('booking-files/'))
+    throw new Error('File is not in booking storage');
+  const next: BookingStoredFile = {
+    id: file.id,
+    filename: file.filename.trim().slice(0, 180),
+    mime_type: file.mime_type.slice(0, 120),
+    byte_length: file.byte_length,
+    sha256: file.sha256,
+    storage_key: file.storage_key,
+    added_on: file.added_on,
+    added_at: file.added_at,
+    added_by: file.added_by,
+    ...(file.added_by_name?.trim()
+      ? { added_by_name: file.added_by_name.trim().slice(0, 200) }
+      : {}),
+  };
+  return { ...base, document_files: [...existing, next] };
+}
+
+export function bookingItineraryDrafts(op: OpLike): ItineraryDraft[] {
+  if (!op || typeof op !== 'object') return [];
+  const raw = (op as Record<string, unknown>).itinerary_drafts;
+  if (!Array.isArray(raw)) return [];
+  const out: ItineraryDraft[] = [];
+  for (const row of raw) {
+    if (!row || typeof row !== 'object') continue;
+    const r = row as Record<string, unknown>;
+    const id = String(r.id || '').trim();
+    const prepared_at = String(r.prepared_at || '').trim();
+    if (!id || !prepared_at) continue;
+    const start = String(r.travel_start || '').trim();
+    const end = String(r.travel_end || '').trim();
+    const supplier = String(r.supplier || '').trim();
+    out.push({
+      id,
+      status: ITINERARY_DRAFT_STATUS,
+      prepared_at,
+      prepared_by: String(r.prepared_by || '').slice(0, 80),
+      ...(String(r.prepared_by_name || '').trim()
+        ? { prepared_by_name: String(r.prepared_by_name).trim().slice(0, 200) }
+        : {}),
+      travelers: textList(r.travelers, 50),
+      travel_start: /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : null,
+      travel_end: /^\d{4}-\d{2}-\d{2}$/.test(end) ? end : null,
+      supplier: supplier ? supplier.slice(0, 200) : null,
+      confirmations: textList(r.confirmations, 50),
+      summary: String(r.summary || '').trim().slice(0, 500),
+    });
+  }
+  return out;
+}
+
+/** Snapshot travelers, dates, supplier, and confirmations. Status is always Draft. */
+export function buildItineraryDraft(input: {
+  id: string;
+  prepared_at: string;
+  prepared_by: string;
+  prepared_by_name?: string;
+  travelers: string[];
+  travel_start: string | null;
+  travel_end: string | null;
+  supplier: string | null;
+  confirmations: string[];
+  summary?: string;
+}): ItineraryDraft {
+  const start = String(input.travel_start || '').trim();
+  const end = String(input.travel_end || '').trim();
+  const supplier = String(input.supplier || '').trim();
+  return {
+    id: input.id,
+    status: ITINERARY_DRAFT_STATUS,
+    prepared_at: input.prepared_at,
+    prepared_by: input.prepared_by,
+    ...(input.prepared_by_name?.trim()
+      ? { prepared_by_name: input.prepared_by_name.trim().slice(0, 200) }
+      : {}),
+    travelers: textList(input.travelers, 50),
+    travel_start: /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : null,
+    travel_end: /^\d{4}-\d{2}-\d{2}$/.test(end) ? end : null,
+    supplier: supplier ? supplier.slice(0, 200) : null,
+    confirmations: textList(input.confirmations, 50),
+    summary: String(input.summary || '').trim().slice(0, 500),
+  };
+}
+
+/** Append a draft. Earlier drafts stay. Never stamps a sent time. */
+export function appendItineraryDraft(op: OpLike, draft: ItineraryDraft): Record<string, unknown> {
+  const base = operationalBase(op);
+  const existing = bookingItineraryDrafts(base);
+  if (existing.some((row) => row.id === draft.id))
+    throw new Error('Itinerary draft already exists on this booking');
+  const next = buildItineraryDraft(draft);
+  return { ...base, itinerary_drafts: [...existing, next] };
+}
+
+/**
+ * Mark sent does not record a send. The returned row has no sent time.
+ * Callers must not persist a sent timestamp from this result.
+ */
+export function markDocumentSentRefused<T extends { status?: string; sent_at?: string | null }>(
+  record: T,
+): T & { sent_at: null } {
+  return { ...record, sent_at: null };
+}

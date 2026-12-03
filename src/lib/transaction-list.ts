@@ -12,7 +12,10 @@ export function transactionIndicators(
   views: Record<string, Record<string, any>[]>,
   permissions: { sale: boolean; cost: boolean },
 ) {
-  const flags: { label: string; tone: 'red' | 'amber' | 'blue' | 'gray' | 'green' }[] = [];
+  const flags: {
+    label: string;
+    tone: 'red' | 'amber' | 'blue' | 'gray' | 'green' | 'rose';
+  }[] = [];
   const balance =
     kind === 'booking'
       ? record.customer_balance
@@ -22,7 +25,10 @@ export function transactionIndicators(
   if (permissions.sale) {
     if (balance == null) flags.push({ label: 'Payment needs review', tone: 'amber' });
     else if (balance > 0)
-      flags.push({ label: kind === 'booking' ? 'Balance open' : 'Customer owes', tone: 'red' });
+      flags.push({
+        label: kind === 'booking' ? 'Balance open' : 'Customer owes',
+        tone: 'rose',
+      });
     else if (balance === 0) flags.push({ label: 'Customer paid', tone: 'green' });
     else flags.push({ label: 'Customer credit', tone: 'blue' });
   }
@@ -41,7 +47,7 @@ export function transactionIndicators(
         flags.push({ label, tone: 'amber' });
     if (
       views['Needs Attention']?.some((item) => item.booking_id === record.id) &&
-      !flags.some((flag) => flag.tone === 'red' || flag.tone === 'amber')
+      !flags.some((flag) => flag.tone === 'rose' || flag.tone === 'amber')
     )
       flags.push({ label: 'Needs attention', tone: 'amber' });
   }

@@ -5,6 +5,11 @@ import type { Actor, Permission } from './permissions';
 import { freshActor, AccessError } from './users';
 import { redactOperationalValue } from './operational-redaction';
 import { PADOVA_QA_PROJECT, selectedSupabaseProject, validateDatabaseTarget } from './project';
+import {
+  normalizeQaIssueStatus,
+  QA_ISSUE_STATUSES,
+  type QaIssueStatus,
+} from './qa-issue-status';
 
 export const QA_PERMISSIONS: Permission[] = [
   'operations',
@@ -66,6 +71,25 @@ const issueSchema = z.object({
   happened: z.string().trim().min(1).max(4000),
   notes: z.string().trim().max(4000).default(''),
 });
+
+const issueStatusSchema = z.object({
+  id: z.union([z.string().trim().min(1), z.number().int().positive()]),
+  status: z.enum(QA_ISSUE_STATUSES),
+});
+
+/** Additive column for existing QA DBs — never invents money. */
+async function ensureQaIssueStatusColumn(queryable: {
+  query: Database['query'];
+}) {
+  try {
+    await queryable.query(
+      `ALTER TABLE qa_issues ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'Open'`,
+    );
+  } catch {
+    /* older fixtures / no ALTER — list still works via normalize */
+  }
+}
+
 async function authorize(db: Database, actor: Actor) {
   if (process.env.PADOVA_QA !== '1') throw new AccessError('QA reports are unavailable', 404);
   assertQAIsolation();
@@ -83,15 +107,21 @@ async function authorize(db: Database, actor: Actor) {
 }
 export async function listQAIssues(db: Database, actor: Actor) {
   actor = await authorize(db, actor);
-  return (
+  await ensureQaIssueStatusColumn(db);
+  const rows = (
     await db.query(
       `SELECT * FROM qa_issues ${actor.role === 'OWNER' ? '' : 'WHERE reporter_id=$1'} ORDER BY created_at DESC LIMIT 500`,
       actor.role === 'OWNER' ? [] : [actor.id],
     )
   ).rows;
+  return rows.map((row) => ({
+    ...row,
+    status: normalizeQaIssueStatus(row.status),
+  }));
 }
 export async function submitQAIssue(db: Database, actor: Actor, input: unknown) {
   const data = issueSchema.parse(redactOperationalValue(input));
+  await ensureQaIssueStatusColumn(db);
   return db.transaction(async (tx) => {
     actor = await authorize({ ...db, ...tx }, actor);
     const count = (
@@ -99,20 +129,50 @@ export async function submitQAIssue(db: Database, actor: Actor, input: unknown) 
     ).rows[0];
     if (Number(count.n) >= 200)
       throw new AccessError('Report limit reached; contact the Owner', 429);
-    return (
-      await tx.query(
-        'INSERT INTO qa_issues(reporter_id,reporter_name,type,section,booking,expected,happened,notes) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id',
-        [
-          actor.id,
-          actor.name,
-          data.type,
-          data.section,
-          data.booking,
-          data.expected,
-          data.happened,
-          data.notes,
-        ],
-      )
+    const args = [
+      actor.id,
+      actor.name,
+      data.type,
+      data.section,
+      data.booking,
+      data.expected,
+      data.happened,
+      data.notes,
+    ];
+    try {
+      return (
+        await tx.query(
+          `INSERT INTO qa_issues(reporter_id,reporter_name,type,section,booking,expected,happened,notes,status)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,'Open') RETURNING id, status`,
+          args,
+        )
+      ).rows[0];
+    } catch {
+      return (
+        await tx.query(
+          `INSERT INTO qa_issues(reporter_id,reporter_name,type,section,booking,expected,happened,notes)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+          args,
+        )
+      ).rows[0];
+    }
+  });
+}
+
+/** Owner-only issue status triage (Plan Later). */
+export async function updateQAIssueStatus(db: Database, actor: Actor, input: unknown) {
+  const data = issueStatusSchema.parse(input);
+  await ensureQaIssueStatusColumn(db);
+  return db.transaction(async (tx) => {
+    actor = await authorize({ ...db, ...tx }, actor);
+    if (actor.role !== 'OWNER') throw new AccessError('Only the Owner can set issue status', 403);
+    const row = (
+      await tx.query(`UPDATE qa_issues SET status=$1 WHERE id=$2 RETURNING id, status`, [
+        data.status,
+        data.id,
+      ])
     ).rows[0];
+    if (!row) throw new AccessError('Issue not found', 404);
+    return { id: row.id, status: normalizeQaIssueStatus(row.status) as QaIssueStatus };
   });
 }

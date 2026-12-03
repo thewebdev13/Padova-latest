@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto';
 import {
   bookingTravelEndMissingMessage,
   bookingTravelEndRequired,
+  bookingTypeConfirmationLabel,
+  bookedThroughConfirmationLabel,
   derivedTravel,
   travelDateLabels,
   originalConfirmedRate,
@@ -26,7 +28,7 @@ test('Plan Do-now: hotel check-out / round-trip return required; blank stays mis
   assert.equal(bookingTravelEndRequired({ product: 'Other' }), false);
   assert.match(
     bookingTravelEndMissingMessage({ product: 'Hotel', travel_end: '' }) || '',
-    /Check-out date/i,
+    /Check-out/i,
   );
   assert.match(
     bookingTravelEndMissingMessage({
@@ -34,7 +36,7 @@ test('Plan Do-now: hotel check-out / round-trip return required; blank stays mis
       trip_type: 'Round Trip',
       travel_end: '',
     }) || '',
-    /Return Date/i,
+    /Return/i,
   );
   assert.equal(
     bookingTravelEndMissingMessage({ product: 'Hotel', travel_end: '2027-03-04' }),
@@ -47,7 +49,19 @@ test('Plan Do-now: hotel check-out / round-trip return required; blank stays mis
 });
 
 test('structured travel derives the summary and dates without duplicating employee input', () => {
-  assert.deepEqual(travelDateLabels('Flight'), { start: 'Departure Date', end: undefined });
+  assert.deepEqual(travelDateLabels('Flight'), { start: 'Depart', end: undefined });
+  assert.deepEqual(travelDateLabels('Flight', 'Round Trip'), {
+    start: 'Depart',
+    end: 'Return',
+  });
+  assert.deepEqual(travelDateLabels('Hotel'), { start: 'Check-in', end: 'Check-out' });
+  assert.deepEqual(travelDateLabels('Car'), { start: 'Pick-up', end: 'Drop-off' });
+  assert.equal(bookingTypeConfirmationLabel('Flight'), 'Airline confirmation');
+  assert.equal(bookingTypeConfirmationLabel('Hotel'), 'Hotel confirmation');
+  assert.equal(bookingTypeConfirmationLabel('Car'), 'Rental confirmation');
+  assert.equal(bookingTypeConfirmationLabel('Other'), 'Confirmation');
+  assert.equal(bookedThroughConfirmationLabel('Expedia'), 'Confirmation at Expedia');
+  assert.equal(bookedThroughConfirmationLabel(''), 'Where booked');
   const flight = derivedTravel(
     {
       product: 'Flight',
@@ -99,7 +113,8 @@ test('structured travel derives the summary and dates without duplicating employ
   };
   assert.equal(bookingProductDetails(car).departure_local, '2027-03-01T09:30');
   assert.match(derivedTravel(car, 'Rental Co').summary, /JFK → EWR/);
-  assert.equal(travelDateLabels('Other').start, 'Start date');
+  assert.equal(travelDateLabels('Other').start, 'Start');
+  assert.equal(travelDateLabels('Other').end, 'End');
   assert.deepEqual(bookingProductDetails({ product: 'Other', description: 'Museum visit' }), {
     description: 'Museum visit',
   });

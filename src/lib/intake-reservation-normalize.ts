@@ -12,9 +12,22 @@ function isAgencyImprintName(name: string): boolean {
   return /^(shmuel\s+padawer|padova(\s+travels?)?|padova\s+travel)$/i.test(name.trim());
 }
 
-/** Padova Field:Value paste near the top — leave those alone. */
-const PADOVA_PASTE_HEAD =
-  /^(customer|client|product|traveler|guest|pnr|confirmation|booking reference|airline|route|price|total)\s*:/im;
+/** One Field:Value paste line (Plan QA Booked Through / Cost / Confirmation at). */
+const PADOVA_PASTE_LINE =
+  /^(customer|client|product|traveler|guest|booked through|customer price|cost|total cost|padova cost|trip cost|airline pnr|pnr|confirmation(?:\s+at\b[^:]*)?|booking source confirmation|source confirmation|trip type|route|sale|seller cost|notes|price|total)\s*:/i;
+
+/** Structured Padova paste near the top — leave alone (do not Cap1-rewrite). */
+function looksLikePadovaFieldPaste(text: string): boolean {
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 12);
+  const hits = lines.filter((l) => PADOVA_PASTE_LINE.test(l)).length;
+  if (hits >= 2) return true;
+  // Single intentional starter line is enough (Booked Through / Customer Price paste).
+  return hits === 1 && PADOVA_PASTE_LINE.test(lines[0] || '');
+}
 
 const MONTHS: Record<string, string> = {
   january: '01',
@@ -903,6 +916,9 @@ function isEtihadExtrasReceipt(text: string): boolean {
 export function isReservationProse(raw: string): boolean {
   const text = raw.normalize('NFKC').trim();
   if (!text) return false;
+  // Structured Padova Field:Value paste wins over Cap1/channel prose heuristics
+  // (e.g. "Booked Through: Capital One Travel" must not be rewritten).
+  if (looksLikePadovaFieldPaste(text)) return false;
   if (
     isGdsItinerary(text) ||
     isCapitalOneConfirmation(text) ||
@@ -913,8 +929,6 @@ export function isReservationProse(raw: string): boolean {
     isEtihadReceipt(text)
   )
     return true;
-  // Structured Padova paste — do not rewrite.
-  if (PADOVA_PASTE_HEAD.test(text.slice(0, 800))) return false;
   return false;
 }
 
@@ -1013,14 +1027,27 @@ export function normalizeReservationProseToPaste(raw: string): string {
     ].filter(Boolean);
     if (!lines.some((l) => l.startsWith('Notes:'))) lines.push(`Notes: ${bits.join(' ')}`);
   } else if (total && !foreignTotal) {
-    lines.push(`Total: ${total}`);
-    const bits = [
-      'Total from reservation receipt, confirm customer price vs card/points charge before Save.',
-      pointsUsed ? `Points used: ${pointsUsed}.` : '',
-      commissionable ? 'Confirmation says rate is commissionable.' : '',
-      customerNote,
-    ].filter(Boolean);
-    lines.push(`Notes: ${bits.join(' ')}`);
+    // Amex "Total Cost" is card/supplier charge — never invent Sale from it.
+    // Other receipts keep Total → Sale (staff still confirm). Expedia Total stays sale.
+    if (/Total Cost\s*:/i.test(text)) {
+      lines.push(`Total Cost: ${total}`);
+      const bits = [
+        'Receipt Total Cost mapped to Cost only. Enter Customer Price (Sale) separately — do not assume they match.',
+        pointsUsed ? `Points used: ${pointsUsed}.` : '',
+        commissionable ? 'Confirmation says rate is commissionable.' : '',
+        customerNote,
+      ].filter(Boolean);
+      lines.push(`Notes: ${bits.join(' ')}`);
+    } else {
+      lines.push(`Total: ${total}`);
+      const bits = [
+        'Total from reservation receipt, confirm customer price vs card/points charge before Save.',
+        pointsUsed ? `Points used: ${pointsUsed}.` : '',
+        commissionable ? 'Confirmation says rate is commissionable.' : '',
+        customerNote,
+      ].filter(Boolean);
+      lines.push(`Notes: ${bits.join(' ')}`);
+    }
   } else if (foreignTotal) {
     // Do not invent USD from EUR/GBP — staff enter customer price after FX review.
     const bits = [

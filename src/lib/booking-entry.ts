@@ -143,6 +143,11 @@ export const operationalEntry = z.object({
     .optional(),
   /** Plan Cash / GDS: fare commissionable yes/no (drives 50/50 vs optional $50 PNR). */
   gds_commissionable: z.enum(['Yes', 'No', 'Unknown']).optional(),
+  /**
+   * Cap1 / PM sheet evidence on a live booking (text only).
+   * Never invents a second sale, receipt, Cap1 asset, or payment — SheetEvidence CTAs only.
+   */
+  pm_evidence: z.record(z.string(), z.string().max(2000)).optional(),
   /** How the booking was captured: whatsapp | email | staff_paste | staff_upload | manual. */
   intake_source: z
     .enum(['whatsapp', 'email', 'staff_paste', 'staff_upload', 'instinct', 'manual'])
@@ -172,6 +177,14 @@ export const operationalEntry = z.object({
       method: label.optional(),
       account_id: uuid.nullish(),
       notes: note,
+      /** This booking only: IATA collecting agency (10% keep / 90% Padova unless the split is changed). */
+      collecting_agency: z.boolean().optional(),
+      agency_retained: cents.optional(),
+      agency_keep_bps: z.number().int().min(0).max(10000).optional(),
+      split_changed: z.boolean().optional(),
+      /** Recorded on the booking. Not a cash receipt until a commission receipt is posted. */
+      actual_amount: cents.optional(),
+      actual_on: z.iso.date().optional(),
     })
     .optional(),
   // Extra receivable when another party also owes commission (e.g. second account path).
@@ -191,6 +204,12 @@ export const operationalEntry = z.object({
       method: label.optional(),
       account_id: uuid.nullish(),
       notes: note,
+      collecting_agency: z.boolean().optional(),
+      agency_retained: cents.optional(),
+      agency_keep_bps: z.number().int().min(0).max(10000).optional(),
+      split_changed: z.boolean().optional(),
+      actual_amount: cents.optional(),
+      actual_on: z.iso.date().optional(),
     })
     .optional(),
   // Partnership org with accepted agreement + accounting party — creates Commission Payable in one place.
@@ -288,6 +307,11 @@ export const operationalEntry = z.object({
     )
     .max(50)
     .optional(),
+  /**
+   * PDF #2 draft profit drivers (staff-entered).
+   * Formulas: SHMUEL-PROFIT-RULES.md via profit-by-how-booked — never invent amounts here.
+   */
+  draft_profit_drivers: z.record(z.string(), z.string().max(80)).optional(),
 });
 
 export const sourceMethodSchema = z.object({

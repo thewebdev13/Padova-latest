@@ -87,6 +87,9 @@ export function padovaStorage(raw: Database, provider?: AuthProvider): Database 
     ...adapted(raw, provider),
     close: () => raw.close(),
     dump: raw.dump ? () => raw.dump!() : undefined,
+    withSession: raw.withSession
+      ? (fn) => raw.withSession!(async (tx) => fn(adapted(tx, provider)))
+      : undefined,
     transaction: (fn) =>
       raw.transaction(async (tx) => {
         await tx.query('SET LOCAL search_path=padova,pg_catalog');

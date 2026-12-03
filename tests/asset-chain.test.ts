@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildAssetChain } from '../src/lib/asset-chain';
+import { assetSourceBookingLabel, buildAssetChain } from '../src/lib/asset-chain';
 
 test('Plan voucher chain: price match + sold below face → net', () => {
   // Plan example: $500 price match, $1,000 face sold for $900 → +$500 −$100 = +$400.
@@ -87,4 +87,14 @@ test('sale without known face stays Incomplete ≠ invent vs-face', () => {
   assert.equal(chain.incomplete, true);
   assert.equal(chain.steps.find((s) => s.kind === 'sale')?.amount_cents, null);
   assert.equal(chain.net_cents, null);
+});
+
+test('assetSourceBookingLabel shows code · summary; blank stays blank', () => {
+  assert.equal(
+    assetSourceBookingLabel({ code: 'PDV-1103', summary: 'TLV to JNB' }),
+    'PDV-1103 · TLV to JNB',
+  );
+  assert.equal(assetSourceBookingLabel({ code: 'PDV-1103' }), 'PDV-1103');
+  assert.equal(assetSourceBookingLabel({ id: 'b1' }), 'Source booking linked');
+  assert.equal(assetSourceBookingLabel({}), '');
 });

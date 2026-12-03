@@ -47,8 +47,12 @@ test('calendar attention ignores missing customer sale when supplier cost is kno
     travel_start: '2026-11-20',
     travel_end: '2026-11-21',
   };
-  const [entry] = calendarEntries([booking], [], 'All');
-  assert.equal(entry.attention, false);
+  // Flight with start≠end → outbound + return (not a multi-day bar).
+  const entries = calendarEntries([booking], [], 'All');
+  assert.equal(entries.length, 2);
+  assert.ok(entries.every((e) => e.attention === false));
+  assert.equal(entries[0].travel_start, entries[0].travel_end);
+  assert.equal(entries[1].travel_start, entries[1].travel_end);
   const missingCost = calendarEntries(
     [{ ...booking, travelers: '', supplier_cost_incomplete: true }],
     [],

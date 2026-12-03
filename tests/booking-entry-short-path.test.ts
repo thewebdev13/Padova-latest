@@ -9,6 +9,7 @@ import {
   bookingEntryMoreShouldOpen,
   bookingEntryNotesMoreShouldOpen,
   bookingEntryPrimaryNav,
+  bookingEntrySectionVisible,
   bookingFixedMarginShouldOpen,
   bookingPercentPricingShouldOpen,
   bookingTravelMoreShouldOpen,
@@ -23,6 +24,110 @@ test('Plan short New Booking nav is five primary steps', () => {
     bookingEntryPrimaryNav().map((s) => s.label),
     ['Customer', 'Travel', 'How booked', 'Price & cost', 'More'],
   );
+});
+
+test('Mock Simple depth hides How booked and More; Expand keeps all five', () => {
+  assert.deepEqual(
+    bookingEntryPrimaryNav('simple').map((s) => s.id),
+    ['customer', 'travel', 'money'],
+  );
+  assert.equal(bookingEntrySectionVisible('simple', 'how'), false);
+  assert.equal(bookingEntrySectionVisible('simple', 'more'), false);
+  assert.equal(bookingEntrySectionVisible('simple', 'money'), true);
+  assert.equal(bookingEntrySectionVisible('expand', 'how'), true);
+  assert.equal(bookingEntrySectionVisible('expand', 'more'), true);
+  const entry = readFileSync(join(process.cwd(), 'src/components/booking-entry.tsx'), 'utf8');
+  assert.match(entry, /booking-entry-depth/);
+  assert.match(entry, /setEntryDepth\(BOOKING_ENTRY_DEPTH\.simple\)/);
+  assert.match(entry, /setEntryDepth\(BOOKING_ENTRY_DEPTH\.expand\)/);
+  assert.match(entry, /bookingEntryValuesForDepth\(old, BOOKING_ENTRY_DEPTH\.simple\)/);
+  assert.match(entry, /bookingEntryValuesForDepth\(old, BOOKING_ENTRY_DEPTH\.expand\)/);
+  assert.match(entry, /Profit \(calculated\)/);
+});
+
+test('Page Simple is mock one-card (no section nav / Quick start; Type + money + dual Save)', () => {
+  const entry = readFileSync(join(process.cwd(), 'src/components/booking-entry.tsx'), 'utf8');
+  const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8');
+  assert.match(entry, /booking-entry-mock-simple/);
+  assert.match(entry, /const mockSimple = pageMode && simpleMode/);
+  assert.match(entry, /booking-mock-type-row/);
+  assert.match(entry, /booking-mock-money-row/);
+  assert.match(entry, /Save and go to Bookings/);
+  assert.match(entry, /Balance owed \(calculated\)/);
+  assert.match(entry, /open_after_save/);
+  assert.match(entry, /'Booked through'/);
+  assert.match(entry, /sheetSourceConfirmationLabel/);
+  assert.match(entry, /booking-mock-route-pick/);
+  assert.match(entry, /mock-entry-origin/);
+  assert.match(entry, /Property or city/);
+  // Mock Simple order: Route → money row → Booked through (not dates before money).
+  assert.match(
+    entry,
+    /booking-mock-route[\s\S]*booking-mock-money-row[\s\S]*Booked through[\s\S]*Date booked/,
+  );
+  // Section pills stay for Expand / modal; Quick start is modal-only (not page).
+  assert.match(entry, /!pageMode \?[\s\S]*booking-section-nav/);
+  assert.match(entry, /pageExpand \?[\s\S]*BookingEntryExpandPreview[\s\S]*!mockSimple \?[\s\S]*booking-quick-paste/);
+  assert.match(entry, /BookingEntryExpandPreview/);
+  assert.doesNotMatch(entry, /booking-mock-expand-tabs/);
+  assert.match(
+    entry,
+    /props\.presentation === 'page' \? BOOKING_ENTRY_DEPTH\.simple : BOOKING_ENTRY_DEPTH\.expand/,
+  );
+  assert.match(css, /\.booking-entry\.booking-entry-mock-simple/);
+  assert.match(css, /\.booking-mock-type-seg/);
+});
+
+test('Page Simple money matches mock (no Trip Type; How paid always; Expand keeps Multi-City)', () => {
+  const entry = readFileSync(join(process.cwd(), 'src/components/booking-entry.tsx'), 'utf8');
+  assert.match(entry, /Choose How paid for Paid now/);
+  assert.doesNotMatch(
+    entry,
+    /mockSimple[\s\S]{0,200}select\('trip_type', 'Trip Type'/,
+  );
+  assert.match(
+    entry,
+    /!mockCard && v\.product === 'Flight'[\s\S]*select\('trip_type', 'Trip Type', \['One Way', 'Round Trip', 'Multi-City'\]\)/,
+  );
+  assert.match(entry, /trip_type === 'Multi-City'[\s\S]*Round Trip/);
+  assert.match(entry, /!mockCard && \([\s\S]*Travel docs/);
+  // How paid / Reference are not gated on received > 0 in the mock money row.
+  assert.match(
+    entry,
+    /booking-mock-money-row[\s\S]*How paid[\s\S]*Reference[\s\S]*booking-mock-dates-row/,
+  );
+  assert.match(entry, /booking-mock-traveler-paste/);
+  assert.match(entry, /First and last name/);
+  assert.match(entry, /Travelers \(Pax\)/);
+  assert.match(entry, /booking-mock-people-row/);
+  assert.doesNotMatch(entry, /Search or type a new one/);
+  assert.doesNotMatch(entry, /Later payments go in the full booking/);
+  assert.doesNotMatch(
+    entry,
+    /mockCard \? \([\s\S]{0,400}placeholder="Legal name"/,
+  );
+  assert.doesNotMatch(
+    entry,
+    /booking-mock-money-row[\s\S]*usd\(v\.received\) \? \([\s\S]*How paid/,
+  );
+  assert.match(entry, /receipt_method: 'Zelle'/);
+  assert.match(entry, /!pageMode \|\| readingPasteFile/);
+});
+
+test('staff UI has no TEST / SYNTHETIC or yellow PRACTICE banners', () => {
+  const form = readFileSync(join(process.cwd(), 'src/components/command-form.tsx'), 'utf8');
+  const ws = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
+  assert.doesNotMatch(form, /TEST \/ SYNTHETIC \(PRACTICE ONLY\)/);
+  assert.doesNotMatch(form, /test-dialog-label/);
+  assert.doesNotMatch(ws, /demo-banner/);
+  assert.doesNotMatch(ws, /TEST \/ SYNTHETIC/);
+  assert.doesNotMatch(ws, /TEST · Local synthetic ledger/);
+  assert.doesNotMatch(ws, /Unfinished booking on this device/);
+  assert.doesNotMatch(ws, /Newest first\. Date booked, customer, travelers/);
+  assert.match(ws, /Continue draft/);
+  assert.match(ws, /bookingDetailTab === 'referrer'/);
+  assert.match(ws, /Off by default/);
+  assert.match(ws, /\+ Add referrer/);
 });
 
 test('More opens only when rare Plan fields are filled', () => {
@@ -46,6 +151,8 @@ test('More opens only when rare Plan fields are filled', () => {
 test('More Travel Details opens only when rare travel fields are filled', () => {
   assert.equal(bookingTravelMoreShouldOpen({}), false);
   assert.equal(bookingTravelMoreShouldOpen({ cabin: '  ' }), false);
+  // Date booked is primary (defaults today) — must not force Travel More open.
+  assert.equal(bookingTravelMoreShouldOpen({ booked_on: '2026-11-26' }), false);
   assert.equal(bookingTravelMoreShouldOpen({ cabin: 'Economy' }), true);
   assert.equal(bookingTravelMoreShouldOpen({ flight_numbers: 'DL100' }), true);
   assert.equal(bookingTravelMoreShouldOpen({ ticket_numbers: '001' }), true);
@@ -55,6 +162,17 @@ test('More Travel Details opens only when rare travel fields are filled', () => 
     false,
   );
   assert.equal(bookingTravelMoreShouldOpen({ ticketing_status: 'Ticketed' }), true);
+  const entry = readFileSync(join(process.cwd(), 'src/components/booking-entry.tsx'), 'utf8');
+  const stateLib = readFileSync(join(process.cwd(), 'src/lib/booking-entry-state.ts'), 'utf8');
+  assert.match(entry, /More — rare only/);
+  assert.match(stateLib, /Date booked is primary/);
+  assert.doesNotMatch(
+    stateLib.slice(
+      stateLib.indexOf('export function bookingTravelMoreShouldOpen'),
+      stateLib.indexOf('export function bookingPercentPricingShouldOpen'),
+    ),
+    /present\(v\.booked_on\)/,
+  );
 });
 
 test('Percent-off pricing stays collapsed until chosen or filled', () => {

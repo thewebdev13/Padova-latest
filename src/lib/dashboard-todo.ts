@@ -19,6 +19,7 @@ export const PLAN_TODO_CATEGORIES = [
   'commission',
   'expiring',
   'missing_cost',
+  'needs_dates',
   'unpaid',
   'task',
   'other',
@@ -32,6 +33,7 @@ export const PLAN_TODO_CATEGORY_LABELS: Record<PlanTodoCategory, string> = {
   commission: 'Commissions',
   expiring: 'Expiring credits',
   missing_cost: 'Missing cost',
+  needs_dates: 'Needs dates',
   unpaid: 'Unpaid balances',
   task: 'Team tasks',
   other: 'Other',
@@ -59,6 +61,7 @@ export function classifyPlanTodo(row: {
     /missing cost|cost remains unknown|supplier_cost_incomplete|cost estimate/.test(blob)
   )
     return 'missing_cost';
+  if (/missing dates|needs dates/.test(blob)) return 'needs_dates';
   if (
     /unpaid|customer owes|owes sellers|balance open|seller unpaid|pay asap|acquisition_due/.test(
       blob,
@@ -98,6 +101,9 @@ export type DashboardTodoItem = {
 };
 
 export type PlanTodoItem = DashboardTodoItem & { category: PlanTodoCategory };
+
+/** Feedback #7 — Open tab + All + category filters share one tab type. */
+export type PlanTodoTab = 'Open' | PlanTodoCategory | 'All';
 
 /**
  * Plan shareable address for a To-do row when it points at a known record.
@@ -163,7 +169,8 @@ export function buildDashboardTodoList(input: {
 
   const push = (item: DashboardTodoItem) => {
     if (out.length >= limit) return;
-    const dedupe = `${item.kind}:${item.booking_id || ''}:${item.title}`;
+    // Kind-agnostic: attention + Needs Attention follow-ups must not double-count.
+    const dedupe = `${item.booking_id || item.record_id || item.task_id || ''}:${item.title}`;
     if (seen.has(dedupe)) return;
     seen.add(dedupe);
     out.push(item);
@@ -249,8 +256,37 @@ const PLAN_TODO_VIEW_KEYS = [
 ] as const;
 
 /**
+ * Feedback #7 shared **Open** queue: open team tasks + money-critical attention /
+ * Needs Attention follow-ups. Never merges operational inventory views (those are All).
+ * Same length must feed Dashboard Open tasks, To-do card, menu badge, and Open tab.
+ */
+export function buildPlanTodoOpenList(input: {
+  tasks?: Parameters<typeof buildDashboardTodoList>[0]['tasks'];
+  attention?: Parameters<typeof buildDashboardTodoList>[0]['attention'];
+  followups?: Parameters<typeof buildDashboardTodoList>[0]['followups'];
+  /** Cap for Dashboard card preview only — never use for badge / Open count. */
+  limit?: number;
+}): PlanTodoItem[] {
+  const capped =
+    input.limit != null && Number.isFinite(input.limit) && input.limit > 0
+      ? Math.floor(input.limit)
+      : null;
+  const base = buildDashboardTodoList({
+    tasks: input.tasks,
+    attention: input.attention,
+    followups: input.followups,
+    limit: capped ?? Number.POSITIVE_INFINITY,
+  });
+  return base.map((item) => ({
+    ...item,
+    category: classifyPlanTodo(item),
+  }));
+}
+
+/**
  * Plan single To-do surface: refunds, price matches, commissions, expiring credits,
  * missing cost, unpaid balances — plus open team tasks. Dedupes across views.
+ * This is the **All** inventory (can be much larger than Open).
  */
 export function buildPlanTodoList(input: {
   tasks?: Parameters<typeof buildDashboardTodoList>[0]['tasks'];
@@ -272,24 +308,33 @@ export function buildPlanTodoList(input: {
       due_on?: string | null;
     }>
   >;
+  /**
+   * Cap for previews only. Omit / Infinity = full incomplete set for All tab.
+   * Never default to 100 — that made counts drift vs real filtered inventory.
+   */
   limit?: number;
 }): PlanTodoItem[] {
-  const limit = input.limit ?? 100;
+  const capped =
+    input.limit != null && Number.isFinite(input.limit) && input.limit > 0
+      ? Math.floor(input.limit)
+      : null;
   const base = buildDashboardTodoList({
     tasks: input.tasks,
     attention: input.attention,
     followups: input.followups,
-    limit,
+    limit: capped ?? Number.POSITIVE_INFINITY,
   });
   const out: PlanTodoItem[] = base.map((item) => ({
     ...item,
     category: classifyPlanTodo(item),
   }));
-  const seen = new Set(out.map((i) => `${i.booking_id || ''}:${i.title}`));
+  const seen = new Set(
+    out.map((i) => `${i.booking_id || i.record_id || i.task_id || ''}:${i.title}`),
+  );
 
   for (const view of PLAN_TODO_VIEW_KEYS) {
     for (const row of input.operationalViews?.[view] ?? []) {
-      if (out.length >= limit) break;
+      if (capped != null && out.length >= capped) break;
       const title =
         row.title ||
         (row.code ? `${row.code} · ${view}` : null) ||
@@ -313,7 +358,7 @@ export function buildPlanTodoList(input: {
     }
   }
 
-  return out.slice(0, limit);
+  return capped != null ? out.slice(0, capped) : out;
 }
 
 export function filterPlanTodoList(
@@ -322,6 +367,34 @@ export function filterPlanTodoList(
 ): PlanTodoItem[] {
   if (category === 'All') return items;
   return items.filter((i) => i.category === category);
+}
+
+/** Category counts for All inventory (Open is counted separately). */
+export function planTodoCategoryCounts(
+  items: PlanTodoItem[],
+): Record<PlanTodoCategory, number> {
+  const counts = Object.fromEntries(PLAN_TODO_CATEGORIES.map((c) => [c, 0])) as Record<
+    PlanTodoCategory,
+    number
+  >;
+  for (const item of items) counts[item.category] += 1;
+  return counts;
+}
+
+/**
+ * Feedback #7: land on a tab that has items — Open first, then Plan category order, else All.
+ */
+export function planTodoDefaultTab(input: {
+  open: number;
+  categories: Partial<Record<PlanTodoCategory, number>>;
+  all: number;
+}): PlanTodoTab {
+  if (input.open > 0) return 'Open';
+  for (const cat of PLAN_TODO_CATEGORIES) {
+    if ((input.categories[cat] ?? 0) > 0) return cat;
+  }
+  if (input.all > 0) return 'All';
+  return 'Open';
 }
 
 /**

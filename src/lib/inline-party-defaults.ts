@@ -5,7 +5,7 @@
  */
 
 export type InlinePartyCreateDefaults = {
-  kind: 'person' | 'supplier' | 'partner';
+  kind: 'person' | 'supplier' | 'partner' | 'company';
   roles: string[];
 };
 
@@ -25,6 +25,10 @@ export function inlinePartyCreateDefaults(opts: {
     return { kind: 'partner', roles: ['seller'] };
 
   if (key === 'referrer_id') return { kind: 'person', roles: ['referrer'] };
+
+  // Plan triage: Add commission payer from inside the commission screen (company / IATA).
+  if (key === 'payer_id' && command === 'commission')
+    return { kind: 'company', roles: ['commission_payer'] };
 
   if (key === 'payer_id' || key === 'collector_id')
     return { kind: 'person', roles: ['payer'] };

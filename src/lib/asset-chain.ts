@@ -213,3 +213,20 @@ export function buildAssetChain(input: AssetChainInput): AssetChain {
 
   return { steps, net_cents: net, incomplete };
 }
+
+/**
+ * Plan QA #4: Source booking field on credit/voucher — show code · summary when known.
+ * Blank stays blank (never invent a booking code).
+ */
+export function assetSourceBookingLabel(input: {
+  code?: string | null;
+  summary?: string | null;
+  id?: string | null;
+}): string {
+  const code = String(input.code || '').trim();
+  const summary = String(input.summary || '').trim();
+  if (code && summary) return `${code} · ${summary}`;
+  if (code) return code;
+  if (summary) return summary;
+  return String(input.id || '').trim() ? 'Source booking linked' : '';
+}

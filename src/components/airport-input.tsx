@@ -2,11 +2,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { fixedMenuStyleFromRect } from '@/lib/fixed-menu-style';
 import { searchableDropdownOpensFor } from '@/lib/searchable-dropdown-policy';
+import {
+  ENTRY_SEARCH_DEBOUNCE_MS,
+  recentPlaces,
+  rememberRecentPlace,
+} from '@/lib/entry-search';
+
 const airports = [
   ['EWR', 'Newark'],
   ['JFK', 'New York JFK'],
   ['LGA', 'New York LaGuardia'],
   ['TLV', 'Tel Aviv'],
+  ['ATH', 'Athens'],
   ['LHR', 'London Heathrow'],
   ['CDG', 'Paris Charles de Gaulle'],
   ['MAD', 'Madrid'],
@@ -21,27 +28,76 @@ const airports = [
   ['AMS', 'Amsterdam'],
   ['ZRH', 'Zurich'],
 ];
+
 export default function AirportInput({
   id,
   label,
   value,
   onChange,
+  hideLabel = false,
+  placeholder = 'Airport code or name',
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** Mock Simple From/To row — label is aria-only so the shell stays one field tall. */
+  hideLabel?: boolean;
+  placeholder?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
+  // Local text keeps typing responsive — parent updates are debounced (select is immediate).
+  const [text, setText] = useState(value);
   const [menuStyle, setMenuStyle] = useState<CSSProperties | undefined>();
   const input = useRef<HTMLInputElement>(null);
   const blurClose = useRef<number | null>(null);
-  const choices = airports
-    .filter(
-      ([code, name]) => !searching || `${code} ${name}`.toLowerCase().includes(value.toLowerCase()),
-    )
-    .sort((a, b) => Number(b[0] === value) - Number(a[0] === value));
+  const debounceRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setText(value);
+  }, [value]);
+
+  useEffect(() => {
+    return () => {
+      if (blurClose.current != null) window.clearTimeout(blurClose.current);
+      if (debounceRef.current != null) window.clearTimeout(debounceRef.current);
+    };
+  }, []);
+
+  const q = text.trim().toLowerCase();
+  const recent = recentPlaces('airports');
+  const choices = [
+    ...recent
+      .filter((code) => !q || code.toLowerCase().includes(q))
+      .map((code) => {
+        const hit = airports.find(([c]) => c === code);
+        return hit ?? ([code, code] as [string, string]);
+      }),
+    ...airports.filter(
+      ([code, name]) =>
+        (!searching || `${code} ${name}`.toLowerCase().includes(q)) &&
+        !recent.includes(code),
+    ),
+  ].sort((a, b) => Number(b[0] === value) - Number(a[0] === value));
+
+  const commit = (next: string, immediate = false) => {
+    const code = String(next || '')
+      .trim()
+      .toUpperCase();
+    setText(code);
+    if (immediate) {
+      if (debounceRef.current != null) window.clearTimeout(debounceRef.current);
+      if (code) rememberRecentPlace('airports', code);
+      onChange(code);
+      return;
+    }
+    if (debounceRef.current != null) window.clearTimeout(debounceRef.current);
+    debounceRef.current = window.setTimeout(() => {
+      onChange(code);
+    }, ENTRY_SEARCH_DEBOUNCE_MS);
+  };
+
   useLayoutEffect(() => {
     if (!open || !input.current) {
       setMenuStyle(undefined);
@@ -59,15 +115,13 @@ export default function AirportInput({
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [open, value]);
-  useEffect(() => {
-    return () => {
-      if (blurClose.current != null) window.clearTimeout(blurClose.current);
-    };
-  }, []);
+  }, [open, text]);
+
   return (
-    <div className={`form-field search-select${open ? ' is-open' : ''}`}>
-      <label htmlFor={id}>{label}</label>
+    <div
+      className={`form-field search-select${open ? ' is-open' : ''}${hideLabel ? ' airport-input-compact' : ''}`}
+    >
+      {hideLabel ? null : <label htmlFor={id}>{label}</label>}
       <input
         ref={input}
         id={id}
@@ -76,11 +130,10 @@ export default function AirportInput({
         aria-expanded={open}
         aria-controls={`${id}-airports`}
         autoComplete="off"
-        placeholder="Airport code or name"
-        value={value}
+        placeholder={placeholder}
+        value={text}
         onFocus={(e) => {
           if (blurClose.current != null) window.clearTimeout(blurClose.current);
-          // Plan Do-now: do not open on tab-focus alone (same as SearchableSelect).
           e.target.select();
           setSearching(false);
           if (searchableDropdownOpensFor('focus')) setOpen(true);
@@ -90,13 +143,18 @@ export default function AirportInput({
           setSearching(false);
           if (searchableDropdownOpensFor('click')) setOpen(true);
         }}
-        onBlur={() => {
-          blurClose.current = window.setTimeout(() => setOpen(false), 250);
+        onBlur={(e) => {
+          const next = e.currentTarget.value;
+          blurClose.current = window.setTimeout(() => {
+            setOpen(false);
+            const same = next.trim().toUpperCase() === String(value || '').trim().toUpperCase();
+            if (!same) commit(next, true);
+          }, 250);
         }}
         onChange={(e) => {
           setSearching(true);
           if (searchableDropdownOpensFor('change')) setOpen(true);
-          onChange(e.target.value.toUpperCase());
+          commit(e.target.value.toUpperCase(), false);
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -108,10 +166,12 @@ export default function AirportInput({
             e.stopPropagation();
             setOpen(false);
           }
-          if (e.key === 'Enter' && open) {
+          if (e.key === 'Enter') {
             e.preventDefault();
-            if (choices[0]) onChange(choices[0][0]);
-            setOpen(false);
+            if (open && choices[0]) {
+              commit(choices[0][0], true);
+              setOpen(false);
+            }
           }
         }}
       />
@@ -127,19 +187,18 @@ export default function AirportInput({
               key={code}
               type="button"
               role="option"
-              aria-selected={code === value}
+              aria-selected={code === value || code === text}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 if (blurClose.current != null) window.clearTimeout(blurClose.current);
-                onChange(code);
+                commit(code, true);
                 setOpen(false);
               }}
             >
-              {code === value ? '✓ ' : ''}
+              {code === value || code === text ? '✓ ' : ''}
               {code} · {name}
             </button>
           ))}
-          <small className="search-select-hint">Search or enter another airport code.</small>
         </div>
       )}
     </div>

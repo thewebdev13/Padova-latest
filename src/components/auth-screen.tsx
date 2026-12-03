@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { FieldError, FormAlert, ReqMark, formFieldClass } from './form-feedback';
 import {
   isEmptyFieldValue,
@@ -7,6 +8,47 @@ import {
   requiredFieldMessage,
   type FieldErrorMap,
 } from '@/lib/form-field-errors';
+import { classifyLoginError } from '@/lib/auth-login-errors';
+
+function PasswordInput({
+  id,
+  name,
+  minLength,
+  maxLength = 500,
+  autoComplete,
+  onChange,
+}: {
+  id: string;
+  name: string;
+  minLength?: number;
+  maxLength?: number;
+  autoComplete?: string;
+  onChange?: () => void;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="password-input-wrap">
+      <input
+        id={id}
+        name={name}
+        type={visible ? 'text' : 'password'}
+        minLength={minLength}
+        maxLength={maxLength}
+        autoComplete={autoComplete}
+        onChange={onChange}
+      />
+      <button
+        type="button"
+        className="password-visibility-toggle"
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-pressed={visible}
+        onClick={() => setVisible((v) => !v)}
+      >
+        {visible ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+      </button>
+    </div>
+  );
+}
 
 export default function AuthScreen({
   onLogin,
@@ -22,14 +64,19 @@ export default function AuthScreen({
     [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({}),
     [attempted, setAttempted] = useState(false),
     [message, setMessage] = useState(''),
+    [qaResetUrl, setQaResetUrl] = useState(''),
     [busy, setBusy] = useState(false);
   useEffect(() => {
     const read = () => {
-      const value = new URLSearchParams(window.location.hash.slice(1)).get('reset');
+      const fromHash = new URLSearchParams(window.location.hash.slice(1)).get('reset');
+      const fromQuery = new URLSearchParams(window.location.search).get('recovery');
+      const value = fromHash || fromQuery;
       if (value) {
         setToken(value);
         setMode('reset');
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        setQaResetUrl('');
+        setMessage('');
+        window.history.replaceState(null, '', window.location.pathname);
       }
     };
     read();
@@ -48,6 +95,27 @@ export default function AuthScreen({
     setFieldErrors({});
     setAttempted(false);
     setMessage('');
+    setQaResetUrl('');
+  };
+  const openQaReset = () => {
+    if (!qaResetUrl) return;
+    try {
+      const u = new URL(qaResetUrl, window.location.origin);
+      const value =
+        new URLSearchParams(u.hash.slice(1)).get('reset') || u.searchParams.get('recovery');
+      if (value) {
+        setToken(value);
+        setMode('reset');
+        setQaResetUrl('');
+        setMessage('');
+        setError('');
+        setFieldErrors({});
+        return;
+      }
+    } catch {
+      /* fall through */
+    }
+    window.location.assign(qaResetUrl);
   };
   if (codes.length)
     return (
@@ -146,17 +214,43 @@ export default function AuthScreen({
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify(data),
-                }),
-                result = await r.json();
-              if (!r.ok) throw new Error(result.error);
-              if (mode === 'login') await onLogin();
-              else if (mode === 'request') {
+                  // Avoid an endless “Please wait…” if Auth/DB hangs on hosted QA.
+                  signal: AbortSignal.timeout(25000),
+                });
+              const result = await r.json().catch(() => ({}));
+              if (!r.ok) {
+                const serverMsg =
+                  typeof result.error === 'string' && result.error
+                    ? result.error
+                    : r.status === 429
+                      ? 'Too many attempts; try again in 15 minutes'
+                      : 'Unable to continue';
+                const classified = classifyLoginError({
+                  status: r.status,
+                  message: serverMsg,
+                });
+                const fail = new Error(classified.message) as Error & {
+                  loginKind?: string;
+                  loginStatus?: number;
+                };
+                fail.loginKind = classified.kind;
+                fail.loginStatus = r.status;
+                throw fail;
+              }
+              if (mode === 'login') {
+                // Clear the button before workspace /api/state so a slow snapshot
+                // cannot leave Sign in stuck on “Please wait…”.
+                setBusy(false);
+                await onLogin();
+                return;
+              } else if (mode === 'request') {
                 const qaUrl =
                   typeof result.qa_reset_url === 'string' ? result.qa_reset_url.trim() : '';
+                setQaResetUrl(qaUrl);
                 setMessage(
-                  qaUrl
-                    ? `${result.message}\n\nOpen reset link: ${qaUrl}`
-                    : result.message,
+                  typeof result.message === 'string' && result.message
+                    ? result.message
+                    : 'If an account exists for that email, we sent a password reset link.',
                 );
               }
               else {
@@ -168,21 +262,55 @@ export default function AuthScreen({
                 );
               }
             } catch (err) {
-              const msg = (err as Error).message || 'Unable to continue';
-              const mapped = mapErrorMessageToFields(msg, [
-                'email',
-                'password',
-                'confirm',
-                'code',
-              ]);
-              if (/password|credential|invalid|incorrect/i.test(msg) && !mapped.fieldErrors.password)
-                mapped.fieldErrors.password = msg;
-              if (/email|user|account/i.test(msg) && !Object.keys(mapped.fieldErrors).length)
-                mapped.fieldErrors.email = msg;
-              setFieldErrors(mapped.fieldErrors);
-              setError(
-                mapped.leftover || (Object.keys(mapped.fieldErrors).length ? '' : msg),
-              );
+              const timedOut =
+                err instanceof Error &&
+                (err.name === 'TimeoutError' || /timed out|aborted/i.test(err.message));
+              const status =
+                err && typeof err === 'object' && 'loginStatus' in err
+                  ? Number((err as { loginStatus?: number }).loginStatus)
+                  : null;
+              if (mode === 'login' || timedOut) {
+                const classified = classifyLoginError({
+                  status,
+                  message: err instanceof Error ? err.message : '',
+                  timedOut,
+                });
+                setFieldErrors(
+                  classified.passwordField ? { password: classified.passwordField } : {},
+                );
+                setError(classified.banner);
+              } else {
+                const msg = timedOut
+                  ? 'Sign-in is taking too long. Check your connection and try again.'
+                  : (err as Error).message || 'Unable to continue';
+                // Used/expired reset tokens must not leave staff stuck on Save forever.
+                if (
+                  mode === 'reset' &&
+                  /invalid or expired recovery|fresh link|provider reset failed/i.test(msg)
+                ) {
+                  setToken('');
+                  setQaResetUrl('');
+                  setFieldErrors({});
+                  setError(
+                    'This reset link is no longer valid (used or replaced). Request a new one.',
+                  );
+                  setMode('request');
+                  setMessage('');
+                } else {
+                  const mapped = mapErrorMessageToFields(msg, [
+                    'email',
+                    'password',
+                    'confirm',
+                    'code',
+                  ]);
+                  if (/email|user|account/i.test(msg) && !Object.keys(mapped.fieldErrors).length)
+                    mapped.fieldErrors.email = msg;
+                  setFieldErrors(mapped.fieldErrors);
+                  setError(
+                    mapped.leftover || (Object.keys(mapped.fieldErrors).length ? '' : msg),
+                  );
+                }
+              }
             } finally {
               setBusy(false);
             }
@@ -210,10 +338,9 @@ export default function AuthScreen({
                 Personal single-use recovery code
                 <ReqMark />
               </label>
-              <input
+              <PasswordInput
                 id="recovery-code"
                 name="code"
-                type="password"
                 maxLength={80}
                 autoComplete="off"
                 onChange={() => clearField('code')}
@@ -227,12 +354,10 @@ export default function AuthScreen({
                 {mode === 'reset' || mode === 'code' ? 'New password' : 'Password'}
                 <ReqMark />
               </label>
-              <input
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
                 minLength={mode === 'reset' || mode === 'code' ? 14 : undefined}
-                maxLength={500}
                 autoComplete={
                   mode === 'reset' || mode === 'code' ? 'new-password' : 'current-password'
                 }
@@ -250,12 +375,10 @@ export default function AuthScreen({
                 Confirm new password
                 <ReqMark />
               </label>
-              <input
+              <PasswordInput
                 id="confirm"
                 name="confirm"
-                type="password"
                 minLength={14}
-                maxLength={500}
                 autoComplete="new-password"
                 onChange={() => clearField('confirm')}
               />
@@ -263,14 +386,23 @@ export default function AuthScreen({
             </div>
           )}
           <FormAlert onDismiss={() => setError('')}>{error}</FormAlert>
-          {message && (
-            <div className="note" role="status">
-              {message}
+          {(message || qaResetUrl) && (
+            <div className="note login-reset-note" role="status">
+              {message ? <p className="login-reset-note__text">{message}</p> : null}
+              {qaResetUrl ? (
+                <button type="button" className="btn primary" onClick={openQaReset}>
+                  Open reset link
+                </button>
+              ) : null}
             </div>
           )}
           <button className="btn primary" disabled={busy}>
             {busy
-              ? 'Please wait…'
+              ? mode === 'login'
+                ? 'Signing in…'
+                : mode === 'request'
+                  ? 'Sending…'
+                  : 'Saving…'
               : mode === 'login'
                 ? 'Sign in'
                 : mode === 'request'

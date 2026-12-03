@@ -2,18 +2,25 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import CommissionPayables from './commission-payables';
-import ListPager, { pageSlice } from '@/components/list-pager';
+import ListPager, { DEFAULT_LIST_PAGE_SIZE, pageSlice } from '@/components/list-pager';
+import { ListEnter, ListEmpty } from '@/components/list-chrome';
 import { receivableCommissionLabel } from '@/lib/commission-line-label';
 import {
   buildLumpCommissionPaymentDefaults,
   commissionOutstandingCents,
   expectedCommissionFollowUps,
   expectedCommissionMatchesSearch,
+  expectedCommissionMatchesStatus,
+  sortExpectedCommissions,
+  type ExpectedCommissionSort,
+  type ExpectedCommissionStatusFilter,
 } from '@/lib/expected-commissions';
 import { buildConfirmCommissionDefaults } from '@/lib/confirm-commission';
 import { moneyBackDeductedCents } from '@/lib/money-back-deduct';
 
 type R = Record<string, any>;
+
+const PAGE_SIZE = DEFAULT_LIST_PAGE_SIZE;
 
 const money = (v: any) =>
   v === null
@@ -44,8 +51,6 @@ function shortExpected(iso: string | null | undefined) {
   if (Number.isNaN(d.getTime())) return String(iso);
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
-
-const PAGE_SIZE = 12;
 
 /** Site Feedback 3 Phase 3 — matches Owner sample commissions list. */
 export default function CommissionsPage({
@@ -85,6 +90,8 @@ export default function CommissionsPage({
   const [payableStatus, setPayableStatus] = useState<'All' | 'Outstanding' | 'Paid'>('All');
   const [sort, setSort] = useState<'newest' | 'due' | 'outstanding'>('newest');
   const [payableSort, setPayableSort] = useState<'newest' | 'due' | 'outstanding'>('outstanding');
+  const [expectedStatus, setExpectedStatus] = useState<ExpectedCommissionStatusFilter>('All');
+  const [expectedSort, setExpectedSort] = useState<ExpectedCommissionSort>('checkout');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [payablePage, setPayablePage] = useState(1);
@@ -141,9 +148,20 @@ export default function CommissionsPage({
 
   const payablePager = pageSlice(filteredPayables, payablePage, PAGE_SIZE);
   const filteredExpected = useMemo(() => {
-    return expectedRows.filter((row) => expectedCommissionMatchesSearch(row, search));
-  }, [expectedRows, search]);
+    const matched = expectedRows.filter(
+      (row) =>
+        expectedCommissionMatchesStatus(row, expectedStatus) &&
+        expectedCommissionMatchesSearch(row, search),
+    );
+    return sortExpectedCommissions(matched, expectedSort);
+  }, [expectedRows, search, expectedStatus, expectedSort]);
   const expectedPager = pageSlice(filteredExpected, expectedPage, PAGE_SIZE);
+  const expectedSortLabel =
+    expectedSort === 'amount'
+      ? 'amount'
+      : expectedSort === 'booking'
+        ? 'booking #'
+        : 'checkout';
 
   const receivableCount = commissions.length;
   const expectedCount = expectedRows.length;
@@ -206,10 +224,6 @@ export default function CommissionsPage({
         <div>
           <div className="eyebrow">PADOVA WORKSPACE</div>
           <h1>Expected commissions</h1>
-          <p className="subtitle">
-            What each payer owes Padova — expected and confirmed — plus lump received and
-            deductions. Payable covers who Padova pays out.
-          </p>
         </div>
         <div className="heading-actions">
           {lane === 'receivable' && canManage && canEditPayments && selectedIds.length > 0 ? (
@@ -316,7 +330,28 @@ export default function CommissionsPage({
                 aria-label="Search commissions"
               />
             </label>
-            {lane === 'expected' ? null : lane === 'receivable' ? (
+            {lane === 'expected' ? (
+              <div
+                className="commissions-sample-segment"
+                role="tablist"
+                aria-label="Expected status"
+              >
+                {(['All', 'Due', 'Unknown'] as const).map((x) => (
+                  <button
+                    key={x}
+                    type="button"
+                    className={expectedStatus === x ? 'is-active' : undefined}
+                    aria-selected={expectedStatus === x}
+                    onClick={() => {
+                      setExpectedStatus(x);
+                      setExpectedPage(1);
+                    }}
+                  >
+                    {x}
+                  </button>
+                ))}
+              </div>
+            ) : lane === 'receivable' ? (
               <div className="commissions-sample-segment" role="tablist" aria-label="Status">
                 {(['All', 'Outstanding', 'Received'] as const).map((x) => (
                   <button
@@ -351,7 +386,24 @@ export default function CommissionsPage({
                 ))}
               </div>
             )}
-            {lane === 'expected' ? null : (
+            {lane === 'expected' ? (
+              <label className="commissions-sample-sort">
+                <span className="visually-hidden">Sort</span>
+                <select
+                  value={expectedSort}
+                  onChange={(e) => {
+                    setExpectedSort(e.target.value as ExpectedCommissionSort);
+                    setExpectedPage(1);
+                  }}
+                  aria-label="Sort expected commissions"
+                >
+                  <option value="checkout">Sort: Checkout</option>
+                  <option value="amount">Sort: Amount</option>
+                  <option value="booking">Sort: Booking #</option>
+                </select>
+                <ChevronDown size={14} aria-hidden className="commissions-sample-sort-icon" />
+              </label>
+            ) : (
               <label className="commissions-sample-sort">
                 <span className="visually-hidden">Sort</span>
                 <select
@@ -382,11 +434,12 @@ export default function CommissionsPage({
           <>
 
             {!filtered.length ? (
-              <p className="empty commissions-sample-empty">
-                No commission receivables match this filter.
-              </p>
+              <ListEmpty>No commission receivables match this filter.</ListEmpty>
             ) : (
-              <div className="table-wrap commissions-sample-table">
+              <ListEnter
+                className="table-wrap commissions-sample-table"
+                key={`recv:${pager.page}:${status}:${sort}:${search}`}
+              >
                 <table>
                   <colgroup>
                     <col className="commissions-col-select" />
@@ -421,7 +474,7 @@ export default function CommissionsPage({
                       const label = receivableCommissionLabel(c, null, siblings);
                       return (
                         <tr key={c.id}>
-                          <td>
+                          <td data-label="Select">
                             {canManage && canEditPayments && due > 0 ? (
                               <input
                                 type="checkbox"
@@ -431,7 +484,7 @@ export default function CommissionsPage({
                               />
                             ) : null}
                           </td>
-                          <td className="commissions-booking-cell">
+                          <td className="commissions-booking-cell" data-label="Booking">
                             <button
                               className="booking-code"
                               type="button"
@@ -441,7 +494,7 @@ export default function CommissionsPage({
                               {c.code}
                             </button>
                           </td>
-                          <td className="commissions-payer-cell">
+                          <td className="commissions-payer-cell" data-label="Payer">
                             <span className="commissions-payer-line">
                               <strong title={c.payer}>{c.payer}</strong>
                               {isNew(c, today) ? <span className="tag-new">New</span> : null}
@@ -452,17 +505,26 @@ export default function CommissionsPage({
                               </small>
                             ) : null}
                           </td>
-                          <td className="money">{money(c.gross)}</td>
-                          <td className="money">{money(c.retained)}</td>
-                          <td className="money">{money(Number(c.gross) - Number(c.retained))}</td>
-                          <td className="money">{money(c.received)}</td>
+                          <td className="money" data-label="Gross">
+                            {money(c.gross)}
+                          </td>
+                          <td className="money" data-label="Retained">
+                            {money(c.retained)}
+                          </td>
+                          <td className="money" data-label="Net">
+                            {money(Number(c.gross) - Number(c.retained))}
+                          </td>
+                          <td className="money" data-label="Received">
+                            {money(c.received)}
+                          </td>
                           <td
                             className={`money${due > 0 ? ' outstanding-amt' : ''}`}
+                            data-label="Outstanding"
                           >
                             {money(due)}
                           </td>
-                          <td>{shortExpected(c.due_on)}</td>
-                          <td className="row-actions">
+                          <td data-label="Expected">{shortExpected(c.due_on)}</td>
+                          <td className="row-actions" data-label="Actions">
                             {canManage && canEditPayments && due > 0 ? (
                               <button
                                 className="btn small commissions-record-btn"
@@ -495,17 +557,7 @@ export default function CommissionsPage({
                                 Record receipt
                               </button>
                             ) : null}
-                            {copyBookingLink && c.booking_id ? (
-                              <button
-                                type="button"
-                                className="btn small ghost"
-                                aria-label="Copy shareable link"
-                                onClick={() => void copyBookingLink(String(c.booking_id))}
-                              >
-                                Copy link
-                              </button>
-                            ) : null}
-                            {canManage ? (
+                            {(copyBookingLink && c.booking_id) || canManage ? (
                               <div className="row-more">
                                 <button
                                   type="button"
@@ -518,16 +570,31 @@ export default function CommissionsPage({
                                 </button>
                                 {menuFor === c.id ? (
                                   <div className="row-more-menu" role="menu">
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setMenuFor(null);
-                                        action('commission_receipt', { commission_id: c.id });
-                                      }}
-                                    >
-                                      Allocate receipt
-                                    </button>
+                                    {copyBookingLink && c.booking_id ? (
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        aria-label="Copy shareable link"
+                                        onClick={() => {
+                                          setMenuFor(null);
+                                          void copyBookingLink(String(c.booking_id));
+                                        }}
+                                      >
+                                        Copy link
+                                      </button>
+                                    ) : null}
+                                    {canManage ? (
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => {
+                                          setMenuFor(null);
+                                          action('commission_receipt', { commission_id: c.id });
+                                        }}
+                                      >
+                                        Allocate receipt
+                                      </button>
+                                    ) : null}
                                   </div>
                                 ) : null}
                               </div>
@@ -538,19 +605,22 @@ export default function CommissionsPage({
                     })}
                   </tbody>
                 </table>
-              </div>
+              </ListEnter>
             )}
 
           </>
         ) : lane === 'expected' ? (
           !filteredExpected.length ? (
-            <p className="empty commissions-sample-empty">
-              {search.trim()
-                ? 'No expected commissions match this search.'
+            <ListEmpty>
+              {search.trim() || expectedStatus !== 'All'
+                ? 'No expected commissions match this filter.'
                 : 'No expected commissions waiting to be posted. Hotel-with-commission bookings appear here until Add commission creates a receivable.'}
-            </p>
+            </ListEmpty>
           ) : (
-            <div className="table-wrap commissions-sample-table">
+            <ListEnter
+              className="table-wrap commissions-sample-table"
+              key={`exp:${expectedPager.page}:${expectedStatus}:${expectedSort}:${search}`}
+            >
               <table>
                 <thead>
                   <tr>
@@ -564,9 +634,11 @@ export default function CommissionsPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {expectedPager.items.map((row) => (
+                  {expectedPager.items.map((row) => {
+                    const menuKey = `exp:${row.booking_id}:${row.lane}`;
+                    return (
                     <tr key={`${row.booking_id}-${row.lane}`}>
-                      <td>
+                      <td data-label="Booking">
                         <button
                           className="booking-code"
                           type="button"
@@ -576,10 +648,12 @@ export default function CommissionsPage({
                         </button>
                         <small>{row.product}</small>
                       </td>
-                      <td>{row.customer || '—'}</td>
-                      <td>{row.lane === 'primary' ? 'Primary' : 'Secondary'}</td>
-                      <td className="money">{money(row.amount)}</td>
-                      <td>
+                      <td data-label="Customer">{row.customer || '—'}</td>
+                      <td data-label="Lane">{row.lane === 'primary' ? 'Primary' : 'Secondary'}</td>
+                      <td className="money" data-label="Expected">
+                        {money(row.amount)}
+                      </td>
+                      <td data-label="Checkout">
                         {row.checkout_on ? shortExpected(row.checkout_on) : '—'}
                         {row.checkout_urgency === 'overdue' ? (
                           <small className="commissions-through">Past checkout</small>
@@ -589,11 +663,11 @@ export default function CommissionsPage({
                           <small className="commissions-through">Checkout soon</small>
                         ) : null}
                       </td>
-                      <td>
+                      <td data-label="How booked">
                         {row.how_booked || '—'}
                         {row.notes ? <small>{row.notes}</small> : null}
                       </td>
-                      <td className="row-actions">
+                      <td className="row-actions" data-label="Actions">
                         {canManage ? (
                           <button
                             className="btn small commissions-record-btn"
@@ -616,26 +690,43 @@ export default function CommissionsPage({
                           </button>
                         ) : null}
                         {copyBookingLink && row.booking_id ? (
-                          <button
-                            type="button"
-                            className="btn small ghost"
-                            aria-label="Copy shareable link"
-                            onClick={() => void copyBookingLink(String(row.booking_id))}
-                          >
-                            Copy link
-                          </button>
+                          <div className="row-more">
+                            <button
+                              type="button"
+                              className="btn small ghost commissions-more-btn"
+                              aria-label="More actions"
+                              aria-expanded={menuFor === menuKey}
+                              onClick={() => setMenuFor(menuFor === menuKey ? null : menuKey)}
+                            >
+                              ···
+                            </button>
+                            {menuFor === menuKey ? (
+                              <div className="row-more-menu" role="menu">
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  aria-label="Copy shareable link"
+                                  onClick={() => {
+                                    setMenuFor(null);
+                                    void copyBookingLink(String(row.booking_id));
+                                  }}
+                                >
+                                  Copy link
+                                </button>
+                              </div>
+                            ) : null}
+                          </div>
                         ) : null}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
-            </div>
+            </ListEnter>
           )
         ) : !filteredPayables.length ? (
-          <p className="empty commissions-sample-empty">
-            No commission payables match this filter.
-          </p>
+          <ListEmpty>No commission payables match this filter.</ListEmpty>
         ) : (
           <CommissionPayables
             rows={filteredPayables}
@@ -674,7 +765,7 @@ export default function CommissionsPage({
           from={expectedPager.from}
           to={expectedPager.to}
           onPage={setExpectedPage}
-          label="expected commissions"
+          label={`expected commissions · ${expectedSortLabel}`}
         />
       ) : null}
       {lane === 'payable' && filteredPayables.length > 0 ? (

@@ -1,6 +1,7 @@
 /**
- * Plan v1 — Sruly GDS fees are optional adds, never automatic.
- * $50 per PNR when fare is not commissionable; +$30 when a voucher is used on a Sruly booking.
+ * Sruly GDS fees — SHMUEL-PROFIT-RULES.md #1.
+ * Not commissionable: $50 per PNR is a cost (applied in profit-by-how-booked).
+ * Voucher used: +$30 per booking. Commissionable path: no $50 (rule #2).
  */
 
 export const SRULY_PNR_FEE_CENTS = 5000;

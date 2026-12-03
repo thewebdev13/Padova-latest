@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { z } from 'zod';
+import { z, ZodError } from 'zod';
 import { Database, SQL, Row, one } from './db';
 import { hashPassword, verifyPassword, tokenHash } from './credentials';
 import {
@@ -26,6 +26,34 @@ export class AccessError extends Error {
   ) {
     super(message);
   }
+}
+function isUniqueViolation(e: unknown) {
+  return Boolean(
+    e && typeof e === 'object' && 'code' in e && (e as { code?: unknown }).code === '23505',
+  );
+}
+/** Staff-facing message for user create/update failures. Validation is not an email clash. */
+export function userAdminError(e: unknown): { error: string; status: number } {
+  if (e instanceof AccessError) return { error: e.message, status: e.status };
+  if (e instanceof Error && e.message.startsWith('Permission required:'))
+    return { error: e.message, status: 403 };
+  if (isUniqueViolation(e))
+    return { error: 'That email is already used by another account.', status: 400 };
+  if (e instanceof ZodError) {
+    const path = (key: string) => e.issues.some((issue) => issue.path[0] === key);
+    if (path('reason'))
+      return {
+        error: 'Enter a reason for this access change (at least 3 characters).',
+        status: 400,
+      };
+    if (path('email')) return { error: 'Enter a valid email address.', status: 400 };
+    if (path('name')) return { error: 'Enter a full name.', status: 400 };
+    return {
+      error: 'Check the name, email, role, and permissions, then try again.',
+      status: 400,
+    };
+  }
+  return { error: 'Unable to update user. Check the fields and try again.', status: 400 };
 }
 const uuid = z.string().uuid(),
   email = z
@@ -65,6 +93,15 @@ export async function clearLoginThrottle(tx: SQL, email: string) {
     tokenHash(`login:${email.trim().toLowerCase()}`),
   ]);
 }
+/** QA hosts need room for password resets / client mistypes; production stays tight. */
+function isQaAuthSurface() {
+  return (
+    process.env.PADOVA_QA === '1' ||
+    /qa\.padovatravel\.com/i.test(String(process.env.PADOVA_PUBLIC_APP_URL || '')) ||
+    /qa\.padovatravel\.com/i.test(String(process.env.VERCEL_PROJECT_PRODUCTION_URL || ''))
+  );
+}
+const LOGIN_ATTEMPT_LIMIT = () => (isQaAuthSurface() ? 40 : 5);
 function publicUser(row: Row) {
   const { password_hash, ...user } = row;
   return user;
@@ -164,6 +201,20 @@ export async function attempt(tx: SQL, bucket: string, limit: number) {
   await tx.query("DELETE FROM auth_throttles WHERE window_start<now()-interval '2 days'");
   return Number(row.attempts) <= limit;
 }
+/** True when the bucket is still under the limit (does not consume an attempt). */
+async function throttleOpen(tx: SQL, bucket: string, limit: number) {
+  const row = (
+    await tx.query(
+      `SELECT attempts, window_start FROM auth_throttles WHERE bucket_hash=$1`,
+      [tokenHash(bucket)],
+    )
+  ).rows[0];
+  if (!row) return true;
+  const fresh =
+    new Date(String(row.window_start)).getTime() < Date.now() - 15 * 60 * 1000;
+  if (fresh) return true;
+  return Number(row.attempts) < limit;
+}
 export async function login(db: Database, input: unknown) {
   const data = z.object({ email, password: z.string().max(500) }).parse(input);
   if (db.storage === 'padova')
@@ -172,8 +223,11 @@ export async function login(db: Database, input: unknown) {
     } catch {
       throw new AccessError('Configure the private session-encryption key before sign-in', 503);
     }
+  const loginLimit = LOGIN_ATTEMPT_LIMIT();
   const result = await db.transaction(async (tx) => {
-    if (!(await attempt(tx, `login:${data.email}`, 5)))
+    // Peek first so a correct password is not blocked by a phantom increment, and
+    // lockouts do not dig deeper on every click while the 15-minute window is open.
+    if (!(await throttleOpen(tx, `login:${data.email}`, loginLimit)))
       return { error: 'Too many attempts; try again in 15 minutes', status: 429 };
     const user = (await tx.query('SELECT * FROM staff WHERE lower(email)=$1', [data.email]))
       .rows[0];
@@ -199,6 +253,8 @@ export async function login(db: Database, input: unknown) {
     if (!user || !valid || !user.active) {
       if (providerSession)
         await tx.authProvider?.signOut(providerSession.access_token).catch(() => {});
+      // Count only real credential failures (not provider outages / lockout peeks).
+      await attempt(tx, `login:${data.email}`, loginLimit);
       await securityEvent(tx, null, 'login_failed', user?.id ?? null);
       return { error: 'Invalid email or password', status: 401 };
     }
@@ -408,10 +464,7 @@ export async function requestRecovery(
     message:
       'If an account exists for that email, we sent a password reset link. Check your inbox (and spam). The link expires in 30 minutes.',
   };
-  const qaSurface =
-    process.env.PADOVA_QA === '1' ||
-    /qa\.padovatravel\.com/i.test(String(process.env.PADOVA_PUBLIC_APP_URL || '')) ||
-    /qa\.padovatravel\.com/i.test(String(process.env.VERCEL_PROJECT_PRODUCTION_URL || ''));
+  const qaSurface = isQaAuthSurface();
   type Issued = { staff_id: string; email: string; token: string; expires_at: string };
   let rateLimited = false;
   const issued = await db.transaction(async (tx): Promise<Issued | null> => {
@@ -480,7 +533,9 @@ export async function requestRecovery(
       // Production keeps the generic message (no enumeration / no link leak).
       if (qaSurface) {
         return {
-          message: `${generic.message} (QA: email not sent — open this link once: ${resetUrl})`,
+          // Keep message short — UI shows qa_reset_url as a button (do not embed the URL here).
+          message:
+            'QA cannot email the reset link right now. Use Open reset link below (once, expires in 30 minutes).',
           qa_reset_url: resetUrl,
           qa_mail: 'no_provider',
           qa_mail_hint:
@@ -505,7 +560,8 @@ export async function requestRecovery(
       const origin = publicAppOrigin(opts?.publicOrigin);
       const resetUrl = passwordResetLink(origin, issued.token);
       return {
-        message: `${generic.message} (QA: email send failed — open this link once: ${resetUrl})`,
+        message:
+          'QA cannot email the reset link right now. Use Open reset link below (once, expires in 30 minutes).',
         qa_reset_url: resetUrl,
         qa_mail: 'send_failed',
         qa_mail_error: reason.slice(0, 240),

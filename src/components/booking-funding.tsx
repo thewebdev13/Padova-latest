@@ -138,8 +138,8 @@ export default function BookingFunding({
             {owned ? (
               <p>
                 {customerOwned
-                  ? 'Customer-owned value: ownership stays with the customer. Its use has zero Padova cost and creates no supplier payment.'
-                  : 'Cost basis is calculated from the selected asset’s acquisition lots. It is not another cash payment.'}
+                  ? 'Customer-owned value: ownership stays with the customer. Not Padova inventory, not revenue, and zero Padova cost.'
+                  : 'Face is usable value — not Padova cost. Cost basis is calculated from the selected asset’s acquisition lots (proportional). Remaining face and basis stay on the Credits batch.'}
               </p>
             ) : (
               <div className="form-field">

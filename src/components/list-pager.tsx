@@ -1,13 +1,25 @@
 'use client';
 
+/**
+ * Standard list pagination for long workspace lists.
+ * Default page size: DEFAULT_LIST_PAGE_SIZE (12). Screens that already standardize
+ * another size (e.g. Bookings 20, OperationalViews 20, drafts 8) may keep theirs.
+ *
+ * Pair with ListShell / ListSkeleton from list-chrome.tsx for premium loading chrome.
+ */
+
 import { pluralLabelFromPlural } from '@/lib/count-label';
 
-export function pageSlice<T>(items: T[], page: number, pageSize: number) {
+/** Default rows per page for new / migrated long lists. */
+export const DEFAULT_LIST_PAGE_SIZE = 12;
+
+export function pageSlice<T>(items: T[], page: number, pageSize: number = DEFAULT_LIST_PAGE_SIZE) {
+  const size = Math.max(1, pageSize);
   const total = items.length;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize) || 1);
+  const totalPages = Math.max(1, Math.ceil(total / size) || 1);
   const safePage = Math.min(Math.max(1, page), totalPages);
-  const start = (safePage - 1) * pageSize;
-  const slice = items.slice(start, start + pageSize);
+  const start = (safePage - 1) * size;
+  const slice = items.slice(start, start + size);
   return {
     page: safePage,
     totalPages,
@@ -15,11 +27,16 @@ export function pageSlice<T>(items: T[], page: number, pageSize: number) {
     items: slice,
     from: total ? start + 1 : 0,
     to: total ? start + slice.length : 0,
+    pageSize: size,
   };
 }
 
 /** For API offset pagination (Partnerships, etc.). */
-export function offsetMeta(total: number, offset: number, pageSize: number) {
+export function offsetMeta(
+  total: number,
+  offset: number,
+  pageSize: number = DEFAULT_LIST_PAGE_SIZE,
+) {
   const size = Math.max(1, pageSize);
   const totalPages = Math.max(1, Math.ceil(total / size) || 1);
   const page = Math.min(Math.max(1, Math.floor(offset / size) + 1), totalPages);

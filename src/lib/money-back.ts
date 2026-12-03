@@ -13,6 +13,7 @@ import {
 } from '@/lib/money-back-deduct';
 import { isMoneyBackDenied } from '@/lib/money-back-deny';
 import { isMoneyBackVoided, type MoneyBackVoidTargetKind } from '@/lib/money-back-void';
+import { referralGateBlocksPayable } from '@/lib/referrer-payable';
 import { latestCreditRequests } from '@/lib/v1-entry';
 
 /** YYYY-MM-DD only when a real date is present — never invent today. */
@@ -313,11 +314,15 @@ function mapReferralStatus(row: {
   outstanding?: number;
   paid?: number;
   accrued?: number;
+  payable_when?: string | null;
+  after_receipt?: boolean | null;
+  hold_reason?: string | null;
 }): MoneyBackStatus {
   const status = String(row.status || '').toLowerCase();
   if (/void/.test(status)) return 'voided';
   if (/denied|reject/.test(status)) return 'denied';
   if (/cancel/.test(status)) return 'voided';
+  if (referralGateBlocksPayable(row)) return 'expected';
   if (Number(row.outstanding ?? 0) <= 0 && Number(row.paid ?? 0) > 0) return 'received';
   if (Number(row.paid ?? 0) > 0 || Number(row.accrued ?? 0) > 0) return 'confirmed';
   return 'expected';

@@ -87,6 +87,7 @@ export function commandPermission(kind: string): Permission {
       'booking_source_profile_link',
       'program',
       'revise',
+      'attach_historical_source',
       'note',
       'note_hide',
       'note_restore',
@@ -102,6 +103,11 @@ export function commandPermission(kind: string): Permission {
       'booking_change',
       'booking_document',
       'booking_document_hide',
+      'booking_attach_file',
+      'booking_prepare_itinerary',
+      'booking_document_mark_sent',
+      'booking_message_draft',
+      'booking_message_send',
     ].includes(kind)
   )
     return 'operations';

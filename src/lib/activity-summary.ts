@@ -149,6 +149,23 @@ export function summarizeActivity(
         hasPermission(actor, 'view_supplier_cost') || hasPermission(actor, 'manage_funding'),
     });
   }
+  if (event.kind === 'booking_attach_file') {
+    const name = String(d.filename || result.filename || 'a file').trim().slice(0, 80);
+    summary = `${who} attached ${name}${context}.`;
+  }
+  if (event.kind === 'booking_prepare_itinerary') {
+    summary = `${who} prepared an itinerary draft${context}. Status Draft.`;
+  }
+  if (event.kind === 'booking_message_draft') {
+    summary = `${who} saved a draft reply${context}. Status Draft.`;
+  }
+  if (event.kind === 'attach_historical_source') {
+    const src =
+      String(d.source_label || d.label || d.namespace || result.source_label || '')
+        .trim()
+        .slice(0, 60) || 'sheet';
+    summary = `${who} attached ${src} evidence${context}.`;
+  }
   const source_channel = auditEventChannel(event);
   const source_label = auditEventChannelLabel(source_channel);
   const { before_value, after_value, ...safe } = event;

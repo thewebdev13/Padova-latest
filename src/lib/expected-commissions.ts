@@ -153,6 +153,57 @@ export function expectedCommissionMatchesSearch(
   return hay.includes(q);
 }
 
+/** Expected lane status: Due = checkout overdue/today/soon; Unknown = amount Incomplete ≠ $0. */
+export type ExpectedCommissionStatusFilter = 'All' | 'Due' | 'Unknown';
+
+export type ExpectedCommissionSort = 'checkout' | 'amount' | 'booking';
+
+export function expectedCommissionMatchesStatus(
+  row: {
+    amount?: number | null;
+    checkout_urgency?: ExpectedCommissionRow['checkout_urgency'];
+  },
+  filter: ExpectedCommissionStatusFilter,
+): boolean {
+  if (filter === 'All') return true;
+  if (filter === 'Unknown') return row.amount == null;
+  const u = row.checkout_urgency;
+  return u === 'overdue' || u === 'due_today' || u === 'due_soon';
+}
+
+/**
+ * Sort Expected lane. Default checkout = urgency then date (same as follow-ups).
+ * Amount: known cents desc; Unknown last (never invent $0). Booking: code then lane.
+ */
+export function sortExpectedCommissions<T extends ExpectedCommissionRow>(
+  rows: T[],
+  sort: ExpectedCommissionSort,
+): T[] {
+  const next = [...rows];
+  next.sort((a, b) => {
+    if (sort === 'amount') {
+      const aUnk = a.amount == null;
+      const bUnk = b.amount == null;
+      if (aUnk !== bUnk) return aUnk ? 1 : -1;
+      return (
+        Number(b.amount ?? 0) - Number(a.amount ?? 0) ||
+        a.code.localeCompare(b.code) ||
+        a.lane.localeCompare(b.lane)
+      );
+    }
+    if (sort === 'booking') {
+      return a.code.localeCompare(b.code) || a.lane.localeCompare(b.lane);
+    }
+    return (
+      urgencyRank(a.checkout_urgency) - urgencyRank(b.checkout_urgency) ||
+      String(a.checkout_on || '9999-99-99').localeCompare(String(b.checkout_on || '9999-99-99')) ||
+      a.code.localeCompare(b.code) ||
+      a.lane.localeCompare(b.lane)
+    );
+  });
+  return next;
+}
+
 /** Unallocated cents; never show Allocate when nothing remains. */
 export function paymentUnallocatedCents(payment: {
   current_amount?: unknown;

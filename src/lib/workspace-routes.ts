@@ -1,19 +1,26 @@
 /** Workspace section routes: /w/transactions (shareable). Legacy #page= still migrates. */
 
+import {
+  MONEY_CAME_IN_BOOKING_HASH_KEY,
+  MONEY_CAME_IN_PARTY_HASH_KEY,
+} from '@/lib/money-came-in';
+
 export const WORKSPACE_BASE = '/w';
 
-/** Plan v1 home screen — Bookings list (URL slug remains `transactions`). */
-export const WORKSPACE_HOME_PAGE = 'Bookings';
+/** Owner: login / /w opens Dashboard; Bookings stays second in sidebar. */
+export const WORKSPACE_HOME_PAGE = 'Dashboard';
 
 const PAGE_TO_SLUG: Record<string, string> = {
   Dashboard: 'dashboard',
   Bookings: 'transactions',
+  'New booking': 'new-booking',
   'People & Families': 'people',
   Companies: 'companies',
   Suppliers: 'suppliers',
   'Sources & Brokers': 'sources',
   Partnerships: 'partnerships',
   Payments: 'payments',
+  Match: 'match',
   'Credits & points': 'credits-points',
   'Trade desk': 'trade',
   'Travel Assets': 'travel-assets',
@@ -22,6 +29,7 @@ const PAGE_TO_SLUG: Record<string, string> = {
   Refunds: 'refunds',
   Calendar: 'calendar',
   'To-do': 'todo',
+  Unresolved: 'unresolved',
   Tasks: 'tasks',
   Accounting: 'accounting',
   Activity: 'activity',
@@ -197,6 +205,12 @@ export function workspaceUrl(
   if (!opts?.keepRecord) {
     for (const key of WORKSPACE_RECORD_KEYS) params.delete(key);
     params.delete(WORKSPACE_INVOICE_HASH_KEY);
+  }
+  // Money came in is a Payments-page mode only — never leak onto other sections.
+  if (page !== 'Payments') {
+    params.delete('mode');
+    params.delete(MONEY_CAME_IN_BOOKING_HASH_KEY);
+    params.delete(MONEY_CAME_IN_PARTY_HASH_KEY);
   }
   const rest = params.toString();
   return rest ? `${path}#${rest}` : path;

@@ -25,6 +25,8 @@ export async function GET(request: Request) {
            $2=ANY(roles)
            OR ($2='seller' AND (kind='supplier' OR roles && ARRAY['seller','source','supplier']::text[]))
            OR ($2='contact' AND kind='person' AND NOT (roles && ARRAY['airline','property','rental']::text[]))
+           -- Plan: customer/payer persons can be travelers (same record + add role; no duplicate)
+           OR ($2='traveler' AND kind='person' AND roles && ARRAY['customer','payer']::text[])
          ) AND COALESCE((details->>'traveler_review_only')::boolean,false)=false AND ($2<>'traveler' OR kind='person') ORDER BY name,id LIMIT 30`,
         [query, role],
       )
@@ -32,7 +34,16 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         results: redactOperationalValue(
-          rows.map((r) => ({ ...r, roles: role === 'contact' ? [] : [role] })),
+          rows.map((r) => ({
+            ...r,
+            // Traveler search keeps real roles so the desk can reuse a customer without a second row.
+            roles:
+              role === 'contact'
+                ? []
+                : role === 'traveler' && Array.isArray(r.roles)
+                  ? r.roles
+                  : [role],
+          })),
         ),
         limit: 30,
       },

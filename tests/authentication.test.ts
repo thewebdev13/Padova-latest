@@ -458,6 +458,7 @@ test('password changes require current password and revoke other sessions; login
       () => login(db, { email: throttle.user.email, password: 'wrong' }),
       /Invalid email/,
     );
+  // Locked: correct password still refused; failed-only counting keeps attempts at the limit.
   await assert.rejects(
     () => login(db, { email: throttle.user.email, password: throttle.password }),
     /Too many attempts/,
@@ -470,7 +471,7 @@ test('password changes require current password and revoke other sessions; login
         ])
       ).attempts,
     ),
-    6,
+    5,
   );
   const recovery = await issueRecovery(db, owner, throttle.user.id);
   await completeRecovery(db, {

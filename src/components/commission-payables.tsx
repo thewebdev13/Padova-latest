@@ -1,10 +1,10 @@
 'use client';
 import { useState } from 'react';
-import ListPager, { pageSlice } from '@/components/list-pager';
+import ListPager, { DEFAULT_LIST_PAGE_SIZE, pageSlice } from '@/components/list-pager';
 import { dateLabel } from '@/lib/display-date';
 import { buildPayReferralPaymentDefaults } from '@/lib/referrer-payout-defaults';
 type Row = Record<string, any>;
-const PAGE_SIZE = 12;
+const PAGE_SIZE = DEFAULT_LIST_PAGE_SIZE;
 const money = (v: any) =>
   v == null
     ? 'Unknown'
@@ -145,60 +145,68 @@ export default function CommissionPayables({
                     >
                       Mark paid
                     </button>
-                    {copyBookingLink && r.booking_id ? (
-                      <button
-                        type="button"
-                        className="btn small ghost"
-                        aria-label="Copy shareable link"
-                        onClick={() => void copyBookingLink(String(r.booking_id))}
-                      >
-                        Copy link
-                      </button>
-                    ) : null}
-                    {canManage && enabled && r.active !== false && (
+                    {(copyBookingLink && r.booking_id) ||
+                    (canManage && enabled && r.active !== false) ? (
                       <div className="row-more">
                         <button
                           type="button"
-                          className="btn small ghost"
+                          className="btn small ghost commissions-more-btn"
                           aria-label="More actions"
                           aria-expanded={menuFor === r.id}
                           onClick={() => setMenuFor(menuFor === r.id ? null : r.id)}
                         >
                           ···
                         </button>
-                        {menuFor === r.id && (
+                        {menuFor === r.id ? (
                           <div className="row-more-menu" role="menu">
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setMenuFor(null);
-                                action('revise_referral', {
-                                  ...r,
-                                  referral_id: r.id,
-                                  basis: r.calculation === 'fixed' ? 'fixed' : 'percentage',
-                                });
-                              }}
-                            >
-                              Correct terms
-                            </button>
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setMenuFor(null);
-                                action('reverse_referral', {
-                                  referral_id: r.id,
-                                  revision: r.revision,
-                                });
-                              }}
-                            >
-                              Reverse agreement
-                            </button>
+                            {copyBookingLink && r.booking_id ? (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                aria-label="Copy shareable link"
+                                onClick={() => {
+                                  setMenuFor(null);
+                                  void copyBookingLink(String(r.booking_id));
+                                }}
+                              >
+                                Copy link
+                              </button>
+                            ) : null}
+                            {canManage && enabled && r.active !== false ? (
+                              <>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setMenuFor(null);
+                                    action('revise_referral', {
+                                      ...r,
+                                      referral_id: r.id,
+                                      basis: r.calculation === 'fixed' ? 'fixed' : 'percentage',
+                                    });
+                                  }}
+                                >
+                                  Correct terms
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setMenuFor(null);
+                                    action('reverse_referral', {
+                                      referral_id: r.id,
+                                      revision: r.revision,
+                                    });
+                                  }}
+                                >
+                                  Reverse agreement
+                                </button>
+                              </>
+                            ) : null}
                           </div>
-                        )}
+                        ) : null}
                       </div>
-                    )}
+                    ) : null}
                     <details>
                       <summary>Payments and history</summary>
                       {payments

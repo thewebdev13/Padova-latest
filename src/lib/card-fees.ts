@@ -99,3 +99,32 @@ export function suggestPaymentCardFees(
 export function isCardPaymentMethod(method: string | null | undefined): boolean {
   return /^card$/i.test(String(method || '').trim());
 }
+
+/**
+ * Suggest USD field texts for Paid now / Money came in when How paid is Card.
+ * Non-card or blank/invalid amount → null (clear fee fields; never invent $0 fee).
+ */
+export function paidNowCardFeeFieldTexts(
+  receivedUsdText: string | null | undefined,
+  method: string | null | undefined,
+  settings: Partial<CardFeeSettings> | null | undefined = DEFAULT_CARD_FEE_SETTINGS,
+): { customer_card_fee: string; padova_card_cost: string } | null {
+  if (!isCardPaymentMethod(method)) return null;
+  const raw = String(receivedUsdText ?? '').trim();
+  if (!raw) return null;
+  let base = 0;
+  try {
+    // dollars → cents (same half-up path as entry forms)
+    const n = Number(raw.replace(/[$,]/g, ''));
+    if (!Number.isFinite(n) || n <= 0) return null;
+    base = Math.round(n * 100);
+  } catch {
+    return null;
+  }
+  if (!(base > 0)) return null;
+  const suggested = suggestPaymentCardFees(base, settings);
+  return {
+    customer_card_fee: (suggested.customer_card_fee / 100).toFixed(2),
+    padova_card_cost: (suggested.padova_card_cost / 100).toFixed(2),
+  };
+}

@@ -17,7 +17,13 @@ import CommissionBundleForm from './commission-bundle-form';
 import BookingPartySelect from './booking-party-select';
 import { eligibleProfileContact } from '@/lib/booking-ux';
 import FlightSegments from './flight-segments';
-import { derivedTravel, travelDateLabels, originalConfirmedRate } from '@/lib/booking-derived';
+import {
+  derivedTravel,
+  travelDateLabels,
+  bookingTypeConfirmationLabel,
+  bookedThroughConfirmationLabel,
+  originalConfirmedRate,
+} from '@/lib/booking-derived';
 import { sourceConfirmationLabel } from '@/lib/v1-entry';
 import { eligibleParty, providerRole, accountSupports } from '@/lib/directory-eligibility';
 import { itineraryEntryKeys } from '@/lib/booking-itinerary';
@@ -456,7 +462,7 @@ const fields: Record<string, Field[]> = {
   ],
   edit_party: [
     party('party_id', 'Person / organization'),
-    F('name', 'Display name', 'text', { required: true }),
+    F('name', 'Display name', 'text', { required: true, full: true }),
     F('email', 'Email', 'email'),
     F('phone', 'Phone', 'tel'),
     F('whatsapp', 'WhatsApp contact', 'tel'),
@@ -495,13 +501,14 @@ const fields: Record<string, Field[]> = {
     F('reason', 'Reason for edit', 'text', { required: true }),
   ],
   merge_party: [
-    party('keep_id', 'Keep this person (canonical)'),
+    party('keep_id', 'Keep this record (canonical)'),
     party('merge_id', 'Merge this duplicate into Keep'),
+    F('canonical_name', 'Canonical company name (companies only)'),
     dateField,
-    F('reason', 'Why these are the same person', 'textarea', {
+    F('reason', 'Why these are the same person or company', 'textarea', {
       required: true,
       full: true,
-      help: 'Roles union onto Keep. Duplicate is archived with merged-into. Bookings/travelers remap. No silent identity guess.',
+      help: 'Roles union onto Keep. Duplicate is archived with merged-into. Bookings/suppliers/relationships remap. Company aliases stay on Keep. Local synthetic only.',
     }),
   ],
   authorize_payer: [
@@ -756,11 +763,13 @@ const fields: Record<string, Field[]> = {
     F('travel_start', 'New travel start (optional)', 'date'),
     F('travel_end', 'New travel end (optional)', 'date'),
     party('change_seller_id', 'Seller for fare / change fee', false),
-    F('fare_difference', 'Additional supplier fare (USD)', 'money', {
-      help: 'Airline fare difference. Leave blank for a note- or date-only change.',
+    F('fare_difference', 'Fare difference (USD)', 'money', {
+      help: 'Airline fare difference only. This is not a Padova booking fee or service fee.',
     }),
     F('supplier_change_fee', 'Supplier change fee (USD)', 'money'),
-    F('padova_change_fee', 'Padova change fee (USD)', 'money'),
+    F('padova_change_fee', 'Padova service fee (USD)', 'money', {
+      help: 'Padova’s own change fee. Stored apart from the fare difference.',
+    }),
     F(
       'additional_customer_charge',
       'Total additional customer charge, including Padova fee (USD)',
@@ -773,12 +782,12 @@ const fields: Record<string, Field[]> = {
     F('kind', 'Person or organization', 'select', {
       options: ['person', 'company', 'family', 'supplier', 'partner'],
       required: true,
+      full: true,
     }),
-    F('name', 'Name', 'text', { required: true }),
+    F('name', 'Name', 'text', { required: true, full: true }),
     F('relationship_notes', 'Relationship notes', 'textarea', { full: true }),
     F('email', 'Email', 'email'),
     F('phone', 'Phone', 'tel'),
-    F('whatsapp', 'WhatsApp contact', 'tel'),
     F('company_tier', 'Usual flexibility · Tier', 'select', {
       options: ['1', '2', '3'],
     }),
@@ -791,7 +800,7 @@ const fields: Record<string, Field[]> = {
     }),
     F('roles', 'Roles', 'roles', {
       full: true,
-      help: 'Pick every hat this contact wears. One contact can be traveler, payer, seller, and more.',
+      help: 'One contact can wear several roles.',
     }),
     F('referral_rate_bps', 'Default referrer share of profit', 'percent', {
       help: 'Shown when role includes referrer. Typical Plan hint ~20% of profit; leave blank if Unknown.',
@@ -929,15 +938,15 @@ const fields: Record<string, Field[]> = {
     F('side', 'Buy or Sell', 'choice', {
       options: ['Buy', 'Sell'],
       required: true,
-      help: 'Plan trading desk — 10-second entry. Rate is calculated from amount + price.',
+      help: 'The rate is calculated from the amount and the total price.',
     }),
     F('what', 'What', 'choice', {
       options: [...TRADE_WHATS, TRADE_WHAT_OTHER],
       required: true,
-      help: 'Plan: short drop-down the owner can extend — pick Other… to add a new kind.',
+      help: 'Pick Other… to add a kind that is not in the list.',
     }),
     F('what_custom', 'New kind name', 'text', {
-      help: 'Owner-added trade type (saved on this trade; appears next time from existing assets).',
+      help: 'Saved on this trade, and offered next time from trades already on file.',
     }),
     F('amount', 'Amount (points or face USD)', 'quantity', {
       required: true,
@@ -954,7 +963,7 @@ const fields: Record<string, Field[]> = {
     }),
     F('stock_mode', 'Stock', 'select', {
       options: TRADE_STOCK_MODE_OPTIONS.map((o) => o.value),
-      help: 'Plan default: for this booking. Switch to hold in stock when buying for later.',
+      help: 'For this booking, or hold in stock when buying for later.',
     }),
     F('booking_id', 'Linked booking', 'select', { source: 'bookings' }),
     dateField,
@@ -963,11 +972,11 @@ const fields: Record<string, Field[]> = {
     F('status', 'Trade status', 'choice', {
       options: [...TRADE_STATUSES],
       required: true,
-      help: 'Plan: offered · agreed · paid · delivered. Suggested from desk facts; change when the deal stage differs.',
+      help: 'Offered, agreed, paid, or delivered. Change it when the deal stage is different.',
     }),
     F('method', 'Payment method', 'choice', {
       options: [...PAYMENT_METHODS, PAYMENT_METHOD_OTHER],
-      help: 'Plan: payment methods can be extended — Other… for a new name.',
+      help: 'Pick Other… to type a method that is not in the list.',
     }),
     F('method_custom', 'New payment method', 'text', {
       help: 'Required when method is Other…',
@@ -1248,6 +1257,13 @@ const fields: Record<string, Field[]> = {
       required: true,
       help: proportionalRefundPlanHint(),
     }),
+    F('supplier_form', 'Supplier return form (expected)', 'select', {
+      options: ['', 'cash', 'credit', 'voucher'],
+      help: 'Expected only. Cash, credit, and voucher are different from “received”. Saving expected does not post cash. Airline credit is credit, not a bank receipt.',
+    }),
+    F('supplier_cancellation_fee', 'Supplier cancellation fee (USD)', 'money', {
+      help: 'What the supplier keeps. Separate from the refund expected and from a Padova service fee.',
+    }),
     F('customer_due', 'Customer refund due (USD)', 'money', {
       required: true,
       help: 'Plan default: proportional to what the customer paid, scaled by supplier return / original cost (less retained card fee). Editable.',
@@ -1392,11 +1408,13 @@ const fields: Record<string, Field[]> = {
     F('document_status', 'Itinerary / documents', 'select', {
       options: ['Not prepared', 'Draft', 'Ready', 'Issued'],
     }),
-    F('fare_difference', 'Additional supplier fare (USD)', 'money', {
-      help: 'Leave blank for an itinerary-only change. Reductions use the linked refund workflow.',
+    F('fare_difference', 'Fare difference (USD)', 'money', {
+      help: 'Airline fare difference only. This is not a Padova booking fee. Leave blank for an itinerary-only change.',
     }),
     F('supplier_change_fee', 'Supplier change fee (USD)', 'money'),
-    F('padova_change_fee', 'Padova change fee (USD)', 'money'),
+    F('padova_change_fee', 'Padova service fee (USD)', 'money', {
+      help: 'Padova’s own change fee. Stored apart from the fare difference.',
+    }),
     F(
       'additional_customer_charge',
       'Total additional customer charge, including Padova fee (USD)',
@@ -1549,6 +1567,7 @@ const titles: Record<string, string> = {
   update_task: 'Edit / reopen follow-up task',
   booking: 'New booking',
   party: 'Add person / organization',
+  edit_party: 'Edit contact',
   merge_party: 'Merge duplicate people',
   charge: 'Adjust customer charge',
   booking_extra: 'Add extra (seat / bag)',
@@ -1640,9 +1659,9 @@ const actionHelp: Record<string, string> = {
   booking_document_hide: 'Hide a document link from the booking view (append-only).',
   booking_taxes:
     'Set or clear taxes that are part of the customer price (not an extra charge). Blank = Unknown. Recomputes sale-ex-tax standing deals when known.',
-  party: 'Create a reusable contact. One person or organization can have several roles.',
+  party: 'Save once. Reuse this contact across bookings and payments.',
   merge_party:
-    'Fold a duplicate person into the record you keep. One person, many roles. Duplicate stays archived with merged-into history.',
+    'Fold a duplicate person or company into the record you keep. Duplicate stays archived with merged-into history; company aliases show as Also known as.',
 };
 const actionSave: Record<string, string> = {
   payment: 'Record payment',
@@ -1678,8 +1697,19 @@ const actionSave: Record<string, string> = {
   party: 'Add contact',
 };
 export default function CommandForm(props: Parameters<typeof LegacyCommandForm>[0]) {
-  if (props.config.kind === 'booking' && props.state.bookingEntryEnabled)
-    return <BookingEntry {...props} />;
+  if (
+    props.state.bookingEntryEnabled &&
+    (props.config.kind === 'booking' ||
+      (props.config.kind === 'revise' && props.presentation === 'page'))
+  )
+    return (
+      <BookingEntry
+        {...props}
+        presentation={
+          props.config.kind === 'booking' || props.presentation === 'page' ? 'page' : 'modal'
+        }
+      />
+    );
   if (props.config.kind === 'commission') return <CommissionBundleForm {...props} />;
   return <LegacyCommandForm {...props} />;
 }
@@ -1703,6 +1733,7 @@ function LegacyCommandForm({
   onCreateParty,
   onInlineCommand,
   extraFields,
+  presentation = 'modal',
 }: {
   config: R;
   state: R;
@@ -1711,6 +1742,8 @@ function LegacyCommandForm({
   onCreateParty?: (d: R, key: string) => Promise<R>;
   onInlineCommand?: (kind: string, d: R, key: string) => Promise<R>;
   extraFields?: ReactNode;
+  /** Plan/mock: revise/edit booking is a dedicated page — no modal popup. */
+  presentation?: 'modal' | 'page';
 }) {
   const dialog = useRef<HTMLFormElement>(null);
   const { confirm: askConfirm, dialog: confirmDialog } = useConfirmDialog();
@@ -1892,7 +1925,17 @@ function LegacyCommandForm({
           standing_deal_product: primary?.product ?? 'Hotel',
         };
       })(),
-      ...(config.kind === 'revise' ? { traveler_ids: [], confirmations: '' } : {}),
+      ...(config.kind === 'revise'
+        ? {
+            traveler_ids: Array.isArray(config.defaults.traveler_ids)
+              ? config.defaults.traveler_ids
+              : [],
+            confirmations:
+              config.defaults.confirmations != null && config.defaults.confirmations !== ''
+                ? config.defaults.confirmations
+                : '',
+          }
+        : {}),
       cost_status: config.defaults.itinerary?.cost_status ?? '',
       ticketing_deadline:
         config.defaults.itinerary?.ticketing_deadline ||
@@ -2005,9 +2048,21 @@ function LegacyCommandForm({
         !config.defaults.details?.source_offerings
       )
         return false;
-      if (config.contact_only && !['name', 'email', 'phone', 'whatsapp'].includes(f.key))
+      if (
+        config.contact_only &&
+        !['name', 'email', 'phone', 'whatsapp', 'reason'].includes(f.key)
+      )
+        return false;
+      // Contact-only: reason is prefilled — keep the form short (Plan edit-contact window).
+      if (config.contact_only && f.key === 'reason' && String(config.defaults.reason || '').trim())
         return false;
       if (config.kind === 'traveler' && config.defaults.person_id && f.key === 'person_id')
+        return false;
+      if (
+        config.kind === 'edit_party' &&
+        f.key === 'party_id' &&
+        (config.defaults.party_id || config.defaults.id)
+      )
         return false;
       if (config.kind === 'revise') {
         if (f.key === 'channel' && config.defaults.itinerary?.operational_entry) return false;
@@ -2464,25 +2519,23 @@ function LegacyCommandForm({
           ],
         };
       if (f.key === 'booking_source_confirmation')
-        return { ...f, label: sourceConfirmationLabel(vals.channel) };
+        return {
+          ...f,
+          label: vals.channel
+            ? bookedThroughConfirmationLabel(vals.channel)
+            : sourceConfirmationLabel(),
+        };
       if (f.key === 'confirmations')
         return {
           ...f,
-          label:
-            vals.product === 'Flight'
-              ? 'Airline PNR'
-              : vals.product === 'Hotel'
-                ? 'Hotel/property confirmation'
-                : vals.product === 'Car'
-                  ? 'Rental/company confirmation'
-                  : 'Primary confirmation',
+          label: bookingTypeConfirmationLabel(vals.product || 'Other'),
         };
       if (f.key === 'travel_start')
         return { ...f, label: travelDateLabels(vals.product, tripType).start };
       if (f.key === 'travel_end')
         return {
           ...f,
-          label: travelDateLabels(vals.product, tripType).end || 'End date',
+          label: travelDateLabels(vals.product, tripType).end || 'End',
           required: vals.product !== 'Other',
         };
       if (['departure_local', 'arrival_local'].includes(f.key))
@@ -4076,61 +4129,77 @@ function LegacyCommandForm({
     );
   const optionalKeys = new Set(
     ['party', 'edit_party'].includes(config.kind)
-      ? ['relationship_notes', 'company_tier', 'company_comfort_level', 'travel_rules']
+      ? [
+          'relationship_notes',
+          'whatsapp',
+          'company_tier',
+          'company_comfort_level',
+          'travel_rules',
+        ]
       : config.kind === 'traveler'
         ? [...TRAVELER_PERSONAL_OPTIONAL_KEYS]
         : config.kind === 'trade'
           ? ['expires_on', 'notes', 'reference']
-          : [
-                'payment',
-                'fund',
-                'charge',
-                'authorize_payer',
-                'commission',
-                'referral',
-                'note',
-                'cancel',
-                'voucherize',
-                'booking_source_profile_link',
-                'price_match_event',
-                'benefit',
-              ].includes(config.kind)
-            ? ['reference', 'expires_on', 'external_reference']
-            : [],
+          : config.kind === 'revise' && presentation === 'page'
+            ? [
+                // Plan/mock Edit booking page: keep itinerary primary; fee change lines rare.
+                'change_seller_id',
+                'fare_difference',
+                'supplier_change_fee',
+                'padova_change_fee',
+                'additional_customer_charge',
+                'confirmation_status',
+                'document_status',
+                'product',
+              ]
+            : [
+                  'payment',
+                  'fund',
+                  'charge',
+                  'authorize_payer',
+                  'commission',
+                  'referral',
+                  'note',
+                  'cancel',
+                  'voucherize',
+                  'booking_source_profile_link',
+                  'price_match_event',
+                  'benefit',
+                ].includes(config.kind)
+              ? ['reference', 'expires_on', 'external_reference']
+              : [],
   );
   const renderFields = (items: typeof defs) => (
     <>
       {[...items]
-        .sort((a, b) =>
-          config.kind === 'party'
-            ? (['kind', 'name', 'source_offerings', 'roles', 'email', 'phone', 'whatsapp'].indexOf(
-                a.key,
-              ) < 0
-                ? 99
-                : [
-                    'kind',
+        .sort((a, b) => {
+          const order =
+            config.kind === 'party'
+              ? ['kind', 'name', 'source_offerings', 'roles', 'email', 'phone']
+              : config.kind === 'edit_party'
+                ? [
                     'name',
-                    'source_offerings',
-                    'roles',
                     'email',
                     'phone',
-                    'whatsapp',
-                  ].indexOf(a.key)) -
-              (['kind', 'name', 'source_offerings', 'roles', 'email', 'phone', 'whatsapp'].indexOf(
-                b.key,
-              ) < 0
-                ? 99
-                : [
-                    'kind',
-                    'name',
-                    'source_offerings',
                     'roles',
-                    'email',
-                    'phone',
+                    'referral_rate_bps',
+                    'standing_deal_label',
+                    'standing_deal_rate_bps',
+                    'standing_deal_basis',
+                    'standing_deal_product',
                     'whatsapp',
-                  ].indexOf(b.key))
-            : 0,
-        )
+                    'relationship_notes',
+                    'travel_rules',
+                    'reason',
+                  ]
+                : null;
+          if (!order) return 0;
+          const rank = (key: string) => {
+            const i = order.indexOf(key);
+            return i < 0 ? 99 : i;
+          };
+          return rank(a.key) - rank(b.key);
+        })
         .map((f, i) => (
           <div
             className={`form-field ${f.full ? 'full' : ''} ${f.type === 'checkbox' ? 'inline-checkbox-field' : ''} ${
@@ -4429,9 +4498,9 @@ function LegacyCommandForm({
                 <RolesInput
                   value={vals[f.key]}
                   onChange={(v) => change(f.key, v)}
+                  allowCustom={config.kind === 'edit_party'}
                   help={
-                    f.help ||
-                    'One contact can have several roles (traveler, payer, seller, referrer).'
+                    f.help || 'One contact can wear several roles.'
                   }
                 />
               )
@@ -4804,7 +4873,7 @@ function LegacyCommandForm({
                 </button>
               )}
             {f.type !== 'checkbox' &&
-              !(f.type === 'roles' && config.defaults.entry_context === 'Suppliers') &&
+              f.type !== 'roles' &&
               f.help &&
               !fieldErrors[f.key] && <small>{f.help}</small>}
             {config.kind === 'transfer_asset' &&
@@ -4840,21 +4909,15 @@ function LegacyCommandForm({
         ))}
     </>
   );
-  return (
-    <div
-      className="modal-backdrop"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
-      }}
-    >
-      {confirmDialog}
+  const pageMode = presentation === 'page';
+  const form = (
       <form
         ref={dialog}
-        className="modal"
+        className={pageMode ? 'modal command-form-page' : 'modal'}
         onSubmit={submit}
         noValidate
-        role="dialog"
-        aria-modal="true"
+        role={pageMode ? undefined : 'dialog'}
+        aria-modal={pageMode ? undefined : true}
         aria-labelledby="dialog-title"
       >
         <div className="modal-head">
@@ -4871,12 +4934,10 @@ function LegacyCommandForm({
                       } as R
                     )[config.defaults.entry_context]
                   : undefined) ??
+                (config.kind === 'revise' && pageMode ? 'Edit booking' : undefined) ??
                 titles[config.kind] ??
                 pretty(config.kind)}
             </h2>
-            {state.developmentData && (
-              <strong className="test-dialog-label">TEST / SYNTHETIC (PRACTICE ONLY)</strong>
-            )}
             <p>
               {config.description ??
                 actionHelp[config.kind] ??
@@ -4885,7 +4946,12 @@ function LegacyCommandForm({
                   : 'Save once. Linked records and audit history update together.')}
             </p>
           </div>
-          <button type="button" disabled={busy} onClick={onClose} aria-label="Close dialog">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+            aria-label={pageMode ? 'Back to booking' : 'Close dialog'}
+          >
             <X size={18} />
           </button>
         </div>
@@ -5070,13 +5136,19 @@ function LegacyCommandForm({
                 open={
                   config.kind === 'traveler'
                     ? travelerPersonalOptionalShouldOpen(vals)
-                    : undefined
+                    : config.kind === 'revise' && presentation === 'page'
+                      ? false
+                      : undefined
                 }
               >
                 <summary>
                   {config.kind === 'traveler'
                     ? 'Personal travel details · passport, DOB, loyalty (optional)'
-                    : 'More options · contact, references & details'}
+                    : config.kind === 'revise' && presentation === 'page'
+                      ? 'More · change fees, product, confirmation / documents'
+                      : ['party', 'edit_party'].includes(config.kind)
+                        ? 'More · notes & extras'
+                        : 'More options · contact, references & details'}
                 </summary>
                 <div className="form-grid">
                   {renderFields(defs.filter((f) => optionalKeys.has(f.key) && !f.required))}
@@ -5340,6 +5412,26 @@ function LegacyCommandForm({
           </button>
         </div>
       </form>
+  );
+
+  if (pageMode) {
+    return (
+      <div className="command-form-page-shell">
+        {form}
+        {confirmDialog}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !busy) onClose();
+      }}
+    >
+      {confirmDialog}
+      {form}
     </div>
   );
 }

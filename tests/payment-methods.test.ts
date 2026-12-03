@@ -25,6 +25,23 @@ test('Plan payment methods merge owner-added names + Other…', () => {
   assert.ok(PAYMENT_METHODS.includes('Cash'));
 });
 
+test('Plan customer method order: Card · Zelle · Check · Wire · Cash · PayPal then ACH/Bank', () => {
+  assert.deepEqual([...PAYMENT_METHODS], [
+    'Card',
+    'Zelle',
+    'Check',
+    'Wire',
+    'Cash',
+    'PayPal',
+    'ACH',
+    'Bank',
+  ]);
+  const opts = mergePaymentMethodOptions([]);
+  assert.equal(opts[0], 'Card');
+  assert.equal(opts[1], 'Zelle');
+  assert.ok(opts.indexOf('ACH') > opts.indexOf('PayPal'));
+});
+
 test('resolvePaymentMethod requires custom name for Other…', () => {
   assert.equal(resolvePaymentMethod('Zelle'), 'Zelle');
   assert.equal(resolvePaymentMethod(PAYMENT_METHOD_OTHER, 'Venmo'), 'Venmo');

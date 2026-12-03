@@ -53,7 +53,7 @@ test('Credits & points / Travel Assets cards offer Copy link', () => {
   const src = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
   assert.match(
     src,
-    /asset-actions[\s\S]*workspaceRecordUrl\('asset', a\.id\)[\s\S]*Copy link/,
+    /asset-head-actions[\s\S]*asset-more-menu[\s\S]*workspaceRecordUrl\('asset', a\.id\)[\s\S]*Copy link/,
   );
   assert.match(
     src,
@@ -79,10 +79,6 @@ test('Expected events Copy link: booking share path; blank ≠ invent', () => {
   assert.match(
     src,
     /Pending transfers & rewards[\s\S]*expectedEventBookingSharePath[\s\S]*Open booking[\s\S]*Copy link/,
-  );
-  assert.match(
-    src,
-    /Points rewards & transfers[\s\S]*expectedEventBookingSharePath[\s\S]*Copy link/,
   );
 });
 

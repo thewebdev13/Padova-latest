@@ -1,7 +1,11 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { originalConfirmedRate } from './booking-derived';
+import { flightRouteChain } from './booking-ux';
 import { Database, SQL, Row, one } from './db';
+import { isLocalSyntheticDatabase, refusalForPartyMerge } from './customer-name-guard';
+import { withCompanyMergeAliases } from './company-merge';
 
 import {
   Actor,
@@ -43,9 +47,24 @@ import {
 import { SUPPLIER_REFUND_DENIED_FORM } from './supplier-refund-status';
 import {
   appendBookingDocument,
+  appendBookingFile,
+  appendItineraryDraft,
   BOOKING_DOCUMENT_KINDS,
+  buildItineraryDraft,
+  DOCUMENT_SEND_BLOCKED,
   hideBookingDocument,
+  markDocumentSentRefused,
 } from './booking-documents';
+import {
+  appendMessageDraft,
+  buildMessageDraft,
+  refuseMessageSend,
+} from './communication-place';
+import {
+  assertBookingFileMime,
+  bookingFileStorageKey,
+  resolveBookingFilePath,
+} from './booking-file-store';
 import { applyCustomerTaxAmount } from './booking-customer-taxes';
 import { shouldActivateHeld } from './held-pnr';
 import { toStoredReservationStatus } from './booking-status';
@@ -71,13 +90,21 @@ import { BOOKING_EXTRA_CATEGORIES, bookingExtraChargeKind, bookingExtraLabel } f
 import { appendTripSharedCharge, tripSharedExtraLabel } from './trip-shared-charges';
 import { isTravelerLockedVoucher } from './voucher-traveler-lock';
 import { assertBookingProductData, taxesCreateFunding } from './booking-entry-state';
-import { requirePartyRole, providerRole, validatePaymentAccount } from './directory-eligibility';
+import {
+  ensurePartyHasTravelerRole,
+  requirePartyRole,
+  providerRole,
+  validatePaymentAccount,
+} from './directory-eligibility';
 import { sanitizeOperationalInput } from './operational-redaction';
 import { sourceFingerprint } from './historical-delta';
 import { exactPointCost } from './quick-paste';
 import { validateTravelerDecision } from './traveler-review';
 import { validateHistoricalDraftReview } from './historical-draft-review';
 import { hasPayableTerms, payableStates, requirePayableTerms } from './commission-payables';
+import { postedRetainedCents } from './booking-commission-split';
+import { referralCancelEffect, referralCancelReason } from './referral-cancel';
+import { supplierReceiptPostsCash } from './refund-receipt-kind';
 import { encodeExpiryRuleInRestrictions } from './expiry-rules';
 import { encodePointsBatchSourceInRestrictions } from './points-batch-source';
 import {
@@ -121,6 +148,25 @@ const fundingInput = z.object({
   payment_method: text.optional(),
   date: day,
   confirm_cost: z.boolean().default(true),
+});
+
+/** One customer receipt on a new booking. Several lines = several receipts, not a second sale. */
+const customerPaymentSchema = z.object({
+  amount: positive,
+  date: day,
+  method: text,
+  reference: z.string().max(200).default(''),
+  account_id: optionalID,
+  /**
+   * Handoff: payer ≠ billed customer when someone else paid.
+   * Defaults to booking customer; third-party requires booking_payers.
+   */
+  party_id: optionalID,
+  allocate_to_booking: z.boolean().default(true),
+  /** Plan: separate Card fee charge on this booking (0 = none). */
+  customer_card_fee: money.default(0),
+  /** Padova processor cost for audit — not a second customer charge. */
+  padova_card_cost: money.default(0),
 });
 
 const schemas = {
@@ -197,12 +243,14 @@ const schemas = {
     details: z.record(z.string(), z.unknown()).default({}),
     reason: text,
   }),
-  /** Plan Do-now: one record per person — fold duplicate into keep (merged-into). */
+  /** Plan Do-now: fold duplicate person/company into keep (merged-into + aliases). */
   merge_party: z.object({
     keep_id: id,
     merge_id: id,
     reason: text,
     date: day,
+    /** Company merge: optional display name for Keep (e.g. EL AL Israel Airlines (LY)). */
+    canonical_name: z.string().max(200).optional(),
   }),
   relationship: z.object({
     person_id: id,
@@ -315,13 +363,15 @@ const schemas = {
   ]),
   booking: z.object({
     historical_undated_booking: z.literal(true).optional(),
+    /** Sheet row with known sale but incomplete dates — Owner fills later; no invented day. */
+    historical_incomplete_dates: z.literal(true).optional(),
     operational: operationalEntry.optional(),
     customer_id: id,
     supplier_id: optionalID,
     product: text,
     channel: text,
     summary: text,
-    booked_on: day,
+    booked_on: day.nullable(),
     travel_start: day.nullable(),
     travel_end: day.nullable(),
     traveler_ids: z.array(id).default([]),
@@ -334,16 +384,9 @@ const schemas = {
       .min(1)
       .max(30)
       .optional(),
-    customer_payment: z
-      .object({
-        amount: positive,
-        date: day,
-        method: text,
-        reference: z.string().max(200).default(''),
-        account_id: optionalID,
-        allocate_to_booking: z.boolean().default(true),
-      })
-      .optional(),
+    customer_payment: customerPaymentSchema.optional(),
+    /** Deposit + remainder: each line is its own receipt. Prefer this over a second customer_payment. */
+    customer_payments: z.array(customerPaymentSchema).max(20).optional(),
     itinerary: bookingItinerary.default({}),
     /** Plan: Held = unpaid hold with ticketing deadline on itinerary. */
     reservation_status: reservationStatus.default('Booked'),
@@ -412,6 +455,19 @@ const schemas = {
     customer_card_fee: money.default(0),
     /** Padova processor cost for display/audit only — not a second customer charge. */
     padova_card_cost: money.default(0),
+    /**
+     * Bank / ScanPay / sheet proposal id. The same id posts at most one receipt.
+     * Omitted on ordinary Money came in saves.
+     */
+    match_source_id: z.string().trim().min(1).max(120).optional(),
+    /**
+     * Staff-typed card-fee shares on this one receipt. Absent → fee stays on one booking.
+     * Never computed as a proportion of the deposit.
+     */
+    card_fee_splits: z
+      .array(z.object({ booking_id: id, amount: positive }))
+      .max(30)
+      .optional(),
   }),
   return_customer_credit: z.object({
     party_id: id,
@@ -428,6 +484,11 @@ const schemas = {
     amount: positive,
     date: day,
     obligation_id: optionalID,
+    /**
+     * Source already saved as one receipt. The same source and booking allocate once.
+     * A second receipt is not created.
+     */
+    link_source_id: z.string().trim().min(1).max(120).optional(),
   }),
   correct_payment: z.object({
     payment_id: id,
@@ -591,6 +652,7 @@ const schemas = {
       retained: money.default(0),
       due_on: day.optional(),
       is_iata_partner: z.boolean().default(false),
+      split_changed: z.boolean().optional(),
       // Site Feedback 3 Phase 2: multi-payer + optional referrer in one atomic save.
       payers: z
         .array(
@@ -601,6 +663,8 @@ const schemas = {
             retained: money.default(0),
             due_on: day.optional(),
             is_iata_partner: z.boolean().default(false),
+            /** Staff changed agency keep away from the IATA 10% default on this booking. */
+            split_changed: z.boolean().optional(),
           }),
         )
         .max(10)
@@ -646,6 +710,7 @@ const schemas = {
                 retained: v.retained ?? 0,
                 due_on: v.due_on,
                 is_iata_partner: v.is_iata_partner ?? false,
+                split_changed: v.split_changed,
               },
             ]
           : [];
@@ -753,6 +818,10 @@ const schemas = {
     traveler_id: optionalID,
     funding_component_id: optionalID,
     supplier_expected: money,
+    /** Expected form only. Saving this does not post cash or a credit ledger. */
+    supplier_form: z.enum(['cash', 'credit', 'voucher']).optional(),
+    /** Fee the supplier keeps. Separate from the refund amount and from a Padova fee. */
+    supplier_cancellation_fee: money.optional(),
     customer_due: money,
     charge_reduction: money.optional(),
     /** Plan: card fee refunded? Default no — retained fee stays booking profit. */
@@ -814,12 +883,16 @@ const schemas = {
     summary: text,
     travel_start: day,
     travel_end: day,
+    /** Optional desk Date booked correction (history via itinerary_revisions). */
+    booked_on: day.optional(),
     date: day,
     reason: text,
     fare_difference: money.default(0),
     supplier_change_fee: money.default(0),
     padova_change_fee: money.default(0),
     additional_customer_charge: money.default(0),
+    /** Optional partnership referrer change after create (same apply path as booking). */
+    referring_organization_id: optionalID,
     itinerary: bookingItinerary.default({}),
     reservation_status: reservationStatus.default('Booked'),
     confirmation_status: text.default('Confirmed'),
@@ -850,6 +923,35 @@ const schemas = {
     booking_id: id,
     document_id: id,
     reason: text,
+  }),
+  /** File bytes already sit in .data/booking-files. This records name, who, and when. No money. */
+  booking_attach_file: z.object({
+    booking_id: id,
+    file_id: id,
+    filename: z.string().trim().min(1).max(180),
+    mime_type: z.string().trim().min(1).max(120),
+    byte_length: z.number().int().positive().max(10 * 1024 * 1024),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    date: day.optional(),
+  }),
+  /** Append one itinerary draft from the booking. Does not replace older drafts or send. */
+  booking_prepare_itinerary: z.object({
+    booking_id: id,
+    date: day.optional(),
+  }),
+  /** Reply text kept on the booking as Draft. Does not send and does not post money. */
+  booking_message_draft: z.object({
+    booking_id: id,
+    body: text,
+  }),
+  /** Refuses. Send stays off until a mailbox is connected, and this screen still does not send. */
+  booking_message_send: z.object({
+    booking_id: id,
+    body: z.string().max(2000).default(''),
+  }),
+  /** Refuses. Does not write a sent time. */
+  booking_document_mark_sent: z.object({
+    booking_id: id,
   }),
   /** Plan: set/clear customer sale-side taxes (part of price; not a new charge). */
   booking_taxes: z.object({
@@ -903,6 +1005,17 @@ const schemas = {
     reason: text,
   }),
   resolve_attention: z.object({ key: text, fingerprint: text, note: text }),
+  /** Owner-only append of sheet provenance. Never posts money. */
+  attach_historical_source: z.object({
+    booking_id: id,
+    source: z.object({
+      source_system: z.string().trim().min(1).max(120),
+      tab: z.string().trim().max(120).optional(),
+      row: z.number().int().positive().optional(),
+      original_fields: z.record(z.string(), z.unknown()),
+    }),
+    reason: text,
+  }),
   review_resolution: z.object({
     source_key: text,
     evidence_id: optionalID,
@@ -1092,12 +1205,21 @@ export async function economics(
         [booking_id],
       )
     ).rows.length > 0;
+  const recordedCostRaw = b.itinerary?.recorded_cost_cents;
+  const recordedCost =
+    recordedCostRaw != null && Number.isFinite(Number(recordedCostRaw))
+      ? Number(recordedCostRaw)
+      : null;
+  // Sheet recorded_cost_cents counts as a known cost without inventing a payee/funding line.
   const supplierCostIncomplete =
-    b.itinerary?.cost_status === 'Pending' ||
-    (!Number(recovery.funding_count) && b.itinerary?.cost_status !== 'No supplier cost') ||
+    unknownBasis ||
     (await pendingTravelCosts(tx, booking_id)) > 0 ||
-    unknownBasis;
-  if (unknownBasis) b.funding_cost = null;
+    (recordedCost == null &&
+      (b.itinerary?.cost_status === 'Pending' ||
+        (!Number(recovery.funding_count) && b.itinerary?.cost_status !== 'No supplier cost')));
+  // Incomplete cost must stay Unknown — never surface COALESCE empty-sum as $0.00.
+  if (unknownBasis || supplierCostIncomplete) b.funding_cost = null;
+  else if (!Number(recovery.funding_count) && recordedCost != null) b.funding_cost = recordedCost;
   const costIncomplete = b.itinerary?.sale_known === false || supplierCostIncomplete;
   const commissionTerms = b.itinerary?.operational_entry?.commission;
   const commissionIncomplete =
@@ -2095,20 +2217,35 @@ async function postOperationalHotelCommission(
     throw new Error(
       `${title} payer already has a receivable on this booking; do not double-post from Add commission and New Booking`,
     );
+  const collecting = Boolean(commission.collecting_agency || commission.is_iata_partner);
+  const agencyRetained =
+    commission.agency_retained == null ? null : Math.trunc(Number(commission.agency_retained));
+  const retained = collecting
+    ? postedRetainedCents({
+        grossCents: gross,
+        isIataPartner: true,
+        retainedCents: agencyRetained ?? 0,
+        splitChanged: Boolean(commission.split_changed) || agencyRetained != null,
+      })
+    : 0;
+  if (retained > gross) throw new Error('Collector retention exceeds commission');
+  const net = gross - retained;
   const iataReady = await commissionIataPartnerReady(tx);
   const c = await insert(tx, 'commissions', {
     booking_id: bookingId,
     payer_id: commission.payer_id,
     gross,
-    retained: 0,
+    retained,
     due_on: commission.due_on ?? date,
-    ...(iataReady ? { is_iata_partner: label === 'primary' } : {}),
+    ...(iataReady ? { is_iata_partner: collecting } : {}),
     command_id,
   });
   const noteBody = [
     label === 'secondary'
       ? '[secondary] Secondary expected commission receivable (not IATA primary, not org payable).'
-      : '[primary] Primary IATA / partner commission receivable.',
+      : collecting
+        ? '[primary] IATA collecting-agency commission for this booking.'
+        : '[primary] Commission receivable for this booking.',
     commission.notes ?? '',
   ]
     .filter(Boolean)
@@ -2120,14 +2257,14 @@ async function postOperationalHotelCommission(
     actor: actor.id,
     body: noteBody,
   });
-  await movement(tx, command_id, date, 'commission_accrual', gross, bookingId);
+  await movement(tx, command_id, date, 'commission_accrual', net, bookingId);
   await line(
     tx,
     command_id,
     date,
     'commission_receivable',
     'commission_revenue',
-    gross,
+    net,
     bookingId,
   );
   if (commission.received) {
@@ -2386,6 +2523,8 @@ async function postPayment(tx: SQL, command_id: string, d: Row, date: string) {
     commission_allocations,
     customer_card_fee = 0,
     padova_card_cost = 0,
+    match_source_id: _matchSourceId,
+    card_fee_splits,
     ...values
   } = d;
   if (d.direction !== 'commission' && commission_allocations.length)
@@ -2394,30 +2533,40 @@ async function postPayment(tx: SQL, command_id: string, d: Row, date: string) {
     throw new Error('Select commission receivables instead of booking payment allocations');
   if (customer_card_fee && d.direction !== 'customer')
     throw new Error('Card fee lines apply only to customer receipts');
-  if (customer_card_fee && allocations.length !== 1)
+  const feeSplits = Array.isArray(card_fee_splits) ? card_fee_splits : [];
+  if (customer_card_fee && feeSplits.length) {
+    const splitSum = feeSplits.reduce((n: number, s: Row) => n + Number(s.amount), 0);
+    if (splitSum !== Number(customer_card_fee))
+      throw new Error('Card fee splits must add up to the fee on this receipt');
+  } else if (customer_card_fee && allocations.length !== 1)
     throw new Error('Allocate the card payment to exactly one booking when posting a card fee');
   // Charge fee first so receivable includes it before this remittance settles.
   if (customer_card_fee > 0) {
-    const booking_id = allocations[0].booking_id;
-    const b = await economics(tx, booking_id);
-    await insert(tx, 'charges', {
-      booking_id,
-      kind: 'Card fee',
-      amount: customer_card_fee,
-      effective_on: date,
-      command_id,
-    });
-    await line(
-      tx,
-      command_id,
-      date,
-      'customer_receivable',
-      'booking_revenue',
-      customer_card_fee,
-      booking_id,
-      b.customer_id,
-    );
-    touched.add(booking_id);
+    const charges = feeSplits.length
+      ? feeSplits.map((s: Row) => ({ booking_id: s.booking_id, amount: s.amount }))
+      : [{ booking_id: allocations[0].booking_id, amount: customer_card_fee }];
+    for (const charge of charges) {
+      const booking_id = charge.booking_id;
+      const b = await economics(tx, booking_id);
+      await insert(tx, 'charges', {
+        booking_id,
+        kind: 'Card fee',
+        amount: charge.amount,
+        effective_on: date,
+        command_id,
+      });
+      await line(
+        tx,
+        command_id,
+        date,
+        'customer_receivable',
+        'booking_revenue',
+        charge.amount,
+        booking_id,
+        b.customer_id,
+      );
+      touched.add(booking_id);
+    }
   }
   result = await insert(tx, 'payments', { ...values, paid_on: date });
   const incoming = ['customer', 'commission', 'supplier_refund', 'asset_sale'].includes(
@@ -2765,8 +2914,9 @@ async function postOperationalComponent(
       howBooked: booking.itinerary?.operational_entry?.how_booked,
       channel: booking.channel,
     });
-    if (!c.method || (c.method === 'Card' && !c.account_id && !cap1Portal))
-      throw new Error('Select payment method and saved card/account');
+    if (!c.method) throw new Error('Choose how this cost was paid.');
+    if (c.method === 'Card' && !c.account_id && !cap1Portal)
+      throw new Error('Select the saved card for this Card cost.');
     if (c.seller_id || c.asset_id || c.new_asset)
       throw new Error('Direct Padova payment must not fabricate a seller/asset');
     const f = await insert(tx, 'funding_components', {
@@ -2861,6 +3011,63 @@ export type ReviewedHistoricalSource = {
   capture_batch_id: string;
 };
 
+/** Whole-booking cancel: drop unpaid referral terms, or record recovery without deleting a payout. */
+async function recordReferralCancelAdjustments(
+  tx: SQL,
+  command_id: string,
+  bookingId: string,
+  date: string,
+) {
+  if (!(await hasPayableTerms(tx))) return;
+  const referrals = (await tx.query('SELECT * FROM referrals WHERE booking_id=$1', [bookingId]))
+    .rows as Row[];
+  for (const r of referrals) {
+    const terms = (
+      await tx.query(
+        'SELECT * FROM commission_payable_revisions WHERE referral_id=$1 ORDER BY revision DESC LIMIT 1',
+        [r.id],
+      )
+    ).rows[0] as Row | undefined;
+    const rule = String(terms?.cancellation_rule || 'Realized economics');
+    if (terms?.active === false) continue;
+    const paid = Number(
+      (
+        await tx.query(
+          `SELECT COALESCE(sum(p.current_amount),0) amount FROM referral_payments rp JOIN payment_balances p ON p.id=rp.payment_id WHERE rp.referral_id=$1`,
+          [r.id],
+        )
+      ).rows[0].amount,
+    );
+    const effect = referralCancelEffect({ cancellationRule: rule, paidCents: paid });
+    const reason = referralCancelReason(effect);
+    if (!reason) continue;
+    const earned = Boolean(terms?.earned);
+    const earnedOn = earned
+      ? String(terms?.earned_on || date).slice(0, 10)
+      : undefined;
+    await insert(tx, 'commission_payable_revisions', {
+      referral_id: r.id,
+      revision: Number(terms?.revision ?? 0) + 1,
+      calculation: terms?.calculation ?? (r.basis === 'fixed' ? 'fixed' : 'percentage'),
+      percentage_basis: terms?.percentage_basis ?? 'profit',
+      rate_bps: Number(terms?.rate_bps ?? r.rate_bps ?? 0),
+      fixed_amount: Number(terms?.fixed_amount ?? r.fixed_amount ?? 0),
+      agreed_basis: terms?.agreed_basis ?? undefined,
+      earned,
+      earned_on: earnedOn,
+      payable_when:
+        terms?.payable_when ??
+        (r.after_receipt ? 'After commission received' : 'After commission confirmed'),
+      due_on: String(terms?.due_on ?? r.due_on ?? date).slice(0, 10),
+      cancellation_rule: rule === 'Retain agreed amount' ? 'Retain agreed amount' : 'Realized economics',
+      active: false,
+      reason,
+      effective_on: date,
+      command_id,
+    });
+  }
+}
+
 export async function execute(
   db: Database,
   actor: Actor,
@@ -2931,6 +3138,8 @@ export async function execute(
   const historicalOpening = kind === 'acquire_asset' && d.historical_opening === true;
   const historicalRefund = kind === 'payment' && d.historical_refund_settlement === true;
   const historicalUndated = kind === 'booking' && d.historical_undated_booking === true;
+  const historicalIncompleteDates =
+    kind === 'booking' && d.historical_incomplete_dates === true;
   const historicalReturnLink = kind === 'reconcile_supplier_return';
   if (
     Boolean(historicalOpening || historicalRefund || historicalUndated || historicalReturnLink) !==
@@ -2951,12 +3160,31 @@ export async function execute(
         d.create_initial_travel ||
         d.travel_components_input ||
         d.funding.length ||
-        d.customer_payment
+        d.customer_payment ||
+        (Array.isArray(d.customer_payments) && d.customer_payments.length)
       )
         throw new Error(
           'Reviewed undated hotel requires blank stay dates and separate financial events',
         );
-    } else if (d.travel_start === null || d.travel_end === null) {
+    } else if (historicalIncompleteDates) {
+      if (
+        d.sale <= 0 ||
+        d.itinerary.sale_known !== true ||
+        d.operational ||
+        d.create_initial_travel ||
+        d.travel_components_input ||
+        d.funding.length ||
+        d.customer_payment ||
+        (Array.isArray(d.customer_payments) && d.customer_payments.length)
+      )
+        throw new Error(
+          'Incomplete-date history rows need a known sale and no money events until Owner fills dates',
+        );
+      if (!d.booked_on && !d.travel_start)
+        throw new Error(
+          'At least one of booked-on or travel date is required, or keep the row as a draft',
+        );
+    } else if (d.travel_start === null || d.travel_end === null || d.booked_on === null) {
       throw new Error('Travel dates are required outside the reviewed undated hotel import');
     }
   }
@@ -3042,13 +3270,16 @@ export async function execute(
     if (kind === 'booking') await requirePartyRole(tx, d.customer_id, 'customer');
     if (['booking', 'revise'].includes(kind)) {
       if (d.supplier_id) await requirePartyRole(tx, d.supplier_id, 'seller');
-      for (const travelerId of d.traveler_ids) await requirePartyRole(tx, travelerId, 'traveler');
+      for (const travelerId of d.traveler_ids) {
+        await ensurePartyHasTravelerRole(tx, travelerId);
+        await requirePartyRole(tx, travelerId, 'traveler');
+      }
     }
     if (['travel_component', 'revise_travel'].includes(kind)) {
       assertBookingProductData(d.product, d.details);
       if (d.details.trip_type === 'Multi-City') {
         const segments = validateSegments(d.details.segments, d.travel_start, d.travel_end);
-        d.details.route = segments.map((s) => `${s.origin}-${s.destination}`).join(' / ');
+        d.details.route = flightRouteChain(segments);
       }
       if (
         d.product === 'Flight' &&
@@ -3112,7 +3343,12 @@ export async function execute(
     }
     if (kind === 'booking' && d.sale > 0) requirePermission(actor, 'edit_customer_charges');
     if (kind === 'booking' && d.funding.length) requirePermission(actor, 'manage_funding');
-    if (kind === 'booking' && d.customer_payment) requirePermission(actor, 'edit_payments');
+    if (
+      kind === 'booking' &&
+      (d.customer_payment ||
+        (Array.isArray(d.customer_payments) && d.customer_payments.length))
+    )
+      requirePermission(actor, 'edit_payments');
     if (kind === 'booking' && d.operational) {
       if (d.operational.components.length) requirePermission(actor, 'manage_funding');
       if (taxesCreateFunding(d.operational.taxes)) requirePermission(actor, 'manage_funding');
@@ -3247,6 +3483,9 @@ export async function execute(
         'booking_change',
         'booking_document',
         'booking_document_hide',
+        'booking_attach_file',
+        'booking_prepare_itinerary',
+        'booking_document_mark_sent',
         'booking_taxes',
       ].includes(kind)
     ) {
@@ -3976,41 +4215,67 @@ export async function execute(
         );
         break;
       case 'merge_party': {
-        if (d.keep_id === d.merge_id) throw new Error('Choose two different people to merge');
+        if (d.keep_id === d.merge_id) throw new Error('Choose two different records to merge');
         const keep = await one(tx, 'SELECT * FROM parties WHERE id=$1 FOR UPDATE', [d.keep_id]);
         const merge = await one(tx, 'SELECT * FROM parties WHERE id=$1 FOR UPDATE', [d.merge_id]);
-        if (keep.archived_at) throw new Error('Keep person is already archived');
+        if (keep.archived_at) throw new Error('Keep record is already archived');
         if (merge.archived_at || merge.details?.merged_into)
           throw new Error('Duplicate is already merged or archived');
         if (keep.kind !== merge.kind)
-          throw new Error('Merge only within the same kind (person with person)');
-        if (keep.kind !== 'person')
-          throw new Error('v1 Merge is for people records (customer/traveler duplicates)');
+          throw new Error('Merge only within the same kind (person/person or company/company)');
+        if (keep.kind !== 'person' && keep.kind !== 'company')
+          throw new Error('Merge is for people or company records');
+        if (!isLocalSyntheticDatabase())
+          throw new Error(
+            'Production and QA are not written. Party combine runs only on local synthetic data.',
+          );
+        if (keep.kind === 'person') {
+          const nameRefusal = refusalForPartyMerge(
+            String(keep.name || ''),
+            String(merge.name || ''),
+            d.reason,
+          );
+          if (nameRefusal) throw new Error(nameRefusal);
+        }
         before = { keep, merge };
         const roles = [...new Set([...(keep.roles ?? []), ...(merge.roles ?? [])])];
-        const keepDetails = {
-          ...(keep.details ?? {}),
-          merge_history: [
-            ...((keep.details?.merge_history as Row[]) ?? []),
-            {
-              merged_id: merge.id,
-              merged_name: merge.name,
-              command_id,
-              date,
-              reason: d.reason,
-              actor: actor.id,
-            },
-          ],
-        };
+        const keepDetails =
+          keep.kind === 'company'
+            ? withCompanyMergeAliases(keep.details, [String(merge.name || '')], {
+                merged_id: merge.id,
+                merged_name: String(merge.name || ''),
+                command_id,
+                date,
+                reason: d.reason,
+                actor: actor.id,
+              })
+            : {
+                ...(keep.details ?? {}),
+                merge_history: [
+                  ...((keep.details?.merge_history as Row[]) ?? []),
+                  {
+                    merged_id: merge.id,
+                    merged_name: merge.name,
+                    command_id,
+                    date,
+                    reason: d.reason,
+                    actor: actor.id,
+                  },
+                ],
+              };
         // Prefer keep contact facts; fill blanks from merge without inventing.
         const email = keep.email || merge.email || '';
         const phone = keep.phone || merge.phone || '';
+        const canonicalName =
+          keep.kind === 'company'
+            ? String(d.canonical_name || keep.name || '').trim() || String(keep.name || '')
+            : String(keep.name || '');
         await one(
           tx,
-          'UPDATE parties SET roles=$2,email=$3,phone=$4,details=$5 WHERE id=$1 RETURNING id',
-          [keep.id, roles, email, phone, JSON.stringify(keepDetails)],
+          'UPDATE parties SET name=$2,roles=$3,email=$4,phone=$5,details=$6 WHERE id=$1 RETURNING id',
+          [keep.id, canonicalName, roles, email, phone, JSON.stringify(keepDetails)],
         );
-        // Remap primary people links via insert/update patterns the adapter allows.
+        // Remap primary people/company links via insert/update patterns the adapter allows.
         await tx.query('UPDATE bookings SET customer_id=$1 WHERE customer_id=$2', [
           keep.id,
           merge.id,
@@ -4019,6 +4284,7 @@ export async function execute(
           keep.id,
           merge.id,
         ]);
+        await tx.query('UPDATE payments SET party_id=$1 WHERE party_id=$2', [keep.id, merge.id]);
         const travelerLinks = await tx.query(
           'SELECT booking_id, person_id, status FROM booking_travelers WHERE person_id=$1',
           [merge.id],
@@ -4053,7 +4319,7 @@ export async function execute(
             await insert(tx, 'booking_payers', {
               booking_id: link.booking_id,
               party_id: keep.id,
-              reason: link.reason || 'Merged from duplicate person',
+              reason: link.reason || 'Merged from duplicate record',
               command_id,
             });
           }
@@ -4074,6 +4340,31 @@ export async function execute(
               relationship: link.relationship,
               rules: link.rules ?? {},
             });
+          }
+        }
+        // Company keep: remap group memberships that pointed at the duplicate company.
+        if (keep.kind === 'company') {
+          const groupLinks = await tx.query(
+            'SELECT person_id, group_id, relationship, rules FROM party_relationships WHERE group_id=$1',
+            [merge.id],
+          );
+          for (const link of groupLinks.rows) {
+            const already = await tx.query(
+              'SELECT 1 AS ok FROM party_relationships WHERE person_id=$1 AND group_id=$2 AND relationship=$3',
+              [link.person_id, keep.id, link.relationship],
+            );
+            if (!already.rows.length) {
+              await insert(tx, 'party_relationships', {
+                person_id: link.person_id,
+                group_id: keep.id,
+                relationship: link.relationship,
+                rules: link.rules ?? {},
+              });
+            }
+            await tx.query(
+              'DELETE FROM party_relationships WHERE person_id=$1 AND group_id=$2 AND relationship=$3',
+              [link.person_id, merge.id, link.relationship],
+            );
           }
         }
         const heldAssets = await tx.query('SELECT * FROM assets WHERE holder_id=$1', [merge.id]);
@@ -4100,6 +4391,7 @@ export async function execute(
             ],
           );
         }
+        await tx.query('UPDATE assets SET seller_id=$1 WHERE seller_id=$2', [keep.id, merge.id]);
         const mergeDetails = {
           ...(merge.details ?? {}),
           merged_into: keep.id,
@@ -4530,14 +4822,23 @@ export async function execute(
         break;
       }
       case 'booking': {
-        if (d.travel_end < d.travel_start) throw new Error('Travel end date is before start date. Fix the dates before saving.');
+        if (
+          d.travel_start != null &&
+          d.travel_end != null &&
+          d.travel_end < d.travel_start
+        )
+          throw new Error('Travel end date is before start date. Fix the dates before saving.');
+        if (d.booked_on == null && !d.historical_incomplete_dates && !d.historical_undated_booking)
+          throw new Error('Booked-on date is required');
         const {
           historical_undated_booking,
+          historical_incomplete_dates,
           traveler_ids,
           confirmations,
           sale,
           funding,
           customer_payment,
+          customer_payments,
           create_initial_travel,
           travel_components_input,
           operational,
@@ -4545,6 +4846,20 @@ export async function execute(
         } = d;
         if (historical_undated_booking)
           values.itinerary = { ...values.itinerary, travel_dates_unknown: true };
+        if (historical_incomplete_dates) {
+          const tags = [
+            ...new Set([
+              ...((values.itinerary?.history_tags as string[] | undefined) ?? []),
+              'Missing dates',
+            ]),
+          ];
+          values.itinerary = {
+            ...values.itinerary,
+            history_tags: tags,
+            travel_dates_unknown: d.travel_start == null || d.travel_end == null,
+            booked_on_unknown: d.booked_on == null,
+          };
+        }
         {
           const deadline =
             values.itinerary?.ticketing_deadline || operational?.ticketing_deadline || null;
@@ -4557,7 +4872,10 @@ export async function execute(
         }
         if (operational) {
           await requirePartyRole(tx, d.customer_id, 'customer');
-          for (const traveler of traveler_ids) await requirePartyRole(tx, traveler, 'traveler');
+          for (const traveler of traveler_ids) {
+            await ensurePartyHasTravelerRole(tx, traveler);
+            await requirePartyRole(tx, traveler, 'traveler');
+          }
           const travel = travel_components_input?.[0];
           if (travel?.provider_id)
             await requirePartyRole(tx, travel.provider_id, providerRole(d.product));
@@ -4706,7 +5024,25 @@ export async function execute(
             }
           }
           for (const name of operational.new_travelers) {
-            // A typed name is an explicit create decision, never a fuzzy merge.
+            // Plan: if the typed name is exactly the booking customer, reuse that person
+            // (add traveler role) — never invent a second directory row for the same person.
+            const customer = await one(tx, 'SELECT * FROM parties WHERE id=$1', [d.customer_id]);
+            const sameCustomer =
+              customer?.kind === 'person' &&
+              String(customer.name || '')
+                .normalize('NFKC')
+                .trim()
+                .toLowerCase() ===
+                String(name || '')
+                  .normalize('NFKC')
+                  .trim()
+                  .toLowerCase();
+            if (sameCustomer) {
+              await ensurePartyHasTravelerRole(tx, customer.id);
+              traveler_ids.push(customer.id);
+              continue;
+            }
+            // A typed name is an explicit create decision, never a fuzzy merge across people.
             const person = await insert(tx, 'parties', {
               name,
               kind: 'person',
@@ -4772,14 +5108,34 @@ export async function execute(
                   },
                 },
               ]
-            : []))
+            : [])) {
+          // Keep entered PNR/conf on travel.details (list + revise seed) — never invent;
+          // merge top-level confirmations / primary_reference when staff entered them.
+          const details = { ...(travel.details ?? {}) };
+          const fromPrimary = details.primary_reference
+            ? [String(details.primary_reference).trim()].filter(Boolean)
+            : [];
+          const mergedConfirmations = [
+            ...new Set<string>([
+              ...(Array.isArray(details.confirmations)
+                ? details.confirmations.map((c: unknown) => String(c || '').trim()).filter(Boolean)
+                : []),
+              ...((confirmations as string[]) ?? []).map((c) => String(c || '').trim()).filter(Boolean),
+              ...fromPrimary,
+            ]),
+          ];
+          if (mergedConfirmations.length) details.confirmations = mergedConfirmations;
+          if (!details.primary_reference && mergedConfirmations[0])
+            details.primary_reference = mergedConfirmations[0];
           initialTravels.push(
             await insert(tx, 'travel_components', {
               ...travel,
+              details,
               booking_id: result.id,
               command_id,
             }),
           );
+        }
         for (const person_id of new Set(traveler_ids as string[])) {
           const p = await one(tx, 'SELECT kind FROM parties WHERE id=$1', [person_id]);
           if (p.kind !== 'person') throw new Error('Booking traveler must be a person');
@@ -4933,20 +5289,65 @@ export async function execute(
               actor: actor.id,
             });
         }
-        if (customer_payment)
-          await postPayment(
-            tx,
-            command_id,
-            schemas.payment.parse({
-              ...customer_payment,
-              party_id: d.customer_id,
-              direction: 'customer',
-              allocations: customer_payment.allocate_to_booking
-                ? [{ booking_id: result.id, amount: customer_payment.amount }]
-                : [],
-            }),
-            customer_payment.date,
-          );
+        const paymentList: Row[] =
+          Array.isArray(customer_payments) && customer_payments.length
+            ? customer_payments
+            : customer_payment
+              ? [customer_payment]
+              : [];
+        if (paymentList.length) {
+          // One receipt per payment line. Allocate only up to known AR still open
+          // (sale + extras + this line's card fee, charged inside postPayment).
+          // Leftover stays unallocated = customer credit.
+          // Never allocate $0; never invent a second sale from the receipt.
+          // Handoff: payer may differ from billed customer (parent/company pays).
+          const extraCharge = Math.max(0, Number(operational?.additional_charge || 0) || 0);
+          const knownSaleCents =
+            operational?.sale_known === false ? null : Math.max(0, Number(sale || 0) || 0);
+          let remainingBase = knownSaleCents != null ? knownSaleCents + extraCharge : 0;
+          for (const pay of paymentList) {
+            const payerId = pay.party_id || d.customer_id;
+            if (payerId !== d.customer_id) {
+              // Handoff: payer ≠ customer is allowed; do not invent a merge.
+              await one(tx, 'SELECT id FROM parties WHERE id=$1', [payerId]);
+              const already = (
+                await tx.query(
+                  'SELECT 1 AS ok FROM booking_payers WHERE booking_id=$1 AND party_id=$2',
+                  [result.id, payerId],
+                )
+              ).rows[0];
+              if (!already) {
+                await insert(tx, 'booking_payers', {
+                  booking_id: result.id,
+                  party_id: payerId,
+                  reason: 'Paid now — payer distinct from billed customer',
+                  command_id,
+                });
+              }
+            }
+            const cardFee = Math.max(0, Number(pay.customer_card_fee || 0) || 0);
+            const canAllocate = Boolean(pay.allocate_to_booking) && knownSaleCents != null;
+            const owedCents = canAllocate ? remainingBase + cardFee : 0;
+            const allocateCents =
+              canAllocate && owedCents > 0 ? Math.min(Number(pay.amount), owedCents) : 0;
+            if (canAllocate) {
+              const appliedToBase = Math.max(0, allocateCents - cardFee);
+              remainingBase = Math.max(0, remainingBase - appliedToBase);
+            }
+            await postPayment(
+              tx,
+              command_id,
+              schemas.payment.parse({
+                ...pay,
+                party_id: payerId,
+                direction: 'customer',
+                allocations:
+                  allocateCents > 0 ? [{ booking_id: result.id, amount: allocateCents }] : [],
+              }),
+              pay.date,
+            );
+          }
+        }
         if (operational) {
           const travel = initialTravels[0];
           for (const reference of operational.references) {
@@ -5281,12 +5682,51 @@ export async function execute(
           };
         if (Number(d.customer_card_fee) > 0)
           requirePermission(actor, 'edit_customer_charges');
+        if (d.match_source_id) {
+          await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+            `match-source:${d.match_source_id}`,
+          ]);
+          const prior = (
+            await tx.query(
+              `SELECT result FROM commands
+               WHERE kind='payment' AND result IS NOT NULL
+                 AND payload->>'match_source_id'=$1
+                 AND id <> $2
+               LIMIT 1`,
+              [d.match_source_id, command_id],
+            )
+          ).rows[0];
+          if (prior?.result) {
+            result = { ...prior.result, match_source_replayed: true };
+            break;
+          }
+        }
         const posted = await postPayment(tx, command_id, d, date);
         result = posted.result;
         for (const booking_id of posted.bookings) touched.add(booking_id);
         break;
       }
       case 'allocate': {
+        if (d.link_source_id) {
+          await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+            `link-source:${d.link_source_id}:${d.booking_id}`,
+          ]);
+          const prior = (
+            await tx.query(
+              `SELECT result FROM commands
+               WHERE kind='allocate' AND result IS NOT NULL
+                 AND payload->>'link_source_id'=$1
+                 AND payload->>'booking_id'=$2
+                 AND id <> $3
+               LIMIT 1`,
+              [d.link_source_id, d.booking_id, command_id],
+            )
+          ).rows[0];
+          if (prior?.result) {
+            result = { ...prior.result, link_source_replayed: true };
+            break;
+          }
+        }
         result = await allocate(
           tx,
           command_id,
@@ -5486,6 +5926,8 @@ export async function execute(
           if (String(profile.status || '') !== 'Active')
             throw new Error('Cap1 account profile must be Active');
           cap1ProfileId = String(profile.id);
+          // Plan QA: Holder = where the profile belongs (profile contact when known).
+          if (!d.holder_id && profile.holder_id) d.holder_id = String(profile.holder_id);
         }
         if (historicalOpening) {
           await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
@@ -5631,12 +6073,15 @@ export async function execute(
         const methodId = source.itinerary.operational_entry?.source_method_id;
         if (!profileId && methodId)
           throw new Error('Choose the Cap1 account profile that holds this credit');
+        let holderFromProfile: string | undefined;
         if (profileId) {
           const profile = await one(tx, 'SELECT * FROM booking_source_profiles WHERE id=$1', [
             profileId,
           ]);
           if (methodId && profile.source_method_id !== methodId)
             throw new Error('Credit receiving profile must match the booking source');
+          // Plan QA: Holder = where the profile belongs (profile contact when known).
+          if (profile.holder_id) holderFromProfile = String(profile.holder_id);
         }
         result = await createAsset(tx, command_id, {
           name: d.name,
@@ -5644,6 +6089,7 @@ export async function execute(
           issuer: 'Capital One',
           ownership: 'Padova',
           source_booking_id: d.booking_id,
+          holder_id: holderFromProfile,
           quantity: d.amount,
           cost: d.amount,
           date,
@@ -5967,6 +6413,7 @@ export async function execute(
         event.original_rate ??= inheritedRate;
         // A selected source profile is mandatory for new account-owned reusable value.
         event.profile_id ??= booking.itinerary.operational_entry?.source_profile_id;
+        let holderFromProfile: string | undefined;
         if (event.profile_id) {
           const profile = await one(tx, 'SELECT * FROM booking_source_profiles WHERE id=$1', [
             event.profile_id,
@@ -5975,6 +6422,8 @@ export async function execute(
             throw new Error('Credit receiving profile must match the booking source');
           if (prior?.profile_id && prior.profile_id !== profile.id)
             throw new Error('A request cannot change its receiving profile');
+          // Plan QA: Holder = where the profile belongs (profile contact when known).
+          if (profile.holder_id) holderFromProfile = String(profile.holder_id);
         }
         if (d.status !== 'Received' && (d.received_amount || d.received_on))
           throw new Error('Actual receipt details require Received status');
@@ -6000,6 +6449,7 @@ export async function execute(
             issuer: 'Capital One',
             ownership: 'Padova',
             source_booking_id: d.booking_id,
+            holder_id: holderFromProfile,
             quantity: d.received_amount,
             cost: d.received_amount,
             date: d.received_on,
@@ -6079,6 +6529,7 @@ export async function execute(
                     retained: d.retained ?? 0,
                     due_on: d.due_on,
                     is_iata_partner: d.is_iata_partner ?? false,
+                    split_changed: d.split_changed,
                   },
                 ]
               : []
@@ -6090,7 +6541,13 @@ export async function execute(
         ).rows as Row[];
         const posted: Row[] = [];
         for (const p of payers) {
-          if (p.retained > p.gross) throw new Error('Collector retention exceeds commission');
+          const retained = postedRetainedCents({
+            grossCents: Number(p.gross),
+            isIataPartner: Boolean(p.is_iata_partner),
+            retainedCents: p.retained ?? 0,
+            splitChanged: Boolean(p.split_changed),
+          });
+          if (retained > p.gross) throw new Error('Collector retention exceeds commission');
           if (existing.some((e) => e.payer_id === p.payer_id))
             throw new Error(
               'Commission receivable for this payer already exists on the booking; do not double-post',
@@ -6100,14 +6557,14 @@ export async function execute(
             payer_id: p.payer_id,
             collector_id: p.collector_id,
             gross: p.gross,
-            retained: p.retained ?? 0,
+            retained,
             due_on: p.due_on ?? date,
             ...(iataReady ? { is_iata_partner: Boolean(p.is_iata_partner) } : {}),
             command_id,
           });
           posted.push(row);
           existing.push({ payer_id: p.payer_id });
-          const net = p.gross - (p.retained ?? 0);
+          const net = p.gross - retained;
           await movement(tx, command_id, date, 'commission_accrual', net, d.booking_id);
           await line(
             tx,
@@ -6477,10 +6934,15 @@ export async function execute(
           )
         ).rows as { kind: string; amount: number }[];
         const retainedCard = d.refund_card_fee ? 0 : cardFeeChargesCents(cardFeeCharges);
-        const reason = withChargebackInText(
+        let reason = withChargebackInText(
           `${d.reason.trim()}\n${cardFeeRefundReasonSuffix(Boolean(d.refund_card_fee), retainedCard)}`.trim(),
           d.chargeback_status,
         );
+        if (d.supplier_form)
+          reason = `${reason}\nSupplier return form: ${d.supplier_form}`.trim();
+        if (d.supplier_cancellation_fee)
+          reason =
+            `${reason}\nSupplier cancellation fee: ${d.supplier_cancellation_fee}¢`.trim();
         result = await insert(tx, 'refunds', {
           booking_id: b.id,
           traveler_id: d.traveler_id,
@@ -6507,6 +6969,8 @@ export async function execute(
           });
           result.call_notes_latest = callNoteBody.replace(/^call note\s*:\s*/i, '').trim();
         }
+        if (!d.traveler_id && !d.travel_component_id)
+          await recordReferralCancelAdjustments(tx, command_id, b.id, date);
         if (reduction) {
           await insert(tx, 'charges', {
             booking_id: b.id,
@@ -6875,7 +7339,7 @@ export async function execute(
         if (d.form === 'cash' && r.unit === 'points')
           throw new Error('Points-unit refund must preserve its actual noncash form');
         let payment_id;
-        if (d.form === 'cash') {
+        if (supplierReceiptPostsCash(d.form)) {
           if (d.account_id) await validatePaymentAccount(tx, d.account_id, d.method);
           const b = await economics(tx, r.booking_id);
           const component = r.funding_component_id
@@ -6923,7 +7387,7 @@ export async function execute(
           tx,
           command_id,
           date,
-          d.form === 'cash' ? 'cash' : debitAccount,
+          supplierReceiptPostsCash(d.form) ? 'cash' : debitAccount,
           'booking_cost',
           basis,
           r.booking_id,
@@ -7126,7 +7590,7 @@ export async function execute(
           throw new Error('Held PNR requires a ticketing deadline date');
         result = await one(
           tx,
-          'UPDATE bookings SET summary=$2,travel_start=$3,travel_end=$4,itinerary=$5,reservation_status=$6,confirmation_status=$7,document_status=$8,product=COALESCE($9,product),channel=COALESCE($10,channel),supplier_id=COALESCE($11,supplier_id),revision=revision+1 WHERE id=$1 RETURNING *',
+          'UPDATE bookings SET summary=$2,travel_start=$3,travel_end=$4,itinerary=$5,reservation_status=$6,confirmation_status=$7,document_status=$8,product=COALESCE($9,product),channel=COALESCE($10,channel),supplier_id=COALESCE($11,supplier_id),booked_on=COALESCE($12,booked_on),revision=revision+1 WHERE id=$1 RETURNING *',
           [
             d.booking_id,
             d.summary,
@@ -7137,6 +7601,8 @@ export async function execute(
               ticketing_deadline: reviseDeadline,
               price_match_history: before.itinerary.price_match_history,
               historical_sources: before.itinerary.historical_sources,
+              // Preserve prior financial ops blob exactly (revise may not rewrite it).
+              operational_entry: before.itinerary?.operational_entry,
             }),
             d.reservation_status,
             d.confirmation_status,
@@ -7144,6 +7610,7 @@ export async function execute(
             d.product ?? null,
             d.channel ?? null,
             d.supplier_id ?? null,
+            d.booked_on ?? null,
           ],
         );
         for (const person_id of new Set(d.traveler_ids as string[])) {
@@ -7175,10 +7642,27 @@ export async function execute(
         const revisedTravel = (await hasFulfillmentSchema(tx))
           ? await effectiveTravelComponents(tx, d.booking_id, result)
           : [];
+        const sourceConfRaw = d.itinerary?.booking_source_confirmation;
+        const sourceConfList = Array.isArray(sourceConfRaw)
+          ? sourceConfRaw.map((c: unknown) => String(c ?? '').trim()).filter(Boolean)
+          : String(sourceConfRaw || '')
+              .split(/\n|,/)
+              .map((s: string) => s.trim())
+              .filter(Boolean);
         for (const travel of revisedTravel) {
           travel.details.confirmations = [
             ...new Set([...(travel.details.confirmations ?? []), ...d.confirmations]),
           ];
+          if (sourceConfList.length) {
+            travel.details.booking_source_confirmation = [
+              ...new Set([
+                ...(travel.details.booking_source_confirmation ?? []),
+                ...sourceConfList,
+              ]),
+            ];
+          }
+          if (d.itinerary?.primary_reference)
+            travel.details.primary_reference = d.itinerary.primary_reference;
           await appendTravelReferences(tx, command_id, travel);
         }
         await insert(tx, 'itinerary_revisions', {
@@ -7208,6 +7692,22 @@ export async function execute(
           },
           date,
         );
+        if (d.referring_organization_id) {
+          const existingReferral = (
+            await tx.query('SELECT id FROM referrals WHERE booking_id=$1 LIMIT 1', [d.booking_id])
+          ).rows[0];
+          if (!existingReferral) {
+            await applyReferringOrganization(
+              tx,
+              command_id,
+              date,
+              d.booking_id,
+              result.travel_end ?? d.travel_end,
+              d.referring_organization_id,
+              actor,
+            );
+          }
+        }
         {
           const activated = await activateHeldIfReady(tx, d.booking_id);
           if (activated) result = activated;
@@ -7304,6 +7804,46 @@ export async function execute(
           envelope_changed: envelopeChanged,
           fees_posted: hasFees,
         };
+        break;
+      }
+      case 'attach_historical_source': {
+        if (actor.role !== 'OWNER')
+          throw new Error('Only an Owner may attach historical source evidence');
+        before = await one(tx, 'SELECT * FROM bookings WHERE id=$1 FOR UPDATE', [d.booking_id]);
+        touched.add(d.booking_id);
+        const sources = Array.isArray(before.itinerary?.historical_sources)
+          ? [...before.itinerary.historical_sources]
+          : [];
+        const duplicate = sources.some(
+          (src: Row) =>
+            src?.source_system === d.source.source_system &&
+            (d.source.row == null || src?.row === d.source.row) &&
+            (d.source.tab == null || src?.tab === d.source.tab),
+        );
+        if (duplicate) {
+          result = { id: d.booking_id, already_attached: true };
+          break;
+        }
+        const nextSources = [
+          ...sources,
+          {
+            source_system: d.source.source_system,
+            tab: d.source.tab,
+            row: d.source.row,
+            original_fields: d.source.original_fields,
+          },
+        ];
+        result = await one(
+          tx,
+          'UPDATE bookings SET itinerary=$2, revision=revision+1 WHERE id=$1 RETURNING *',
+          [
+            d.booking_id,
+            JSON.stringify({
+              ...before.itinerary,
+              historical_sources: nextSources,
+            }),
+          ],
+        );
         break;
       }
       case 'note':
@@ -7439,6 +7979,189 @@ export async function execute(
         });
         result = { id: d.document_id, booking_id: d.booking_id, hidden: true };
         break;
+      }
+      case 'booking_attach_file': {
+        const booking = await one(tx, 'SELECT * FROM bookings WHERE id=$1 FOR UPDATE', [
+          d.booking_id,
+        ]);
+        touched.add(d.booking_id);
+        const mime = assertBookingFileMime(d.mime_type);
+        const storage_key = bookingFileStorageKey(d.booking_id, d.file_id);
+        let bytes: Buffer;
+        try {
+          bytes = await readFile(resolveBookingFilePath(d.booking_id, d.file_id));
+        } catch {
+          throw new Error('Attached file is not in booking storage');
+        }
+        if (bytes.length !== d.byte_length)
+          throw new Error('Stored file size does not match');
+        const sha256 = createHash('sha256').update(bytes).digest('hex');
+        if (sha256 !== d.sha256) throw new Error('Stored file does not match this booking');
+        const staff = (
+          await tx.query('SELECT name FROM staff WHERE id=$1', [actor.id])
+        ).rows[0] as { name?: string } | undefined;
+        const added_at = new Date().toISOString();
+        const operational = appendBookingFile(booking.itinerary?.operational_entry, {
+          id: d.file_id,
+          filename: d.filename,
+          mime_type: mime,
+          byte_length: bytes.length,
+          sha256,
+          storage_key,
+          added_on: date,
+          added_at,
+          added_by: actor.id,
+          ...(staff?.name ? { added_by_name: String(staff.name) } : {}),
+        });
+        await tx.query('UPDATE bookings SET itinerary=$2, revision=revision+1 WHERE id=$1', [
+          d.booking_id,
+          JSON.stringify({
+            ...(booking.itinerary && typeof booking.itinerary === 'object' ? booking.itinerary : {}),
+            operational_entry: operational,
+          }),
+        ]);
+        const attachmentTable = (
+          await tx.query(
+            `SELECT 1 AS ok FROM information_schema.columns
+             WHERE table_schema='public' AND table_name='attachments' AND column_name='storage_key'
+             LIMIT 1`,
+          )
+        ).rows[0];
+        if (attachmentTable) {
+          await tx.query(
+            `INSERT INTO public.attachments
+              (id, record_type, record_id, storage_key, original_name, content_type, bytes, classification, uploaded_by)
+             VALUES ($1,'booking',$2,$3,$4,$5,$6,'staff_booking_file',$7)`,
+            [d.file_id, d.booking_id, storage_key, d.filename, mime, bytes.length, actor.id],
+          );
+        }
+        await insert(tx, 'notes', {
+          record_type: 'booking',
+          record_id: d.booking_id,
+          body: `File attached: ${d.filename}`,
+          actor: actor.id,
+        });
+        result = {
+          id: d.file_id,
+          booking_id: d.booking_id,
+          filename: d.filename,
+          added_at,
+        };
+        break;
+      }
+      case 'booking_prepare_itinerary': {
+        const booking = await one(tx, 'SELECT * FROM bookings WHERE id=$1 FOR UPDATE', [
+          d.booking_id,
+        ]);
+        touched.add(d.booking_id);
+        const travelers = (
+          await tx.query(
+            `SELECT p.name FROM booking_travelers t
+             JOIN parties p ON p.id=t.person_id
+             WHERE t.booking_id=$1 AND COALESCE(t.status,'') <> 'Cancelled'
+             ORDER BY p.name, t.person_id`,
+            [d.booking_id],
+          )
+        ).rows.map((row) => String(row.name || '').trim()).filter(Boolean);
+        const confirmations = (
+          await tx.query(
+            'SELECT reference FROM confirmations WHERE booking_id=$1 ORDER BY reference, id',
+            [d.booking_id],
+          )
+        ).rows.map((row) => String(row.reference || '').trim()).filter(Boolean);
+        let supplier: string | null = null;
+        if (booking.supplier_id) {
+          const party = (
+            await tx.query('SELECT name FROM parties WHERE id=$1', [booking.supplier_id])
+          ).rows[0] as { name?: string } | undefined;
+          supplier = String(party?.name || '').trim() || null;
+        }
+        const staff = (
+          await tx.query('SELECT name FROM staff WHERE id=$1', [actor.id])
+        ).rows[0] as { name?: string } | undefined;
+        const prepared_at = new Date().toISOString();
+        const draft = buildItineraryDraft({
+          id: randomUUID(),
+          prepared_at,
+          prepared_by: actor.id,
+          prepared_by_name: staff?.name ? String(staff.name) : undefined,
+          travelers,
+          travel_start: booking.travel_start ? String(booking.travel_start).slice(0, 10) : null,
+          travel_end: booking.travel_end ? String(booking.travel_end).slice(0, 10) : null,
+          supplier,
+          confirmations,
+          summary: String(booking.summary || ''),
+        });
+        const operational = appendItineraryDraft(booking.itinerary?.operational_entry, draft);
+        await tx.query(
+          `UPDATE bookings SET itinerary=$2, revision=revision+1,
+             document_status=CASE
+               WHEN document_status IS NULL OR document_status IN ('', 'Not prepared') THEN 'Draft'
+               ELSE document_status
+             END
+           WHERE id=$1`,
+          [
+            d.booking_id,
+            JSON.stringify({
+              ...(booking.itinerary && typeof booking.itinerary === 'object' ? booking.itinerary : {}),
+              operational_entry: operational,
+            }),
+          ],
+        );
+        await insert(tx, 'notes', {
+          record_type: 'booking',
+          record_id: d.booking_id,
+          body: 'Itinerary draft prepared. Status Draft.',
+          actor: actor.id,
+        });
+        result = { id: draft.id, booking_id: d.booking_id, status: 'Draft' };
+        break;
+      }
+      case 'booking_message_draft': {
+        const booking = await one(tx, 'SELECT * FROM bookings WHERE id=$1 FOR UPDATE', [
+          d.booking_id,
+        ]);
+        touched.add(d.booking_id);
+        const reply = buildMessageDraft({
+          id: randomUUID(),
+          body: d.body,
+          created_at: new Date().toISOString(),
+          created_by: actor.id,
+        });
+        const operational = appendMessageDraft(booking.itinerary?.operational_entry, reply);
+        await tx.query('UPDATE bookings SET itinerary=$2, revision=revision+1 WHERE id=$1', [
+          d.booking_id,
+          JSON.stringify({
+            ...(booking.itinerary && typeof booking.itinerary === 'object' ? booking.itinerary : {}),
+            operational_entry: operational,
+          }),
+        ]);
+        await insert(tx, 'notes', {
+          record_type: 'booking',
+          record_id: d.booking_id,
+          body: 'Draft reply saved on this booking.',
+          actor: actor.id,
+        });
+        result = {
+          id: reply.id,
+          booking_id: d.booking_id,
+          status: 'draft',
+          direction: 'draft',
+          sent: false,
+          sent_at: null,
+        };
+        break;
+      }
+      case 'booking_message_send': {
+        await one(tx, 'SELECT id FROM bookings WHERE id=$1', [d.booking_id]);
+        const { communicationConnection } = await import('./communication-place-load');
+        refuseMessageSend(communicationConnection().connected);
+      }
+      case 'booking_document_mark_sent': {
+        await one(tx, 'SELECT id FROM bookings WHERE id=$1', [d.booking_id]);
+        const refused = markDocumentSentRefused({ status: 'Draft' });
+        if (refused.sent_at !== null) throw new Error('Mark sent must not record a time');
+        throw new Error(DOCUMENT_SEND_BLOCKED);
       }
       case 'link_booking': {
         const rel =

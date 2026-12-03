@@ -2,6 +2,7 @@
  * Plan v1 — Confirm expected Money Back → seed Add commission (receivable).
  * Never invents amounts or dates; blank stays blank until staff enters them.
  */
+import { postedRetainedCents } from '@/lib/booking-commission-split';
 import {
   grossRetainedFromNet5050,
   notesIndicateSruly5050,
@@ -15,6 +16,10 @@ type ExpectedTerms = {
   payer_id?: string | null;
   due_on?: string | null;
   notes?: string | null;
+  collecting_agency?: boolean | null;
+  is_iata_partner?: boolean | null;
+  agency_retained?: number | null;
+  split_changed?: boolean | null;
 } | null;
 
 /** Detect Plan Sruly ~90% Padova / 10% retained note (hotel default path). */
@@ -59,7 +64,10 @@ export function buildConfirmCommissionDefaults(input: {
     input.which === 'secondary' ? input.secondary_commission : input.commission;
   const confirm_from =
     input.which === 'secondary' ? 'expected_secondary' : 'expected_primary';
-  const is_iata_partner = input.which === 'primary';
+  const noted9010 = notesIndicateSruly9010(terms?.notes);
+  const is_iata_partner = Boolean(
+    terms?.collecting_agency || terms?.is_iata_partner || noted9010,
+  );
   const payer_id =
     terms?.payer_id != null && String(terms.payer_id).trim()
       ? String(terms.payer_id)
@@ -80,7 +88,14 @@ export function buildConfirmCommissionDefaults(input: {
   let gross: number | undefined;
   let retained: number | undefined;
   if (amount != null && amount > 0) {
-    if (notesIndicateSruly9010(terms?.notes)) {
+    const explicitKeep =
+      terms?.agency_retained != null && Number.isInteger(Number(terms.agency_retained))
+        ? Math.trunc(Number(terms.agency_retained))
+        : null;
+    if (explicitKeep != null && explicitKeep >= 0 && explicitKeep <= amount) {
+      gross = amount;
+      retained = explicitKeep;
+    } else if (noted9010) {
       const split = grossRetainedFromNet9010(amount);
       if (split) {
         gross = split.gross;
@@ -89,6 +104,14 @@ export function buildConfirmCommissionDefaults(input: {
         // Amount present but not clean 90/10 net — seed as gross only; staff adjusts.
         gross = amount;
       }
+    } else if (is_iata_partner && !terms?.split_changed) {
+      gross = amount;
+      retained = postedRetainedCents({
+        grossCents: amount,
+        isIataPartner: true,
+        retainedCents: 0,
+        splitChanged: false,
+      });
     } else if (notesIndicateSruly5050(terms?.notes)) {
       const split = grossRetainedFromNet5050(amount);
       if (split) {

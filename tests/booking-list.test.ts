@@ -15,11 +15,23 @@ import {
   bookingListHowBookedFilterValue,
   bookingListHowBookedOptions,
   bookingListIsCancelled,
+  BOOKING_PRIMARY_FILTERS,
+  MOCK_BOOKING_HOME_COLUMNS,
+  bookingListFollowUpBadgeTone,
+  bookingListFollowUpChips,
   bookingListIsOwed,
+  bookingListReservationBadgeTone,
+  bookingListIsSellerUnpaid,
+  bookingListNeedsReview,
+  bookingListNeedsReviewCount,
   bookingListOwedCount,
   bookingListOwedTotal,
   bookingListOwedTotalLabel,
+  bookingListPrimaryFollowUp,
   bookingListPnr,
+  bookingListBookingSubline,
+  bookingListSellerUnpaidCount,
+  bookingMatchesPrimaryFilter,
   bookingListRefundPendingCount,
   bookingListTravelStart,
   bookingListYearOptions,
@@ -129,11 +141,129 @@ test('Owed quick filter: known positive balance only; Unknown/cancelled ≠ inve
   assert.equal(toggleBookingOwedFilter(false), true);
   assert.equal(toggleBookingOwedFilter(true), false);
   const src = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
-  assert.match(src, /bookingListIsOwed/);
   assert.match(src, /bookingListOwedCount/);
-  assert.match(src, /toggleBookingOwedFilter/);
-  assert.match(src, /Filter bookings owed to Padova/);
-  assert.match(src, /bookingOwedOnly/);
+  assert.match(src, /bookingMatchesPrimaryFilter/);
+  assert.match(src, /BOOKING_PRIMARY_FILTERS/);
+  assert.match(src, /bookingPrimaryFilter/);
+  assert.match(src, /Owed to me/);
+  assert.match(src, /Seller unpaid/);
+  assert.match(src, /Needs review/);
+  // Needs dates lives under More filters (not mock primary row).
+  assert.match(src, /Filter Needs dates/);
+});
+
+test('Mock primary filters: All · Owed · Seller unpaid · Needs review · Drafts; chips priority ≠ invent', () => {
+  assert.deepEqual(
+    [...BOOKING_PRIMARY_FILTERS],
+    ['All', 'Owed', 'Seller unpaid', 'Needs review', 'Drafts'],
+  );
+  assert.equal(
+    bookingMatchesPrimaryFilter(
+      { customer_balance: 5000, reservation_status: 'Booked', sale: 100 },
+      'Drafts',
+    ),
+    false,
+  );
+  assert.deepEqual([...MOCK_BOOKING_HOME_COLUMNS], [
+    'Customer',
+    'Booking',
+    'Sale',
+    'Cost',
+    'Paid',
+    'Balance',
+    'Status',
+  ]);
+  assert.equal(
+    bookingListIsSellerUnpaid({ supplier_balance: 4000, reservation_status: 'Booked' }),
+    true,
+  );
+  assert.equal(
+    bookingListIsSellerUnpaid({ supplier_balance: null, reservation_status: 'Booked' }),
+    false,
+  );
+  assert.equal(
+    bookingListIsSellerUnpaid({ supplier_balance: 4000, reservation_status: 'Cancelled' }),
+    false,
+  );
+  assert.equal(bookingListNeedsReview({ reservation_status: 'Refund Pending', sale: 100 }), true);
+  assert.equal(bookingListNeedsReview({ reservation_status: 'Booked', sale: null }), true);
+  assert.equal(
+    bookingListNeedsReview({ reservation_status: 'Booked', sale: 100, cost_incomplete: true }),
+    true,
+  );
+  assert.equal(
+    bookingListNeedsReview({ reservation_status: 'Booked', sale: 100, cost_incomplete: false }),
+    false,
+  );
+  assert.equal(
+    bookingListSellerUnpaidCount([
+      { supplier_balance: 100, reservation_status: 'Booked' },
+      { supplier_balance: 0, reservation_status: 'Booked' },
+    ]),
+    1,
+  );
+  assert.equal(
+    bookingListNeedsReviewCount([
+      { reservation_status: 'Refund Pending', sale: 1 },
+      { reservation_status: 'Booked', sale: 1 },
+    ]),
+    1,
+  );
+  assert.equal(
+    bookingMatchesPrimaryFilter(
+      { customer_balance: 500, reservation_status: 'Booked' },
+      'Owed',
+    ),
+    true,
+  );
+  assert.equal(
+    bookingMatchesPrimaryFilter(
+      { supplier_balance: 500, reservation_status: 'Booked' },
+      'Seller unpaid',
+    ),
+    true,
+  );
+  assert.equal(bookingMatchesPrimaryFilter({ sale: null }, 'Needs review'), true);
+  assert.equal(bookingMatchesPrimaryFilter({ sale: null }, 'Incomplete'), true);
+  assert.equal(
+    bookingMatchesPrimaryFilter(
+      { itinerary: { history_tags: ['Missing dates'] }, sale: 1 },
+      'Needs dates',
+    ),
+    true,
+  );
+  assert.equal(bookingMatchesPrimaryFilter({ sale: 1 }, 'All'), true);
+  const chips = bookingListFollowUpChips({
+    customer_balance: 100,
+    supplier_balance: 50,
+    reservation_status: 'Booked',
+    sale: 200,
+  });
+  assert.equal(chips[0], 'Seller unpaid');
+  assert.ok(chips.includes('Balance open'));
+  assert.deepEqual(
+    bookingListPrimaryFollowUp({
+      customer_balance: 100,
+      supplier_balance: 0,
+      reservation_status: 'Booked',
+      sale: 200,
+    }),
+    { primary: 'Balance open', more: 0 },
+  );
+  assert.equal(bookingListReservationBadgeTone('Booked'), 'green');
+  assert.equal(bookingListReservationBadgeTone('Cancelled'), 'rose');
+  assert.equal(bookingListReservationBadgeTone('Held'), 'amber');
+  assert.equal(bookingListFollowUpBadgeTone('Balance open'), 'rose');
+  assert.equal(bookingListFollowUpBadgeTone('Seller unpaid'), 'amber');
+  assert.equal(bookingListFollowUpBadgeTone('Needs review'), 'amber');
+  const src = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
+  assert.match(src, /layout: 'home'/);
+  assert.match(src, /bookingListPrimaryFollowUp/);
+  assert.match(src, /booking-home-status/);
+  // Mock Status: reservation chip or highest-priority follow-up.
+  assert.match(src, /reservationStatusLabel\(b\.reservation_status\)/);
+  assert.match(src, /showDraftsFilter/);
+  assert.match(src, /data-draft-table="bookings"/);
 });
 
 test('Bookings total owed: sum known positive; Incomplete when Unknown ≠ invent $0', () => {
@@ -277,6 +407,19 @@ test('booking list booked_on, PNR, and cancelled — blank ≠ invent', () => {
   assert.equal(bookingListPnr({ confirmations: '' }), null);
   assert.equal(bookingListPnr({ confirmations: '   ' }), null);
   assert.equal(bookingListPnr({ confirmations: 'ABC123 · XYZ789' }), 'ABC123 · XYZ789');
+  assert.equal(bookingListBookingSubline({}), '—');
+  assert.equal(
+    bookingListBookingSubline({
+      code: 'PDV-1103',
+      confirmations: 'EXP-88213 · ABC123',
+      itinerary: { operational_entry: { how_booked: 'Expedia' } },
+    }),
+    'PDV-1103 · Expedia: EXP-88213 · ABC123',
+  );
+  assert.equal(
+    bookingListBookingSubline({ code: 'PDV-1', confirmations: 'ABC123' }),
+    'PDV-1 · ABC123',
+  );
 });
 
 test('transactionTable marks cancelled bookings for Plan red row style', () => {

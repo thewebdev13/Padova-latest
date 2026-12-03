@@ -7,6 +7,8 @@ import {
   expectedCommissionFollowUps,
   paymentAllocationStatus,
   expectedCommissionMatchesSearch,
+  expectedCommissionMatchesStatus,
+  sortExpectedCommissions,
   paymentMatchesAllocationFilter,
   paymentMatchesSearch,
   paymentUnallocatedCents,
@@ -142,6 +144,64 @@ test('Expected lane search: booking · customer · how booked; blank query match
   assert.match(src, /lane === 'expected'/);
 });
 
+test('Expected lane status filter + sort; Unknown ≠ $0', () => {
+  const due = {
+    booking_id: 'b1',
+    code: 'PDV-100',
+    customer: 'A',
+    product: 'Hotel',
+    lane: 'primary' as const,
+    amount: 9000,
+    checkout_on: '2026-11-01',
+    checkout_urgency: 'overdue' as const,
+  };
+  const unk = {
+    booking_id: 'b2',
+    code: 'PDV-200',
+    customer: 'B',
+    product: 'Hotel',
+    lane: 'primary' as const,
+    amount: null,
+    checkout_on: '2026-12-20',
+    checkout_urgency: 'ok' as const,
+  };
+  const later = {
+    booking_id: 'b3',
+    code: 'PDV-050',
+    customer: 'C',
+    product: 'Hotel',
+    lane: 'secondary' as const,
+    amount: 15000,
+    checkout_on: '2026-12-01',
+    checkout_urgency: 'due_soon' as const,
+  };
+  assert.equal(expectedCommissionMatchesStatus(due, 'All'), true);
+  assert.equal(expectedCommissionMatchesStatus(due, 'Due'), true);
+  assert.equal(expectedCommissionMatchesStatus(unk, 'Due'), false);
+  assert.equal(expectedCommissionMatchesStatus(unk, 'Unknown'), true);
+  assert.equal(expectedCommissionMatchesStatus(due, 'Unknown'), false);
+
+  const byAmount = sortExpectedCommissions([unk, due, later], 'amount');
+  assert.deepEqual(
+    byAmount.map((r) => r.code),
+    ['PDV-050', 'PDV-100', 'PDV-200'],
+  );
+  const byBooking = sortExpectedCommissions([later, due, unk], 'booking');
+  assert.deepEqual(
+    byBooking.map((r) => r.code),
+    ['PDV-050', 'PDV-100', 'PDV-200'],
+  );
+  const byCheckout = sortExpectedCommissions([unk, later, due], 'checkout');
+  assert.equal(byCheckout[0].code, 'PDV-100');
+
+  const src = readFileSync(join(process.cwd(), 'src/components/commissions-page.tsx'), 'utf8');
+  assert.match(src, /expectedCommissionMatchesStatus/);
+  assert.match(src, /sortExpectedCommissions/);
+  assert.match(src, /Expected status/);
+  assert.match(src, /Sort expected commissions/);
+  assert.match(src, /\(\['All', 'Due', 'Unknown'\]/);
+});
+
 test('lump collector payment prefills outstanding nets for one shared payer', () => {
   const ok = buildLumpCommissionPaymentDefaults([
     {
@@ -193,9 +253,20 @@ test('Expected commissions Copy link on receivable and expected lanes', () => {
   const page = readFileSync(join(process.cwd(), 'src/components/commissions-page.tsx'), 'utf8');
   assert.match(page, /copyBookingLink/);
   assert.match(page, /Copy shareable link/);
+  // Feedback #10 — Copy link lives in the ··· row menu (not a cut-off column).
+  assert.match(page, /className="row-more"/);
+  assert.match(page, /commissions-more-btn/);
   assert.match(
     page,
-    /copyBookingLink && c\.booking_id[\s\S]*Copy link[\s\S]*copyBookingLink && row\.booking_id[\s\S]*Copy link/,
+    /row-more-menu[\s\S]*copyBookingLink\(String\(c\.booking_id\)\)[\s\S]*Copy link/,
+  );
+  assert.match(
+    page,
+    /row-more-menu[\s\S]*copyBookingLink\(String\(row\.booking_id\)\)[\s\S]*Copy link/,
+  );
+  assert.doesNotMatch(
+    page,
+    /className="btn small ghost"\s*aria-label="Copy shareable link"/,
   );
   assert.match(
     page,
@@ -205,11 +276,17 @@ test('Expected commissions Copy link on receivable and expected lanes', () => {
     join(process.cwd(), 'src/components/commission-payables.tsx'),
     'utf8',
   );
-  assert.match(payables, /copyBookingLink && r\.booking_id[\s\S]*Copy link/);
+  assert.match(
+    payables,
+    /row-more-menu[\s\S]*copyBookingLink\(String\(r\.booking_id\)\)[\s\S]*Copy link/,
+  );
   assert.match(payables, /openBooking\(String\(r\.booking_id\)\)/);
   const src = readFileSync(join(process.cwd(), 'src/app/workspace.tsx'), 'utf8');
   assert.match(
     src,
     /CommissionsPage[\s\S]*copyBookingLink=\{\(id\) => \{[\s\S]*calendarBookingSharePath/,
   );
+  const css = readFileSync(join(process.cwd(), 'src/app/globals.css'), 'utf8');
+  assert.match(css, /\.commissions-sample-table[\s\S]*overflow-x:\s*visible/);
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*\.commissions-sample-table tbody tr/);
 });

@@ -39,6 +39,16 @@ const ALL_HIDDEN: HowBookedVisibility = {
   paymentTypes: ALL_PAYMENT_TYPES,
 };
 
+/**
+ * Progressive disclosure: portal-reward / Amex Pay With Points / Chase Points Boost
+ * stay behind FHR (or explicit mechanism) — never on a normal cash booking.
+ */
+export function howBookedShowsPortalRewardPath(
+  preset: HowBookedPreset | '' | null | undefined,
+): boolean {
+  return howBookedVisibility(preset).showFhrHints;
+}
+
 export function howBookedVisibility(preset: HowBookedPreset | '' | null | undefined): HowBookedVisibility {
   if (!preset)
     return { ...ALL_HIDDEN, showBookedThrough: true, defaultPaymentType: 'Padova payment' };
@@ -120,6 +130,36 @@ export function howBookedVisibility(preset: HowBookedPreset | '' | null | undefi
   }
 }
 
+/**
+ * Plan QA #3: Cost & Payment must not default to “Purchased from seller”.
+ * Seed from how-booked visibility (blank → Padova payment). Cap1 / Outside
+ * seller / Points presets still override when staff picks How booked.
+ */
+export function defaultBookingCostComponentSeed(opts?: {
+  howBooked?: HowBookedPreset | '' | null;
+  booked_on?: string | null;
+}): {
+  type: string;
+  unit: 'money';
+  payment_status: 'Unpaid';
+  entry_placeholder: true;
+  supplied?: string;
+  date?: string;
+} {
+  const vis = howBookedVisibility(opts?.howBooked);
+  const date = String(opts?.booked_on || '').trim();
+  return {
+    type: vis.defaultPaymentType,
+    unit: 'money',
+    payment_status: 'Unpaid',
+    entry_placeholder: true,
+    ...(vis.defaultPaymentType === 'Outside seller'
+      ? { supplied: 'Complete Booking / Ticket' }
+      : {}),
+    ...(date ? { date } : {}),
+  };
+}
+
 /** Cap1 Travel portal card spend is not a Padova-saved payment_account by default. */
 export function cap1PortalCardAllowsMissingAccount(args: {
   howBooked?: string | null;
@@ -134,21 +174,21 @@ export function howBookedHint(preset: HowBookedPreset | '' | null | undefined): 
   if (!preset) return 'Choose how it was booked before filling cost details.';
   switch (preset) {
     case 'Cash / GDS':
-      return 'Card paid; commissionable yes/no; optional Sruly $50/PNR and $30 voucher fee.';
+      return 'Commissionable? Yes → 50%/60% our share (editable). No → $50/PNR (+$30 if voucher).';
     case 'Capital One':
-      return 'Cap1 account profile; card amount; old credit used. Price match is added later.';
+      return 'Cap1 cost; credit at face value; voucher at cost-to-us; card rewards optional.';
     case 'Points (Padova-owned)':
-      return 'Program; account; points used; cost from the points batch; cash taxes.';
+      return 'Sale − (points × cost-to-us) − cash taxes. Program + points used.';
     case 'Outside seller':
-      return 'Seller; agreed cost; paid or unpaid (pay ASAP — unpaid stays on to-do). Points and seller rebate are information only — not Padova income.';
+      return 'Sale − amount paid to the seller. Unpaid stays on to-do.';
     case 'Hotel with commission':
-      return 'Property; check-in/out; commission payer (default Sruly 90/10); pick how the hotel is paid.';
+      return 'Sruly hotel commission: 90% to us; expected counts in month booked. Waiting list until received.';
     case 'Voucher / credit':
-      return 'Which credit/voucher balance is used; face value as cost.';
+      return 'Voucher/credit at cost-to-us — never face value.';
     case 'Hotel at program rate (FHR)':
-      return 'Program-rate hotel; customer price minus Padova cost. No default commission. Program name + perks in More.';
+      return 'Hotel credits (FHR/Citi/Amex) at what we paid for them. No default commission.';
     case 'Other':
-      return 'Free cost line — enter what Padova actually paid.';
+      return 'Sale − cost only. Enter what Padova actually paid.';
     default:
       return '';
   }

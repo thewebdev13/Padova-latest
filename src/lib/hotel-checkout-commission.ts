@@ -139,3 +139,120 @@ export function buildHotelCheckoutCommissionReminders(
   }
   return out;
 }
+
+/** About 30 days after the stay, unless this booking stored its own expected date. */
+export const COMMISSION_ARRIVAL_DAYS_AFTER_STAY = 30;
+
+export function addIsoDays(iso: string, days: number): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+export function commissionArrivalDueOn(input: {
+  checkoutOn: string | null;
+  expectedOn?: string | null;
+}): string | null {
+  const explicit =
+    input.expectedOn && /^\d{4}-\d{2}-\d{2}/.test(String(input.expectedOn))
+      ? String(input.expectedOn).slice(0, 10)
+      : null;
+  if (explicit) return explicit;
+  if (!input.checkoutOn) return null;
+  return addIsoDays(input.checkoutOn, COMMISSION_ARRIVAL_DAYS_AFTER_STAY);
+}
+
+export type CommissionArrivalTodo = {
+  key: string;
+  fingerprint: string;
+  title: string;
+  detail: string;
+  booking_id: string;
+  kind: 'Commission';
+  due_on: string;
+  amount: number | null;
+};
+
+type ArrivalBooking = {
+  id: string;
+  code?: string;
+  product?: string | null;
+  travel_end?: string | null;
+  reservation_status?: string | null;
+  itinerary?: {
+    travel_end?: string | null;
+    operational_entry?: {
+      how_booked?: string;
+      commission?: { expected?: string; due_on?: string | null; amount?: number | null } | null;
+      secondary_commission?: { expected?: string; due_on?: string | null; amount?: number | null } | null;
+    } | null;
+  } | null;
+};
+
+/**
+ * To-do when this booking's commission should already have arrived and has not.
+ * Attention only — never a receipt.
+ */
+export function buildCommissionArrivalTodos(
+  bookings: ArrivalBooking[],
+  commissions: Array<{
+    booking_id?: string | null;
+    gross?: unknown;
+    retained?: unknown;
+    received?: unknown;
+    deducted?: unknown;
+  }>,
+  today: string,
+): CommissionArrivalTodo[] {
+  const byBooking = new Map<string, typeof commissions>();
+  for (const c of commissions) {
+    if (!c.booking_id) continue;
+    const list = byBooking.get(c.booking_id) ?? [];
+    list.push(c);
+    byBooking.set(c.booking_id, list);
+  }
+  const out: CommissionArrivalTodo[] = [];
+  for (const b of bookings) {
+    if (b.reservation_status === 'Cancelled') continue;
+    if (!bookingExpectsHotelCommission(b) && !commissionRuleOpen(b)) continue;
+    const op = b.itinerary?.operational_entry;
+    const expectedOn = op?.commission?.due_on || op?.secondary_commission?.due_on || null;
+    const due = commissionArrivalDueOn({
+      checkoutOn: hotelCheckoutOn(b),
+      expectedOn,
+    });
+    if (!due || due > today) continue;
+    const posted = byBooking.get(b.id) ?? [];
+    const outstanding = posted.reduce((sum, c) => sum + outstandingCents(c), 0);
+    const unposted = posted.length === 0;
+    if (!unposted && outstanding <= 0) continue;
+    const amount = unposted
+      ? op?.commission?.amount == null
+        ? null
+        : Number(op.commission.amount)
+      : outstanding;
+    out.push({
+      key: `commission-arrival:${b.id}`,
+      fingerprint: `${due}:${unposted ? 'unposted' : outstanding}`,
+      title: `${b.code || 'Booking'} · Commission not arrived`,
+      detail: `Due ${due}. Missing commission is a follow-up, not a receipt.`,
+      booking_id: b.id,
+      kind: 'Commission',
+      due_on: due,
+      amount: amount != null && Number.isFinite(Number(amount)) ? Math.trunc(Number(amount)) : null,
+    });
+  }
+  return out;
+}
+
+function commissionRuleOpen(booking: ArrivalBooking): boolean {
+  const op = booking.itinerary?.operational_entry;
+  const open = (c: { expected?: string } | null | undefined) =>
+    c?.expected === 'Yes' || c?.expected === 'Unknown';
+  return open(op?.commission) || open(op?.secondary_commission);
+}
