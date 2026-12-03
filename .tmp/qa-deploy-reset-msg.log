@@ -1,0 +1,38 @@
+Vercel CLI 65.16.0
+  Inspect         https://vercel.com/padova2/padova-qa-beta/HA9Tb7SqMAMFohvqLnN93a12ByNp
+  Production      https://padova-qa-beta-k7tmq4909-padova2.vercel.app
+▲ Aliased         https://qa.padovatravel.com
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_HA9Tb7SqMAMFohvqLnN93a12ByNp",
+    "url": "https://padova-qa-beta-k7tmq4909-padova2.vercel.app",
+    "productionUrl": "https://qa.padovatravel.com",
+    "inspectorUrl": "https://vercel.com/padova2/padova-qa-beta/HA9Tb7SqMAMFohvqLnN93a12ByNp",
+    "readyState": "READY",
+    "target": "production",
+    "environment": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_HA9Tb7SqMAMFohvqLnN93a12ByNp",
+    "buildMachine": {
+      "cores": 2,
+      "memory": 8192,
+      "machine": "basic",
+      "selectionType": "fixed",
+      "selectionSource": "plan-default"
+    },
+    "deploymentProtection": [
+      "vercel_authentication"
+    ]
+  },
+  "message": "Deployment padova-qa-beta-k7tmq4909-padova2.vercel.app ready. Production URL: https://qa.padovatravel.com",
+  "next": [
+    {
+      "command": "vercel curl https://qa.padovatravel.com",
+      "when": "Verify deployment, including when Deployment Protection is enabled"
+    },
+    {
+      "command": "vercel inspect padova-qa-beta-k7tmq4909-padova2.vercel.app",
+      "when": "Inspect deployment"
+    }
+  ]
+}

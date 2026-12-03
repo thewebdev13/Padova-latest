@@ -1,0 +1,639 @@
+{
+  "bookings": {
+    "info": {
+      "path": "/w/transactions",
+      "contentStart": "Workspace Bookings Search Ls PADOVA WORKSPACE Bookings Intake draft New booking All Owed to me (596) Seller unpaid Needs review (6) Drafts (50) Total owed to me $774,587.30 More filters Bookings 602 Customer Booking Sale Cost Paid Balance Status polter flight DENA GOLDSTEIN, YISROEL SHIMON POLTER lap infant, AARON GEDALIA POLTER, BASHA POLTER child TLV-EWR 🔄 PDV-1601 · 2026 accounting sheet: C8ZBXR · Booked Nov 23 · Feb 8 $2,983.00 $3,237.00 $0.00 $2,983.00 Active Balance open mindy MININDY BERNABE QUIRONA, JONATHAN MARTIN MACHADO MNL-BKK PDV-1602 · 2026 accounting sheet: AKF8D9 · Booked Nov 16 · Nov 17 $258.50 $258.50 $0.00 $258.50 Active Balance open lonley QUANZHEN SHI HKG-SFO PDV-1600 · 2026 accounting sheet: PQ4470 · Booked Nov 2 · Nov 23 $830.79 Incomplete $0.00 $830.79 Active Balance open +1 more shraga DANIEL MIGUEL CLASTORNIK TLV-MVD 🔄 PDV-1599 · 2026 accounting sheet: BJW57A ",
+      "h1": [
+        "Bookings",
+        "Bookings"
+      ],
+      "searches": [
+        {
+          "id": "bookings-search",
+          "ph": "Search booking #, PNR, customer or ticket…",
+          "aria": "Search bookings"
+        }
+      ],
+      "segs": [
+        "All",
+        "Owed to me (596)",
+        "Seller unpaid",
+        "Needs review (6)",
+        "Drafts (50)",
+        "All",
+        "Flight",
+        "Hotel",
+        "Car",
+        "Other",
+        "Vouchers",
+        "Needs dates (48)",
+        "Held",
+        "Active (602)",
+        "Completed",
+        "Cancelled",
+        "Refund pending"
+      ],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": "Total owed to me $774,587.30",
+      "todoBadge": "To-do48",
+      "listPager": true,
+      "cards": [
+        "Bookings602",
+        "Bookings602",
+        "Bookings"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [
+        "Seller unpaid",
+        "Held",
+        "Completed",
+        "Cancelled",
+        "Refund pending",
+        "Previous"
+      ],
+      "programsDump": false
+    },
+    "search": {
+      "ran": true,
+      "id": "bookings-search",
+      "afterSnippet": "Workspace Bookings Search Ls PADOVA WORKSPACE Bookings Intake draft New booking All Owed to me (596) Seller unpaid Needs review (6) Drafts (50) Total owed to me $774,587.30 More filters Bookings 602 Customer Booking Sale Cost Paid Balance Status polter flight DENA GOLDSTEIN, YISROEL SHIMON POLTER lap infant, AARON GEDALIA POLTER, BASHA POLTER child"
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "bookingsDrafts": {
+    "clicked": "Drafts (50)",
+    "view": {
+      "draftsView": true,
+      "strip": false,
+      "snippet": "PADOVA WORKSPACE Bookings Not live until staff continue Intake draft New booking All Owed to me (596) Seller unpaid Needs review (6) Drafts (50) Total owed to me $774,587.30 All Email WhatsApp Staff file/paste Manual Historical Voucher DRAFT Copy link Missing dates · mordy mehl CUSTOMER Not linked yet PRODUCT — ROUTE — TRAVEL — PNR — SALE — Continue draft DRAFT Copy link Missing dates · mordy mehl CUSTOMER Not linked yet PRODUCT — ROUTE — TRAVEL — PNR — SALE — Continue draft DRAFT Copy link Need",
+      "segs": [
+        "All",
+        "Owed to me (596)",
+        "Seller unpaid",
+        "Needs review (6)",
+        "Drafts (50)"
+      ]
+    }
+  },
+  "credits": {
+    "info": {
+      "path": "/w/credits-points",
+      "contentStart": "Workspace Credits & points Search Ls PADOVA WORKSPACE Credits & points Balances by Cap1 profile and batch. Incomplete ≠ $0. Sheet Travel Credit / TC voucher stay evidence until you acquire here. Acquire points / credit Trade desk All No credit or points balances yet. Acquire a batch here, or use Trade desk for a quick buy — sheet Travel Credit / TC voucher are evidence only until you post. Acquire points / credit Trade desk Pending transfers & rewards 0 Track expected event Expected value does not change inventory or profit. Post only the actual issuer receipt. No pending transfers or rewards to show. PADOVA TRAVEL · Private operating workspace USD · All financial changes preserve history",
+      "h1": [
+        "Credits & points",
+        "Pending transfers & rewards"
+      ],
+      "searches": [
+        {
+          "id": "assets-search",
+          "ph": "Search name, issuer or kind…",
+          "aria": "Search credits and assets"
+        },
+        {
+          "id": "expected-events-search",
+          "ph": "Search kind, reference or booking…",
+          "aria": "Search pending transfers and rewards"
+        }
+      ],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1252",
+      "listPager": false,
+      "cards": [
+        "Pending transfers & rewards0Track expected event",
+        "Pending transfers & rewards0",
+        "Pending transfers & rewards"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": false
+    },
+    "search": {
+      "ran": true,
+      "id": "assets-search",
+      "afterSnippet": "Workspace Credits & points Search Ls PADOVA WORKSPACE Credits & points Balances by Cap1 profile and batch. Incomplete ≠ $0. Sheet Travel Credit / TC voucher stay evidence until you acquire here. Acquire points / credit Trade desk All No credit or points balances yet. Acquire a batch here, or use Trade desk for a quick buy — sheet Travel Credit / TC"
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "mci": {
+    "info": {
+      "path": "/w/payments",
+      "contentStart": "Workspace Payments Search Ls PADOVA WORKSPACE Payments Customer money → Money came in. Allocate only when left > 0. Sheet Paid columns stay evidence — never auto-posted. Money came in Other payment All Customer Unallocated Fully Allocated Receipts, payments and allocations 0 No receipts yet. Money came in posts one receipt + allocations (leftover = customer credit). Cash, card and bank activity PADOVA TRAVEL · Private operating workspace USD · All financial changes preserve history",
+      "h1": [
+        "Payments",
+        "Receipts, payments and allocations"
+      ],
+      "searches": [
+        {
+          "id": "payments-search",
+          "ph": "Search party, reference or method…",
+          "aria": "Search payments"
+        }
+      ],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do48",
+      "listPager": false,
+      "cards": [
+        "Receipts, payments and allocations0",
+        "Receipts, payments and allocations0",
+        "Receipts, payments and allocations"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": false
+    },
+    "search": {
+      "ran": true,
+      "id": "payments-search",
+      "afterSnippet": "Workspace Payments Search Ls PADOVA WORKSPACE Payments Customer money → Money came in. Allocate only when left > 0. Sheet Paid columns stay evidence — never auto-posted. Money came in Other payment All Customer Unallocated Fully Allocated Receipts, payments and allocations 0 No receipts yet. Money came in posts one receipt + allocations (leftover ="
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "mciForm": {
+    "path": "/w/payments#mode=money-came-in",
+    "snippet": "Money came in Back to receipts Amount $ From ▾ Search the directory. Do not invent a payer. Method Card Zelle Check Wire Cash PayPal ACH Bank Other… Reference Date Tick the bookings this money covers, oldest first. Amounts fill in by themselves. Extra stays as the customer's credit. Choose From to list that customer’s open balances. BOOKED CUSTOMER / CONFIRMATION OWED THIS MONEY Jan 5 Yosef Mordecai Marizan PDV-1005 · N22I7N $638.00 — Jan 5 shraga amit united PDV-1002 · MLQHP7 $3,429.81 — Jan 5 moishe yaakov PDV-1004 · CQO54K $295.18 — Jan 5 shraga amit PDV-1003 $4,057.41 — Jan 5 shraga amit PDV-1001 · AFXFYZ $3,263.14 — Jan 6 shraga amit PDV-1007 · YPJCJO $842.74 — Jan 6 shraga amit PDV-100",
+    "fields": [
+      "Amount $",
+      "From▾Search the directory. Do not invent a payer.",
+      "From",
+      "MethodCardZelleCheckWireCashPayPalACHBankOther…",
+      "Reference",
+      "Date"
+    ]
+  },
+  "newBooking": {
+    "info": {
+      "path": "/w/new-booking",
+      "contentStart": "Workspace New booking Search Ls New booking Simple Expand Type Flight Hotel Car Other Customer * ▾ Travelers (Pax) Route ⇄ Sale price $ Cost $ Paid now $ How paid Card Zelle Check Wire Cash PayPal ACH Bank Other… Reference Booked through ▾ Date booked Depart * Return * Confirmation (where booked) Airline confirmation Notes Online price (reference only) Expand Profit (calculated) Incomplete Balance owed (calculated) Incomplete Save and go to Bookings Save PADOVA TRAVEL · Private operating workspace USD · All financial changes preserve history",
+      "h1": [
+        "New booking"
+      ],
+      "searches": [],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do48",
+      "listPager": false,
+      "cards": [],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": false
+    },
+    "search": null,
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "expand": {
+    "snippet": "Back New booking Flight Simple Expanded SALE — PAID — COST — PROFIT — BALANCE — Booked through — Confirmation (where booked) — Airline confirmation — Depart — Return — Payments Costs Travelers Vouchers and credits Extras Referrer Documents and history DATE AMOUNT METHOD REFERENCE No payments yet. Amount $ Method Card Zelle Check Wire Cash PayPal ACH Bank Other… Reference Paid — · Balance —. Paid (sheet note) Never invents a receipt. Post via Paid now or Money came in. Save and go to Bookings Save",
+    "tabs": [
+      "Payments",
+      "Credits & points",
+      "Payments",
+      "Costs",
+      "Travelers",
+      "Vouchers and credits",
+      "Extras",
+      "Referrer",
+      "Documents and history"
+    ],
+    "essays": []
+  },
+  "todo": {
+    "info": {
+      "path": "/w/todo",
+      "contentStart": "Workspace To-do Search Ls PADOVA WORKSPACE To-do Refunds due, pending price matches, commissions, expiring credits, missing cost, unpaid balances. New task All (1849) Refunds due Price matches Commissions Expiring credits Missing cost (6) Needs dates (48) Unpaid balances (1783) Team tasks Other (12) To-do 1849 Missing dates · mordy mehl Needs dates Sheet draft — fill booked-on / travel, then continue. Never invent a day. Copy link Missing dates · mordy mehl Needs dates Sheet draft — fill booked-on / travel, then continue. Never invent a day. Copy link Missing dates · persomal sold fhr for Abraham Stefansky bookings Needs dates Sheet draft — fill booked-on / travel, then continue. Never invent a day. Copy link Missing dates · Abraham Stefansky Needs dates Sheet draft — fill booked-on / travel, then continue. Never invent a day. Copy link Missing dates · 347-234-5839 sold ua tc Needs dates",
+      "h1": [
+        "To-do",
+        "To-do"
+      ],
+      "searches": [
+        {
+          "id": "todo-search",
+          "ph": "Search title, detail or booking…",
+          "aria": "Search to-do"
+        }
+      ],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1849",
+      "listPager": true,
+      "cards": [
+        "To-do1849",
+        "To-do1849",
+        "To-do"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [
+        "Previous"
+      ],
+      "programsDump": false
+    },
+    "search": {
+      "ran": true,
+      "id": "todo-search",
+      "afterSnippet": "Workspace To-do Search Ls PADOVA WORKSPACE To-do Refunds due, pending price matches, commissions, expiring credits, missing cost, unpaid balances. New task All (1849) Refunds due Price matches Commissions Expiring credits Missing cost (6) Needs dates (48) Unpaid balances (1783) Team tasks Other (12) To-do 1849 Missing dates · mordy mehl Needs dates"
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "activity": {
+    "info": {
+      "path": "/w/activity",
+      "contentStart": "Workspace Activity Search Ls PADOVA WORKSPACE Activity history Attributed, chronological events. Financial history is append-only. Bulk imports collapsed Recent events 80 80× sheet evidence attaches Latest Nov 30, 2026, 3:13 PM · Local sheet Owner · Screen Show 80 rows Showing 1 event PADOVA TRAVEL · Private operating workspace USD · All financial changes preserve history",
+      "h1": [
+        "Activity history",
+        "Recent events"
+      ],
+      "searches": [
+        {
+          "id": "activity-search",
+          "ph": "Search summary, actor or source…",
+          "aria": "Search activity"
+        }
+      ],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1252",
+      "listPager": true,
+      "cards": [
+        "Recent events80",
+        "Recent events80",
+        "Recent events"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": false
+    },
+    "search": {
+      "ran": true,
+      "id": "activity-search",
+      "afterSnippet": "Workspace Activity Search Ls PADOVA WORKSPACE Activity history Attributed, chronological events. Financial history is append-only. Bulk imports collapsed Recent events 80 80× sheet evidence attaches Latest Nov 30, 2026, 3:13 PM · Local sheet Owner · Screen Show 80 rows Showing 1 event PADOVA TRAVEL · Private operating workspace USD · All financial "
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "users": {
+    "info": {
+      "path": "/w/users",
+      "contentStart": "Workspace Users & Permissions Search Ls PADOVA WORKSPACE Users & permissions Individual accounts, role defaults and explicit grants. Individual users & permissions Add individual user Owner/Admin has full access. Employee/Worker starts with operational access and customer payment entry. Financial visibility and additional actions require explicit grants. INDIVIDUAL ROLE STATUS PERMISSIONS ACTIONS Local sheet Owner devuthopian@gmail.com Owner / Admin Active Full system access Edit access / deactivateIssue setup / reset link Showing 1 account Pending recovery requests No pending requests. Security & user administration history WHEN ACTUAL ACTOR ACTION DETAILS 12/1/2026, 12:32:32 PM Local sheet Owner login View changes 12/1/2026, 12:27:49 PM Local sheet Owner login View changes 12/1/2026, 12:07:17 PM Local sheet Owner login View changes 12/1/2026, 12:07:14 PM Local sheet Owner login View ch",
+      "h1": [
+        "Users & permissions",
+        "Individual users & permissions"
+      ],
+      "searches": [],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1252",
+      "listPager": true,
+      "cards": [
+        "Individual users & permissionsAdd individual user",
+        "Individual users & permissions"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": 0
+    },
+    "search": null,
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "settings": {
+    "info": {
+      "path": "/w/settings",
+      "contentStart": "Workspace Settings Search Ls PADOVA WORKSPACE Your account & settings Your individual identity and authorized workspace settings. Signed-in user Local sheet Owner Owner / Admin · Individual staff account Your actions are attributed to your account and recorded with a timestamp. Your password Current password * New password (14+ characters) * Confirm new password * Change password & sign out all sessions Your personal recovery codes Your codes recover only your own account. Replacing them invalidates prior codes and outstanding reset links. Verify your current password to continue. Current password Generate / replace my recovery codes Programs, instruments & holder accounts Add program Add instrument Add holder account Programs Instruments Holders No programs recorded yet. Use Add above when ready. Card fee defaults Customer card fee: 2.90% pass-through Padova card cost: 2.70% + $0.30 Edi",
+      "h1": [
+        "Your account & settings",
+        "Signed-in user",
+        "Your password",
+        "Your personal recovery codes",
+        "Programs, instruments & holder accounts",
+        "Card fee defaults",
+        "Workspace & backup administration"
+      ],
+      "searches": [
+        {
+          "id": "settings-catalog-search",
+          "ph": "Search name…",
+          "aria": "Search programs catalog"
+        }
+      ],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1252",
+      "listPager": false,
+      "cards": [
+        "Signed-in user",
+        "Signed-in user",
+        "Signed-in user",
+        "Your password",
+        "Your password",
+        "Your personal recovery codes",
+        "Your personal recovery codes",
+        "Programs, instruments & holder accounts",
+        "Programs, instruments & holder accounts",
+        "Programs, instruments & holder accounts",
+        "Card fee defaults",
+        "Card fee defaults"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": 6
+    },
+    "search": {
+      "ran": true,
+      "id": "settings-catalog-search",
+      "afterSnippet": "Workspace Settings Search Ls PADOVA WORKSPACE Your account & settings Your individual identity and authorized workspace settings. Signed-in user Local sheet Owner Owner / Admin · Individual staff account Your actions are attributed to your account and recorded with a timestamp. Your password Current password * New password (14+ characters) * Confir"
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "calendar": {
+    "info": {
+      "path": "/w/calendar",
+      "contentStart": "Workspace Calendar Search Ls PADOVA WORKSPACE Travel calendar Live booking dates, travelers and status. New booking All Flight Hotel Car Other Hide cancelled Month Week ‹ December 2026 › Today Flight Hotel Car Other Orange edge: needs attention · strike-through: cancelled / refund pending · right-click trip: copy link Mon Tue Wed Thu Fri Sat Sun 30 1 2 3 4 5 6 ↗ PVG-SEA 🔄 · ZEHUI JU ↗ TLV-EZE · GAL YUFFE ↗ LAX-HKG 🔄 · ZIYU PAN 7 8 9 10 11 12 13 ↗ TLV-EZE · TALYA GEULA MAULEM ↗ TLV-EZE · TALYA GEULA MAULEM ↗ BOG-TLV · ROY SCHLESINGER ↗ MCO-HKG 🔄 · ZHUO CHEN ↗ PIT-HKG · ZHIJIE CHEN 14 15 16 17 18 19 20 ↗ TLV-CDG · Israel Brandler, Dan ABITEBOUL, Jonathan Stokar, Henny schwartz, Faye fuchs, HAIM MENDEL CHELLY ↗ LAX-HKG · JIACHEN SUN ↗ PIT-HKG · XINYI LI ↗ PVG-SFO 🔄 · CHEN ZHU ↗ CMH-HKG · JUNWEI XU ↗ TLV-CDG · ovadia farhy, LI DING, MAYAN GINO, DANIEL DILAROSA, YIWEI SHENG ↗ STL-PVG 🔄 ·",
+      "h1": [
+        "Travel calendar"
+      ],
+      "searches": [
+        {
+          "id": "calendar-search",
+          "ph": "Search booking #, customer or trip…",
+          "aria": "Search calendar"
+        }
+      ],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1252",
+      "listPager": false,
+      "cards": [],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": false
+    },
+    "search": {
+      "ran": true,
+      "id": "calendar-search",
+      "afterSnippet": "Workspace Calendar Search Ls PADOVA WORKSPACE Travel calendar Live booking dates, travelers and status. New booking All Flight Hotel Car Other Hide cancelled Month Week ‹ December 2026 › Today Flight Hotel Car Other Orange edge: needs attention · strike-through: cancelled / refund pending · right-click trip: copy link Mon Tue Wed Thu Fri Sat Sun 30"
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "dashboard": {
+    "info": {
+      "path": "/w/dashboard",
+      "contentStart": "Workspace Dashboard Search Ls DASHBOARD Business performance Tuesday, December 1 Travel calendar New booking All time Today This week This month This year Custom Showing All time Overview Sheet sale · entry counts SALES $1,053,111.00 Incomplete PRICED ENTRIES 783 NON-ZERO ENTRIES 772 ZERO-VALUE ENTRIES 11 CONFIRMED PROFIT $94,897.62 Incomplete EXPECTED PROFIT $94,897.62 Incomplete RECORDED COST $675,024.12 Incomplete CUSTOMER RECEIPTS None No activity in range NEW CUSTOMERS 233 CUSTOMER AR $774,587.30 UNALLOCATED CREDIT $0.00 AVG SALE $1,364.13 Incomplete Sheet coverage · 783 priced · 772 non-zero · 11 zero · includes Needs dates drafts 181 sheet drafts need dates/review — Sale Price included in All-time / This year, not live Bookings until Owner completes Performance Volume & mix Bookings by month All time Bookings 0 52 103 Jan '26 75 Mar 103 May Jul 81 Sep Nov Booking mix 783 bookings ",
+      "h1": [
+        "Business performance",
+        "Overview",
+        "Performance",
+        "Operations",
+        "To-do",
+        "Recent transactions",
+        "Needs attention",
+        "Travel",
+        "Recent activity"
+      ],
+      "searches": [
+        {
+          "id": "followup-search",
+          "ph": "Search booking #, title or detail…",
+          "aria": "Search follow-up"
+        },
+        {
+          "id": "dashboard-travel-search",
+          "ph": "Search booking #, traveler or trip…",
+          "aria": "Search traveling today and upcoming"
+        }
+      ],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do48",
+      "listPager": false,
+      "cards": [
+        "To-do12New taskFull To-do",
+        "To-do12",
+        "To-do",
+        "Recent transactionsView all",
+        "Recent transactions",
+        "Recent transactions",
+        "Needs attentionView all",
+        "Needs attention",
+        "Travel6Calendar",
+        "Travel6",
+        "Travel",
+        "Recent activityView all"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": false
+    },
+    "search": {
+      "ran": true,
+      "id": "followup-search",
+      "afterSnippet": "Workspace Dashboard Search Ls DASHBOARD Business performance Tuesday, December 1 Travel calendar New booking All time Today This week This month This year Custom Showing All time Overview Sheet sale · entry counts SALES $1,053,111.00 Incomplete PRICED ENTRIES 783 NON-ZERO ENTRIES 772 ZERO-VALUE ENTRIES 11 CONFIRMED PROFIT $94,897.62 Incomplete EXPE"
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "partnerships": {
+    "info": {
+      "path": "/w/partnerships",
+      "contentStart": "Workspace Partnerships Search Ls RELATIONSHIPS & REFERRALS Partnerships Organizations refer guests. After a deal is accepted, mark the org on the booking and keep each conversation moving to a clear next step. + Add organization 0 Organizations 0 Historical interest 0 Current interest 0 Confirmed active 0 Published contact 0 Inquiry evidence records 0 Linked completed bookings Work queue All organizations Follow-ups due Active partners Hotel directory Imports & review MORE Choose… Best prospects Awaiting reply Replies to review Earlier direct referrals Verify contacts Outreach approval All stages Needs research Ready for outreach Contacted Awaiting reply Follow up due Interested Discussing terms Active partner Paused Declined Do not contact Ended All campaigns All owners Local sheet Owner All priorities 1 2 3 4 5 Due by ORGANIZATION / CURRENT RELATIONSHIP OPPORTUNITY NEXT ACTION & WHY PR",
+      "h1": [
+        "Partnerships"
+      ],
+      "searches": [],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1252",
+      "listPager": false,
+      "cards": [],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": false
+    },
+    "search": null,
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "accounting": {
+    "info": {
+      "path": "/w/accounting",
+      "contentStart": "Workspace Accounting Search Ls PADOVA WORKSPACE Accounting & profit On-demand reports. Company totals are Owner-only. MONTH SNAPSHOT Prior-period / bookkeeping adjustments $0.00 Older bookings changed this month Net monthly profit movement $0.00 New bookings, adjustments, assets & commissions Net cash movement $0.00 Actual receipts less actual payments OWNER REPORTS Profit by month Export CSV MONTH BOOKINGS CONFIRMED PROFIT INCOMPLETE 2026-11 3 $-254.00 1 2026-10 39 $325.82 2 2026-09 61 $866.11 1 2026-08 81 $11733.81 1 2026-07 48 $1999.53 0 2026-06 60 $15595.43 0 2026-05 103 $20631.90 1 2026-04 53 $11735.07 0 2026-03 39 $5844.29 0 2026-02 75 $18402.98 0 2026-01 40 $8016.68 0 Incomplete months keep Unknown profit — never shown as $0. Year-end accountant pack · 2026 Download CSVs Bookings, payments, commissions, and referrer payments for the year of the month picker. CSV opens in Excel. St",
+      "h1": [
+        "Accounting & profit",
+        "Profit by month",
+        "Year-end accountant pack · 2026",
+        "Monthly financial movements",
+        "Operational trial balance"
+      ],
+      "searches": [],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1252",
+      "listPager": true,
+      "cards": [
+        "Profit by monthExport CSV",
+        "Profit by month",
+        "Profit by month",
+        "Year-end accountant pack · 2026Download CSVs",
+        "Year-end accountant pack · 2026",
+        "Year-end accountant pack · 2026",
+        "Monthly financial movements0Export CSV (USD)",
+        "Monthly financial movements0",
+        "Monthly financial movements",
+        "Operational trial balance2USD · all dates",
+        "Operational trial balance2",
+        "Operational trial balance"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": 0
+    },
+    "search": null,
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  },
+  "trade": {
+    "info": {
+      "path": "/w/trade",
+      "contentStart": "Workspace Trade desk Search Ls PADOVA WORKSPACE Trade desk Buy or sell in about 10 seconds — Buy/Sell, What, Amount, Total price. Missing facts stay on To complete. New trade Credits & points Trades to complete 0 Nothing waiting to complete. Start a buy/sell in about 10 seconds — or open Credits & points for existing balances. New trade Credits & points PADOVA TRAVEL · Private operating workspace USD · All financial changes preserve history",
+      "h1": [
+        "Trade desk",
+        "Trades to complete"
+      ],
+      "searches": [
+        {
+          "id": "trade-search",
+          "ph": "Search trade name or missing fact…",
+          "aria": "Search trades to complete"
+        }
+      ],
+      "segs": [],
+      "draftsStrip": false,
+      "draftsView": false,
+      "owed": null,
+      "todoBadge": "To-do1252",
+      "listPager": false,
+      "cards": [
+        "Trades to complete0",
+        "Trades to complete0",
+        "Trades to complete"
+      ],
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "sticky": [],
+      "disabled": [],
+      "programsDump": false
+    },
+    "search": {
+      "ran": true,
+      "id": "trade-search",
+      "afterSnippet": "Workspace Trade desk Search Ls PADOVA WORKSPACE Trade desk Buy or sell in about 10 seconds — Buy/Sell, What, Amount, Total price. Missing facts stay on To complete. New trade Credits & points Trades to complete 0 Nothing waiting to complete. Start a buy/sell in about 10 seconds — or open Credits & points for existing balances. New trade Credits & p"
+    },
+    "mobile": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clipped": [],
+      "stickyVisible": false
+    }
+  }
+}

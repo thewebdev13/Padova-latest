@@ -1,0 +1,45 @@
+Vercel CLI 65.16.0
+  Inspect         https://vercel.com/padova2/padova-qa-beta/8Yt8pK9rWfCpZSZTBMs6RUmib1aM
+{
+  "status": "error",
+  "reason": "deployment_blocked",
+  "message": "Can't build deployment dpl_8Yt8pK9rWfCpZSZTBMs6RUmib1aM. The commit author doesn't have access to this team.",
+  "userActionRequired": true,
+  "deployment": {
+    "id": "dpl_8Yt8pK9rWfCpZSZTBMs6RUmib1aM",
+    "url": "https://padova-qa-beta-91lldvk1l-padova2.vercel.app",
+    "productionUrl": null,
+    "inspectorUrl": "https://vercel.com/padova2/padova-qa-beta/8Yt8pK9rWfCpZSZTBMs6RUmib1aM",
+    "readyState": "BLOCKED",
+    "target": "production",
+    "environment": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_8Yt8pK9rWfCpZSZTBMs6RUmib1aM",
+    "buildMachine": {
+      "cores": 2,
+      "memory": 8192,
+      "machine": "basic",
+      "selectionType": "fixed",
+      "selectionSource": "plan-default"
+    },
+    "error": {
+      "name": "DEPLOYMENT_BLOCKED",
+      "message": "Can't build deployment dpl_8Yt8pK9rWfCpZSZTBMs6RUmib1aM. The commit author doesn't have access to this team."
+    },
+    "blocked": {
+      "readyStateReason": "The deployment was blocked because the commit author doesn’t have permission to create deployments for this project.",
+      "errorLink": "https://vercel.com/docs/deployments/troubleshoot-project-collaboration#team-configuration",
+      "blockCode": "TEAM_ACCESS_REQUIRED",
+      "teamMembersUrl": null
+    }
+  },
+  "next": [
+    {
+      "command": "vercel teams invite <EMAIL> --scope team_VoOVwQfW49KG5jenN8j24Jcz",
+      "when": "Only after the user approves: invite the commit author to the team"
+    },
+    {
+      "command": "vercel deploy",
+      "when": "Deploy again once the commit author has team access, or from a commit by a team member"
+    }
+  ]
+}

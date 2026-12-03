@@ -1,0 +1,46 @@
+{
+  "login": 200,
+  "gates": {
+    "loader": {
+      "checklist": false,
+      "status": true,
+      "text": "P PADOVA TRAVEL OPERATIONS DAILY P Padova Travel Private operating workspace Loading All-time totals…"
+    },
+    "dashboard": {
+      "sales": true,
+      "priced": true,
+      "nonzero": true,
+      "zero": true,
+      "wall": false,
+      "quiet": "Incomplete — 181 sheet drafts need dates/review"
+    },
+    "drafts": {
+      "allHeaders": [
+        "Customer",
+        "Booking",
+        "Sale",
+        "Cost",
+        "Paid",
+        "Balance",
+        "Status"
+      ],
+      "headers": [
+        "Customer",
+        "Booking",
+        "Sale",
+        "Cost",
+        "Paid",
+        "Balance",
+        "Status"
+      ],
+      "cards": 0,
+      "rows": 12
+    },
+    "script": {
+      "visibleEscaped": false,
+      "rawTag": false,
+      "dialogs": 0
+    }
+  },
+  "error": "document is not defined"
+}

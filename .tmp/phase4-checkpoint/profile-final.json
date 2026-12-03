@@ -1,0 +1,134 @@
+{
+  "deploy": "dpl_DfK5cGfdWG3H211D96engm8ACHwb",
+  "first_ms": 2826,
+  "warm_median": 2328,
+  "warm_min": 1935,
+  "warm_max": 2454,
+  "warm_ms": [
+    1935,
+    2324,
+    2328,
+    2392,
+    2454
+  ],
+  "profile": {
+    "query_count": 65,
+    "query_ms_sum": 1377,
+    "connect_count": 65,
+    "connect_ms_sum": 674,
+    "top": [
+      {
+        "id": "SELECT:padova.booking_drafts",
+        "calls": 2,
+        "ms_sum": 345,
+        "ms_max": 218,
+        "rows_sum": 50
+      },
+      {
+        "id": "SELECT:padova.app_booking_balances",
+        "calls": 1,
+        "ms_sum": 260,
+        "ms_max": 260,
+        "rows_sum": 670
+      },
+      {
+        "id": "SELECT:padova.app_booking_travelers",
+        "calls": 2,
+        "ms_sum": 254,
+        "ms_max": 243,
+        "rows_sum": 1264
+      },
+      {
+        "id": "SELECT:padova.app_audit_events",
+        "calls": 2,
+        "ms_sum": 89,
+        "ms_max": 65,
+        "rows_sum": 81
+      },
+      {
+        "id": "SELECT:padova.app_commands",
+        "calls": 5,
+        "ms_sum": 59,
+        "ms_max": 31,
+        "rows_sum": 78
+      },
+      {
+        "id": "SELECT:padova.app_journal_lines",
+        "calls": 3,
+        "ms_sum": 41,
+        "ms_max": 18,
+        "rows_sum": 100
+      },
+      {
+        "id": "WITH:padova.app_supplier_obligations",
+        "calls": 1,
+        "ms_sum": 25,
+        "ms_max": 25,
+        "rows_sum": 19
+      },
+      {
+        "id": "SELECT:padova.app_schema_versions",
+        "calls": 1,
+        "ms_sum": 18,
+        "ms_max": 18,
+        "rows_sum": 1
+      },
+      {
+        "id": "SELECT:padova.tasks",
+        "calls": 1,
+        "ms_sum": 18,
+        "ms_max": 18,
+        "rows_sum": 1
+      },
+      {
+        "id": "SELECT:padova.app_refund_movements",
+        "calls": 3,
+        "ms_sum": 18,
+        "ms_max": 8,
+        "rows_sum": 8
+      },
+      {
+        "id": "SELECT:padova.app_commission_allocations",
+        "calls": 1,
+        "ms_sum": 17,
+        "ms_max": 17,
+        "rows_sum": 13
+      },
+      {
+        "id": "SELECT:padova.commission_payable_revisions",
+        "calls": 1,
+        "ms_sum": 17,
+        "ms_max": 17,
+        "rows_sum": 3
+      },
+      {
+        "id": "SELECT:padova.expected_events",
+        "calls": 1,
+        "ms_sum": 15,
+        "ms_max": 15,
+        "rows_sum": 4
+      },
+      {
+        "id": "SELECT:padova.app_parties",
+        "calls": 1,
+        "ms_sum": 14,
+        "ms_max": 14,
+        "rows_sum": 1363
+      },
+      {
+        "id": "SELECT:padova.app_funding_components",
+        "calls": 2,
+        "ms_sum": 14,
+        "ms_max": 11,
+        "rows_sum": 62
+      }
+    ]
+  },
+  "bookings": 670,
+  "payments": 58,
+  "abraham": {
+    "code": "QA-1095",
+    "sale": 96050,
+    "funding_cost": null
+  }
+}

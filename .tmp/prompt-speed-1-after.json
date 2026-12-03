@@ -1,0 +1,204 @@
+{
+  "at": "2026-11-30T12:07:22.650Z",
+  "deploy": "dpl_F9BVquK3FCdmLRNGmhD4XgpfKEzx",
+  "health": {
+    "status": "healthy",
+    "environment": "qa",
+    "application": "reachable",
+    "database": "reachable",
+    "projectRef": "cnpyvmhgbtyleckyirye",
+    "checkedAt": "2026-11-30T12:06:44.394Z"
+  },
+  "critical": {
+    "runs": [
+      {
+        "run": 1,
+        "status": 200,
+        "wall_ms": 3120,
+        "download_bytes": 3354720,
+        "wire_bytes": 3353285,
+        "bookings": 1874,
+        "payments": 58,
+        "attention": 2241,
+        "movements": 0,
+        "travelerLinks": 0,
+        "travelComponents": 0,
+        "snapshot_wire": "slim-v2",
+        "snapshot_bundle": "critical",
+        "snapshot_lists_ready": false,
+        "represented_rows": 783,
+        "represented_sale_cents": 105311100,
+        "draft_count": 181,
+        "connect_ms_sum": 528,
+        "query_ms_sum": 2117,
+        "query_count": 58
+      },
+      {
+        "run": 2,
+        "status": 200,
+        "wall_ms": 3273,
+        "download_bytes": 3354722,
+        "wire_bytes": 3353285,
+        "bookings": 1874,
+        "payments": 58,
+        "attention": 2241,
+        "movements": 0,
+        "travelerLinks": 0,
+        "travelComponents": 0,
+        "snapshot_wire": "slim-v2",
+        "snapshot_bundle": "critical",
+        "snapshot_lists_ready": false,
+        "represented_rows": 783,
+        "represented_sale_cents": 105311100,
+        "draft_count": 181,
+        "connect_ms_sum": 479,
+        "query_ms_sum": 2289,
+        "query_count": 58
+      },
+      {
+        "run": 3,
+        "status": 200,
+        "wall_ms": 3342,
+        "download_bytes": 3354721,
+        "wire_bytes": 3353285,
+        "bookings": 1874,
+        "payments": 58,
+        "attention": 2241,
+        "movements": 0,
+        "travelerLinks": 0,
+        "travelComponents": 0,
+        "snapshot_wire": "slim-v2",
+        "snapshot_bundle": "critical",
+        "snapshot_lists_ready": false,
+        "represented_rows": 783,
+        "represented_sale_cents": 105311100,
+        "draft_count": 181,
+        "connect_ms_sum": 489,
+        "query_ms_sum": 2111,
+        "query_count": 58
+      }
+    ],
+    "median": {
+      "run": 2,
+      "status": 200,
+      "wall_ms": 3273,
+      "download_bytes": 3354722,
+      "wire_bytes": 3353285,
+      "bookings": 1874,
+      "payments": 58,
+      "attention": 2241,
+      "movements": 0,
+      "travelerLinks": 0,
+      "travelComponents": 0,
+      "snapshot_wire": "slim-v2",
+      "snapshot_bundle": "critical",
+      "snapshot_lists_ready": false,
+      "represented_rows": 783,
+      "represented_sale_cents": 105311100,
+      "draft_count": 181,
+      "connect_ms_sum": 479,
+      "query_ms_sum": 2289,
+      "query_count": 58
+    }
+  },
+  "deferred": {
+    "runs": [
+      {
+        "run": 1,
+        "status": 200,
+        "wall_ms": 1858,
+        "download_bytes": 1034884,
+        "movements": 1649,
+        "travelerLinks": 3448,
+        "travelComponents": 100,
+        "audit": 80,
+        "financialActivity": 76,
+        "bundle": "deferred"
+      },
+      {
+        "run": 2,
+        "status": 200,
+        "wall_ms": 1544,
+        "download_bytes": 1034884,
+        "movements": 1649,
+        "travelerLinks": 3448,
+        "travelComponents": 100,
+        "audit": 80,
+        "financialActivity": 76,
+        "bundle": "deferred"
+      },
+      {
+        "run": 3,
+        "status": 200,
+        "wall_ms": 1745,
+        "download_bytes": 1034884,
+        "movements": 1649,
+        "travelerLinks": 3448,
+        "travelComponents": 100,
+        "audit": 80,
+        "financialActivity": 76,
+        "bundle": "deferred"
+      }
+    ],
+    "median": {
+      "run": 3,
+      "status": 200,
+      "wall_ms": 1745,
+      "download_bytes": 1034884,
+      "movements": 1649,
+      "travelerLinks": 3448,
+      "travelComponents": 100,
+      "audit": 80,
+      "financialActivity": 76,
+      "bundle": "deferred"
+    }
+  },
+  "progressive": {
+    "runs": [
+      {
+        "run": 1,
+        "time_to_shell_ms": 2927,
+        "time_to_full_ms": 3888,
+        "critical_bytes": 3353285,
+        "deferred_bytes": 1034884,
+        "sale": 105311100,
+        "rows": 783,
+        "drafts": 181,
+        "bookings": 1874
+      },
+      {
+        "run": 2,
+        "time_to_shell_ms": 3021,
+        "time_to_full_ms": 5671,
+        "critical_bytes": 3353285,
+        "deferred_bytes": 1034884,
+        "sale": 105311100,
+        "rows": 783,
+        "drafts": 181,
+        "bookings": 1874
+      },
+      {
+        "run": 3,
+        "time_to_shell_ms": 3132,
+        "time_to_full_ms": 4402,
+        "critical_bytes": 3353285,
+        "deferred_bytes": 1034884,
+        "sale": 105311100,
+        "rows": 783,
+        "drafts": 181,
+        "bookings": 1874
+      }
+    ],
+    "median": {
+      "run": 2,
+      "time_to_shell_ms": 3021,
+      "time_to_full_ms": 5671,
+      "critical_bytes": 3353285,
+      "deferred_bytes": 1034884,
+      "sale": 105311100,
+      "rows": 783,
+      "drafts": 181,
+      "bookings": 1874
+    }
+  }
+}

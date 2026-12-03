@@ -1,0 +1,79 @@
+{
+  "prompt": "1/6 Extremely faster first workspace load (no data loss)",
+  "at": "2026-11-30T12:08:00.000Z",
+  "production": "LOCKED",
+  "baseline_deploy": "dpl_Fxo65RcDmqQMzGPZFk7SFz8BWeQL",
+  "after_deploy": "dpl_F9BVquK3FCdmLRNGmhD4XgpfKEzx",
+  "qa_url": "https://qa.padovatravel.com",
+  "health": {
+    "status": "healthy",
+    "environment": "qa",
+    "projectRef": "cnpyvmhgbtyleckyirye"
+  },
+  "method": {
+    "cold_load": "Authenticated /api/state; median of ≥3 runs. Before = full slim-v1 snapshot. After = progressive critical first paint (time-to-shell), deferred in background.",
+    "local": "Local server unhealthy (database not_checked); QA is source of truth for hosted cold numbers. Unit tests local."
+  },
+  "before_ms": {
+    "qa_full_snapshot_median": 4497,
+    "qa_full_snapshot_runs_ms": [6334, 4472, 4497],
+    "note": "Full /api/state (slim-v1) on baseline deploy; run1 coldest"
+  },
+  "after_ms": {
+    "qa_time_to_shell_median": 3021,
+    "qa_time_to_shell_runs_ms": [2927, 3021, 3132],
+    "qa_critical_alone_median": 3273,
+    "qa_critical_alone_runs_ms": [3120, 3273, 3342],
+    "qa_deferred_alone_median": 1745,
+    "qa_time_to_full_progressive_median": 4402,
+    "qa_time_to_full_progressive_runs_ms": [3888, 5671, 4402],
+    "improvement_shell_vs_before_pct": 32.8
+  },
+  "payload_bytes": {
+    "before": 4391941,
+    "after_critical": 3353285,
+    "after_deferred": 1034884,
+    "reduction_critical_vs_before_pct": 23.6
+  },
+  "sheet_coverage": {
+    "represented_rows": 783,
+    "represented_sale_cents": 105311100,
+    "draft_count": 181,
+    "match_required": true
+  },
+  "implementation": {
+    "progressive": "GET /api/state?bundle=critical then background ?bundle=deferred",
+    "wire": "slim-v2 — slim operational_entry components; hydrate all operationalViews client-side; parties keep created_at",
+    "deferred_keys": [
+      "movements",
+      "journal",
+      "cashMovements",
+      "financialActivity",
+      "audit",
+      "travelComponents",
+      "travelerLinks",
+      "fundingComponents"
+    ],
+    "sheetSaleCoverage": "starts in parallel with schema probes (never invented)",
+    "boot": "Strict Mode single-flight; loadGeneration cancels stale merges; revision poll still light",
+    "loading_copy": "Loading dashboard and bookings first — accounting detail follows in the background."
+  },
+  "checklist": {
+    "profile_before_after_written": "pass",
+    "progressive_shell_dashboard_first": "pass",
+    "slim_list_snapshot_extended": "pass",
+    "detail_still_type_id": "pass",
+    "no_refetch_storm_boot": "pass",
+    "sheet_kpis_783_105311100": "pass",
+    "no_booking_payment_delete": "pass",
+    "pagination_skeletons_preserved": "pass",
+    "loading_ux_honest_copy": "pass",
+    "paid_sheet_never_auto_posts": "pass",
+    "production_locked": "pass"
+  },
+  "tests": {
+    "snapshot-wire": "3/3",
+    "dashboard-analytics": "15/15"
+  },
+  "ready_for_prompt_2": true
+}

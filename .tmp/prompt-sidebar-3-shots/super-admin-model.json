@@ -1,0 +1,28 @@
+{
+  "tier": "super_admin",
+  "tierLabel": "Super Admin",
+  "daily": [
+    "Dashboard",
+    "Bookings",
+    "People & Families",
+    "Payments",
+    "Credits & points",
+    "Refunds",
+    "Calendar",
+    "To-do"
+  ],
+  "advanced": [
+    "Companies",
+    "Suppliers",
+    "Sources & Brokers",
+    "Partnerships",
+    "Trade desk",
+    "Expected commissions",
+    "Accounting",
+    "Users & Permissions",
+    "Activity",
+    "Settings"
+  ],
+  "showMore": true,
+  "moreDefaultOpen": true
+}

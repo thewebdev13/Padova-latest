@@ -1,0 +1,30 @@
+{
+  "method": "B=live loadSheetSaleCoverage via /api/accounting-sheet-verify-qa; C=QA nonsheet residual from state dump (unchanged by Prompt3 sheet clear); A=B+C",
+  "B_sheet": {
+    "rows": 783,
+    "sale_cents": 105311100,
+    "usd": "1053111.00",
+    "live": 602,
+    "drafts": 181,
+    "pass": true
+  },
+  "C_nonsheet": {
+    "rows": 94,
+    "sale_cents": 3293274,
+    "usd": "32932.74"
+  },
+  "A_all_plus_drafts": {
+    "rows": 877,
+    "sale_cents": 108604374,
+    "usd": "1086043.74"
+  },
+  "matches_live_symptom": {
+    "bookings_877": true,
+    "sales_108604374": true,
+    "sales_usd": true
+  },
+  "identity": {
+    "A_minus_B_rows": 94,
+    "A_minus_B_cents": 3293274
+  }
+}

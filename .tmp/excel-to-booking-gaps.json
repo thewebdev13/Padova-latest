@@ -1,0 +1,633 @@
+{
+  "prompt": "5/8 Expand tabs \u2014 every remaining sheet column reachable (gaps CLOSED)",
+  "at": "2026-12-01T05:33:13.000Z",
+  "production": "LOCKED",
+  "ready_for": "PROMPT 6",
+  "ui_rewrite": false,
+  "sources": {
+    "primary_csv": "docs/client-csv/2026 Accounting - accounting.csv",
+    "pm_csv": "docs/client-csv/PM accounting 2026 - 2026 accounting.csv",
+    "how_booked": "src/lib/how-booked.ts",
+    "booking_entry": "src/components/booking-entry.tsx",
+    "rules": [
+      "03-booking-entry-type-fields.mdc",
+      "07-booking-dedicated-page.mdc",
+      "08-payments-perfect.mdc"
+    ],
+    "pm_review": "docs/client-csv/PM_UNMATCHED_OR_REVIEW_NOTES.md",
+    "plan_extract": "docs/_audit_source_Padova_Travel_CRM_Plan_v1_20261124.txt",
+    "handoff": "docs/Client-docs/Padova_Travel_Complete_Claude_Handoff_2026-11-24 (1).md \u00a76.1\u20136.2"
+  },
+  "hard_rules": [
+    "Sale Price = sale (authoritative); never invent from Paid/Payed*/online/Original Rate/new rate",
+    "Paid / Paid Cash / Payed CC / Payed TC = receipt or funding evidence \u2014 NEVER auto invent sale",
+    "Paid = customer\u2192Padova free-text status; Paid Cash = reservation funding (not customer receipt)",
+    "TC voucher / Travel Credit / Payed TC \u2192 Credits & points / voucher / Cap1 \u2014 face \u2260 basis",
+    "Cap1 Reference \u2260 second booking (attach evidence only)",
+    "online price / Original Rate / new rate = evidence or cost context per Plan",
+    "$$ / % = margin helpers if Plan supports (Expand); else Expand-only / evidence \u2014 never override typed sale"
+  ],
+  "sheet_stats": {
+    "primary_rows": 815,
+    "primary_priced_sale": 783,
+    "primary_nonzero": 772,
+    "primary_zero": 11,
+    "pm_rows": 1033,
+    "pm_active_approx": 651,
+    "pm_empty_approx": 382,
+    "pct_approx_sale_over_online": {
+      "match": 465,
+      "of": 497,
+      "note": "~93% of rows with sale+online+% "
+    },
+    "dollar_dollar_approx_sale_minus_cost": {
+      "match": 1,
+      "of": 503,
+      "note": "$$ usage varies \u2014 not profit column"
+    },
+    "primary_cap1_confirmation_fill": 0,
+    "type_column": "absent_on_both_sheets"
+  },
+  "primary_columns": [
+    {
+      "index": 0,
+      "column": "Customer",
+      "fill_rate": 98.7,
+      "filled": 804,
+      "rows": 815,
+      "meaning": "Customer or descriptive label",
+      "maps_to": "Simple.customer",
+      "status": "OK",
+      "conditional": null
+    },
+    {
+      "index": 1,
+      "column": "$$",
+      "fill_rate": 62.3,
+      "filled": 508,
+      "rows": 815,
+      "meaning": "Extra billing/pricing amount; usage varies",
+      "maps_to": "Expand.Costs.fixed_margin",
+      "status": "OK",
+      "conditional": "Expand pricing"
+    },
+    {
+      "index": 2,
+      "column": "%",
+      "fill_rate": 62.5,
+      "filled": 509,
+      "rows": 815,
+      "meaning": "Pricing factor \u2248 sale/online",
+      "maps_to": "Expand.Costs.discount_percent",
+      "status": "OK",
+      "conditional": "Expand + comparable online"
+    },
+    {
+      "index": 3,
+      "column": "Sale Price",
+      "fill_rate": 96.1,
+      "filled": 783,
+      "rows": 815,
+      "meaning": "Authoritative customer sale",
+      "maps_to": "Simple.sale",
+      "status": "OK",
+      "conditional": null
+    },
+    {
+      "index": 4,
+      "column": "Paid",
+      "fill_rate": 85.3,
+      "filled": 695,
+      "rows": 815,
+      "meaning": "Customer payment status/method free-text (not exact receipt)",
+      "maps_to": "Expand.Payments.sheet_paid_text + Paid now / MCI",
+      "status": "OK",
+      "conditional": null
+    },
+    {
+      "index": 5,
+      "column": "cost",
+      "fill_rate": 95.5,
+      "filled": 778,
+      "rows": 815,
+      "meaning": "Padova cost when known",
+      "maps_to": "Simple.cost / Expand.Costs",
+      "status": "OK",
+      "conditional": "How-booked shapes cost lines"
+    },
+    {
+      "index": 6,
+      "column": "Paid Cash",
+      "fill_rate": 63.2,
+      "filled": 515,
+      "rows": 815,
+      "meaning": "Card/cash funding the reservation (NOT customer\u2192Padova)",
+      "maps_to": "Simple + Expand.Costs sheet extras \u2192 MCI",
+      "status": "OK",
+      "conditional": "How booked Cap1|Cash/GDS|card"
+    },
+    {
+      "index": 7,
+      "column": "TC voucher paid",
+      "fill_rate": 47.1,
+      "filled": 384,
+      "rows": 815,
+      "meaning": "Voucher/TC face used toward reservation",
+      "maps_to": "Expand.Vouchers + Credits",
+      "status": "OK",
+      "conditional": "How booked Voucher/credit|Cap1 old credit"
+    },
+    {
+      "index": 8,
+      "column": "online price",
+      "fill_rate": 81.6,
+      "filled": 665,
+      "rows": 815,
+      "meaning": "Comparable/reference online price",
+      "maps_to": "Simple + Expand.Costs comparable",
+      "status": "OK",
+      "conditional": "Expand pricing"
+    },
+    {
+      "index": 9,
+      "column": "Pax",
+      "fill_rate": 80.7,
+      "filled": 658,
+      "rows": 815,
+      "meaning": "Traveler names",
+      "maps_to": "Expand.Travelers",
+      "status": "OK",
+      "conditional": null
+    },
+    {
+      "index": 10,
+      "column": "Route/stay",
+      "fill_rate": 79.3,
+      "filled": 646,
+      "rows": 815,
+      "meaning": "Route or stay text",
+      "maps_to": "Simple + Expand facts",
+      "status": "OK",
+      "conditional": "Type labels"
+    },
+    {
+      "index": 11,
+      "column": "date booked",
+      "fill_rate": 78.3,
+      "filled": 638,
+      "rows": 815,
+      "meaning": "Booked-on date",
+      "maps_to": "Simple.booked_on",
+      "status": "OK",
+      "conditional": null
+    },
+    {
+      "index": 12,
+      "column": "Date of travel",
+      "fill_rate": 79.6,
+      "filled": 649,
+      "rows": 815,
+      "meaning": "Travel start (usually single day)",
+      "maps_to": "Simple type dates",
+      "status": "OK",
+      "conditional": "Type=Flight|Hotel|Car"
+    },
+    {
+      "index": 13,
+      "column": "airline Confirmation",
+      "fill_rate": 83.1,
+      "filled": 677,
+      "rows": 815,
+      "meaning": "Airline PNR",
+      "maps_to": "Simple airline confirmation",
+      "status": "OK",
+      "conditional": "Type=Flight"
+    },
+    {
+      "index": 14,
+      "column": "sabre",
+      "fill_rate": 7.4,
+      "filled": 60,
+      "rows": 815,
+      "meaning": "GDS/Sabre or misc (sometimes names)",
+      "maps_to": "Simple + Expand.Costs sabre_reference",
+      "status": "OK",
+      "conditional": "How booked Cash/GDS"
+    },
+    {
+      "index": 15,
+      "column": "voucher/airline hotel confirmation",
+      "fill_rate": 5.3,
+      "filled": 43,
+      "rows": 815,
+      "meaning": "Hotel/voucher/alt supplier reference",
+      "maps_to": "Simple + Expand.Costs",
+      "status": "OK",
+      "conditional": "Type=Hotel OR voucher path"
+    },
+    {
+      "index": 16,
+      "column": "account",
+      "fill_rate": 1.3,
+      "filled": 11,
+      "rows": 815,
+      "meaning": "Account/profile free-text",
+      "maps_to": "Simple + Expand.Costs sheet_account / Cap1 profile",
+      "status": "OK",
+      "conditional": "How booked Capital One|FHR|Points"
+    },
+    {
+      "index": 17,
+      "column": "cap1 confirmation",
+      "fill_rate": 0.0,
+      "filled": 0,
+      "rows": 815,
+      "meaning": "Cap1 Travel id (empty on PRIMARY export)",
+      "maps_to": "Expand.Costs Cap1",
+      "status": "OK",
+      "conditional": "How booked=Capital One",
+      "note": "Live Cap1 ids are on PM sheet"
+    },
+    {
+      "index": 18,
+      "column": "notes",
+      "fill_rate": 2.2,
+      "filled": 18,
+      "rows": 815,
+      "meaning": "Operational/financial free text",
+      "maps_to": "Simple + Expand.Costs Notes",
+      "status": "OK",
+      "conditional": null
+    },
+    {
+      "index": 19,
+      "column": "(trailing blank)",
+      "fill_rate": 0.5,
+      "filled": 4,
+      "rows": 815,
+      "meaning": "CSV artifact",
+      "maps_to": "IGNORE",
+      "status": "structural_ignore",
+      "conditional": null
+    }
+  ],
+  "pm_columns": [
+    {
+      "index": 0,
+      "column": "%",
+      "fill_rate": 5.4,
+      "fill_rate_active": 8.6,
+      "meaning": "Occasional pricing factor",
+      "maps_to": "IGNORE",
+      "status": "structural_ignore",
+      "conditional": null
+    },
+    {
+      "index": 1,
+      "column": "client",
+      "fill_rate": 7.6,
+      "fill_rate_active": 12.0,
+      "meaning": "Customer match hint",
+      "maps_to": "Evidence match hint",
+      "status": "OK",
+      "conditional": "Cap1 attach \u2014 not New booking create"
+    },
+    {
+      "index": 2,
+      "column": "(blank)",
+      "fill_rate": 0.7,
+      "maps_to": "IGNORE",
+      "status": "structural_ignore"
+    },
+    {
+      "index": 3,
+      "column": "(blank)",
+      "fill_rate": 0.7,
+      "maps_to": "IGNORE",
+      "status": "structural_ignore"
+    },
+    {
+      "index": 4,
+      "column": "PRICE GIVEN TO CLIENT",
+      "fill_rate": 62.3,
+      "fill_rate_active": 98.9,
+      "meaning": "Quoted sale on Cap1 trip",
+      "maps_to": "Sale (= Cap1 price given)",
+      "status": "OK",
+      "conditional": "Cap1",
+      "hard": "Never second Sale Price / second booking"
+    },
+    {
+      "index": 5,
+      "column": "charged",
+      "fill_rate": 0.5,
+      "fill_rate_active": 0.8,
+      "meaning": "Inconsistent supplemental",
+      "maps_to": "IGNORE",
+      "status": "structural_ignore"
+    },
+    {
+      "index": 6,
+      "column": "new rate",
+      "fill_rate": 60.7,
+      "fill_rate_active": 96.2,
+      "meaning": "Rate after approved price match",
+      "maps_to": "Expand.Costs Cap1",
+      "status": "OK",
+      "conditional": "How booked=Capital One"
+    },
+    {
+      "index": 7,
+      "column": "Payed CC",
+      "fill_rate": 51.2,
+      "fill_rate_active": 81.3,
+      "meaning": "Original card funding",
+      "maps_to": "Expand.Costs Cap1 \u2192 MCI CTA",
+      "status": "OK",
+      "conditional": "How booked=Capital One",
+      "hard": "Never invent sale or customer Paid now"
+    },
+    {
+      "index": 8,
+      "column": "Payed TC",
+      "fill_rate": 36.3,
+      "fill_rate_active": 57.6,
+      "meaning": "Existing Cap1 travel credit consumed",
+      "maps_to": "Expand.Costs Cap1 + Vouchers / Credits",
+      "status": "OK",
+      "conditional": "How booked=Capital One",
+      "hard": "Face \u2260 basis; never invent asset"
+    },
+    {
+      "index": 9,
+      "column": "Original Rate",
+      "fill_rate": 62.8,
+      "fill_rate_active": 99.7,
+      "meaning": "Original portal/reference rate",
+      "maps_to": "Expand.Costs Cap1",
+      "status": "OK",
+      "conditional": "Cap1",
+      "hard": "\u2260 sale"
+    },
+    {
+      "index": 10,
+      "column": "Name of Passengers",
+      "fill_rate": 62.2,
+      "fill_rate_active": 98.8,
+      "meaning": "Travelers",
+      "maps_to": "Expand.Travelers",
+      "status": "OK",
+      "conditional": null
+    },
+    {
+      "index": 11,
+      "column": "Route",
+      "fill_rate": 62.9,
+      "fill_rate_active": 99.8,
+      "meaning": "Flight route",
+      "maps_to": "Simple route",
+      "status": "OK",
+      "conditional": "Type=Flight"
+    },
+    {
+      "index": 12,
+      "column": "Date of Booking",
+      "fill_rate": 63.0,
+      "fill_rate_active": 100.0,
+      "meaning": "Booked-on",
+      "maps_to": "Simple",
+      "status": "OK"
+    },
+    {
+      "index": 13,
+      "column": "Date of Travel",
+      "fill_rate": 62.9,
+      "fill_rate_active": 99.8,
+      "meaning": "Travel date",
+      "maps_to": "Simple",
+      "status": "OK",
+      "conditional": "Type dates"
+    },
+    {
+      "index": 14,
+      "column": "Airline refrence",
+      "fill_rate": 62.7,
+      "fill_rate_active": 99.5,
+      "meaning": "Airline PNR",
+      "maps_to": "Simple airline confirmation",
+      "status": "OK",
+      "conditional": "Type=Flight"
+    },
+    {
+      "index": 15,
+      "column": "Account Under",
+      "fill_rate": 62.8,
+      "fill_rate_active": 99.7,
+      "meaning": "Cap1 profile / card-ending label",
+      "maps_to": "Expand.Costs Cap1",
+      "status": "OK",
+      "conditional": "How booked=Capital One"
+    },
+    {
+      "index": 16,
+      "column": "Cap1 Reference",
+      "fill_rate": 62.5,
+      "fill_rate_active": 99.2,
+      "meaning": "Capital One Travel reservation ID",
+      "maps_to": "Expand.Costs Cap1",
+      "status": "OK",
+      "conditional": "How booked=Capital One",
+      "hard": "\u2260 second booking"
+    },
+    {
+      "index": 17,
+      "column": "Travel Credit",
+      "fill_rate": 59.7,
+      "fill_rate_active": 94.8,
+      "meaning": "NEW price-match credit issued",
+      "maps_to": "Expand.Vouchers + Credits",
+      "status": "OK",
+      "conditional": "Cap1 after PM approved",
+      "hard": "Explicit Received only; never auto-asset"
+    },
+    {
+      "index": 18,
+      "column": "Website",
+      "fill_rate": 56.7,
+      "fill_rate_active": 90.0,
+      "meaning": "Lower-price comparison website",
+      "maps_to": "Expand.Costs Cap1 Website",
+      "status": "OK",
+      "conditional": "Cap1 PM"
+    },
+    {
+      "index": 19,
+      "column": "Worked",
+      "fill_rate": 60.3,
+      "fill_rate_active": 95.7,
+      "meaning": "Price-match request status",
+      "maps_to": "Expand.Costs Cap1 Worked",
+      "status": "OK",
+      "conditional": "Cap1 PM \u2014 post-save Money Back"
+    },
+    {
+      "index": 20,
+      "column": "Denied Rate",
+      "fill_rate": 30.7,
+      "fill_rate_active": 48.7,
+      "meaning": "Denial / mixed notes",
+      "maps_to": "Expand.Costs Cap1 Denied + review queue",
+      "status": "OK",
+      "conditional": "Cap1 PM denied"
+    },
+    {
+      "index": 21,
+      "column": "Denied Amount",
+      "fill_rate": 32.4,
+      "fill_rate_active": 51.5,
+      "meaning": "Often agent name, not dollars",
+      "maps_to": "Expand.Costs Cap1 Denied Amount",
+      "status": "OK",
+      "conditional": "Cap1"
+    },
+    {
+      "index": 22,
+      "column": "not cap1",
+      "fill_rate": 100.0,
+      "fill_rate_active": 100.0,
+      "meaning": "Non-Capital One indicator",
+      "maps_to": "Expand.Costs Cap1 not Cap1",
+      "status": "OK",
+      "conditional": null
+    },
+    {
+      "index": 23,
+      "column": "NOTES",
+      "fill_rate": 0.8,
+      "fill_rate_active": 1.2,
+      "meaning": "Operational notes",
+      "maps_to": "Expand.Costs Cap1 NOTES",
+      "status": "OK"
+    },
+    {
+      "index": 24,
+      "column": "Agents to avoid",
+      "fill_rate": 0.2,
+      "fill_rate_active": 0.3,
+      "meaning": "CS quality note",
+      "maps_to": "Expand.Costs Cap1 agents",
+      "status": "owner_deferred",
+      "conditional": "Cap1 PM calls \u2014 low priority",
+      "review_queue": "/w/todo"
+    },
+    {
+      "index": 25,
+      "column": "Good Agent",
+      "fill_rate": 2.4,
+      "fill_rate_active": 3.8,
+      "meaning": "CS quality note",
+      "maps_to": "Expand.Costs Cap1 Good Agent",
+      "status": "owner_deferred",
+      "conditional": "Cap1 PM calls \u2014 low priority",
+      "review_queue": "/w/todo"
+    }
+  ],
+  "gaps_only": [],
+  "backlog_prompts_2_to_7": [
+    {
+      "prompt": 2,
+      "title": "Cap1 How-booked entry pack",
+      "deliver": "Reference, Account Under, card + old-credit cost lines; Cap1 \u2260 second booking",
+      "gaps": [
+        "G5",
+        "G2"
+      ]
+    },
+    {
+      "prompt": 3,
+      "title": "Paid vs Paid Cash vs Payed CC/TC + Paid now/MCI",
+      "deliver": "Labeling + confirm-received path; never invent sale/receipt",
+      "gaps": [
+        "G1",
+        "G2"
+      ]
+    },
+    {
+      "prompt": 4,
+      "title": "online price + % (+ $$) pricing helpers",
+      "deliver": "Expand Plan % off comparable / margin; Sale Price stays authoritative",
+      "gaps": [
+        "G4"
+      ]
+    },
+    {
+      "prompt": 5,
+      "title": "TC voucher / Travel Credit / Payed TC \u2192 Credits",
+      "deliver": "Face \u2260 basis; explicit acquire/apply; no silent assets",
+      "gaps": [
+        "G3"
+      ]
+    },
+    {
+      "prompt": 6,
+      "title": "Type dates + dual confirmations",
+      "deliver": "Flight/Hotel/Car labels; Airline vs Sabre vs Hotel/voucher",
+      "gaps": [
+        "G6",
+        "G7"
+      ]
+    },
+    {
+      "prompt": 7,
+      "title": "Cap1 PM follow-ups + unmatched review link",
+      "deliver": "Website/Worked/Denied on Expand/Money Back; link PM_UNMATCHED review \u2014 not New-booking clone",
+      "gaps": [
+        "G8",
+        "G9"
+      ]
+    }
+  ],
+  "do_not": [
+    "Clone Excel as editable Sale/Paid grid as system of record",
+    "Auto-post payment/allocate/wallet/Cap1 asset from Paid/Paid Cash/TC voucher/Payed CC/Payed TC/Travel Credit",
+    "Create second booking or second sale from Cap1 Reference / PRICE GIVEN TO CLIENT",
+    "Change sheet KPI math 783/772/11/$1,053,111.00",
+    "Unlock Production",
+    "UI rewrite in Prompt 1"
+  ],
+  "matrix_md": ".tmp/excel-to-booking-field-matrix.md",
+  "acceptance": {
+    "missing_count_zero": true,
+    "owner_deferred_have_review_queue": true,
+    "expand_tabs": [
+      "payments",
+      "costs",
+      "travelers",
+      "vouchers",
+      "extras",
+      "referrer",
+      "documents"
+    ],
+    "simple_expand_preserves_values": true,
+    "excel_document_stubs_removed": true
+  },
+  "closed": true,
+  "missing_count": 0,
+  "gap_or_partial_open": 0,
+  "owner_deferred": [
+    {
+      "column": "Agents to avoid",
+      "sheet": "PM",
+      "review_queue": "/w/todo",
+      "place": "Expand.Costs Cap1 agents"
+    },
+    {
+      "column": "Good Agent",
+      "sheet": "PM",
+      "review_queue": "/w/todo",
+      "place": "Expand.Costs Cap1 Good Agent"
+    }
+  ],
+  "coverage_module": "src/lib/excel-booking-expand-coverage.ts",
+  "proof": ".tmp/prompt-excel-booking-5-expand.md"
+}

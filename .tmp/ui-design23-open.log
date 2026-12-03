@@ -1,0 +1,20 @@
+booking {
+  id: 'f6aee6d9-4495-4e8f-ab5e-fbee6a9e9aee',
+  code: 'QA-2912',
+  n: 1905
+}
+{
+  "url": "https://qa.padovatravel.com/w/transactions#booking=f6aee6d9-4495-4e8f-ab5e-fbee6a9e9aee",
+  "hasAddPayment": true,
+  "hasMoneyCameIn": false,
+  "hasDateOnComposer": false,
+  "composerInline": true,
+  "wrappedUnderAmount": false,
+  "fieldCount": 3,
+  "hasRow": true
+}
+{
+  "pass": true,
+  "passed": 5,
+  "total": 5
+}

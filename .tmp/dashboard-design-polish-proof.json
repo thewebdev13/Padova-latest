@@ -1,0 +1,113 @@
+{
+  "prompt": "4/4 dashboard design polish QA deploy",
+  "production": "LOCKED",
+  "deploy": {
+    "id": "dpl_AvBju2arJUW9ACppHZXyU4JWZAxW",
+    "url": "https://qa.padovatravel.com",
+    "inspector": "https://vercel.com/padova2/padova-qa-beta/AvBju2arJUW9ACppHZXyU4JWZAxW",
+    "method": "git-less rsync + vercel --prod --archive=tgz"
+  },
+  "before": {
+    "charts": "Bookings by day title on All-time months; overlapping x ticks + count spam; mix Needs dates + giant Other",
+    "kpi": "Long Incomplete reason inside Sales card (row stretch) + duplicate coverage note; New customers −100%/0% noise; hero month button looked like All-time filter",
+    "reference_numbers_unchanged": "Sales 105311100¢ · Bookings 783 · Needs dates 181 / 27852370¢"
+  },
+  "after": {
+    "charts": "Bookings by month (All time) adaptive ticks ≤6, ≤3 peak counts; mix Flight/Car/Unclassified + Needs dates (amber); center 783",
+    "kpi": "Incomplete pill on Sales; reason once under strip; Travel calendar CTA; New customers 0 without −100%; theme greens unchanged",
+    "shots": [
+      ".tmp/dashboard-audit-shots/p4-qa-desktop-alltime.png",
+      ".tmp/dashboard-audit-shots/p4-qa-desktop-perf.png",
+      ".tmp/dashboard-audit-shots/p4-qa-desktop-month.png",
+      ".tmp/dashboard-audit-shots/p4-qa-mobile-alltime.png",
+      ".tmp/dashboard-audit-shots/p4-local-desktop-alltime.png"
+    ]
+  },
+  "numbers": {
+    "qa_coverage": {
+      "represented_rows": 783,
+      "represented_sale_cents": 105311100,
+      "draft_count": 181,
+      "draft_sale_cents": 27852370
+    },
+    "qa_all_time": {
+      "sales_cents": 105311100,
+      "sales_usd": "1053111.00",
+      "bookings": 783,
+      "mix": 783,
+      "needs_dates": { "booking_count": 181, "sale_cents": 27852370 },
+      "products": [
+        { "product": "Flight", "booking_count": 598, "sale_cents": 76900467 },
+        { "product": "Needs dates", "booking_count": 181, "sale_cents": 27852370 },
+        { "product": "Unclassified", "booking_count": 3, "sale_cents": 543163 },
+        { "product": "Car", "booking_count": 1, "sale_cents": 15100 }
+      ],
+      "other_note": "94 other bookings not in 2026 sheet"
+    },
+    "qa_month": {
+      "bookings": 97,
+      "sales_cents": 3700503,
+      "sheet_drafts_included": 0,
+      "needs_dates": null
+    },
+    "qa_year": {
+      "bookings": 783,
+      "sales_cents": 105311100,
+      "sheet_drafts_included": 181
+    },
+    "local_all_time": {
+      "sales_cents": 105311100,
+      "bookings": 783,
+      "mix": 783,
+      "needs_dates": { "booking_count": 181, "sale_cents": 27852370 },
+      "pass": true
+    }
+  },
+  "ui_checks": {
+    "qaDesktop": {
+      "salesCard": "SALES $1,053,111.00 Incomplete",
+      "travelCal": "Travel calendar",
+      "reasonInSalesCard": false,
+      "reasonInCoverageNote": true,
+      "newCustomersHasNeg100": false,
+      "chartTitle": "Bookings by month",
+      "hasFlight": true,
+      "hasNeedsDates": true,
+      "hasOtherGiant": false
+    },
+    "qaMobile": {
+      "reasonInSalesCard": false,
+      "newCustomersHasNeg100": false,
+      "hasFlight": true,
+      "hasNeedsDates": true,
+      "hasOtherGiant": false
+    },
+    "localDesktop": {
+      "sales_cents_match": true,
+      "reasonInSalesCard": false,
+      "travelCal": "Travel calendar",
+      "hasFlight": true,
+      "hasNeedsDates": true
+    }
+  },
+  "checklist": {
+    "All time Sales = $1,053,111.00 (105311100¢)": true,
+    "All time Bookings = 783": true,
+    "Mix center = 783": true,
+    "Needs dates = 181 / ~$278,523.70": true,
+    "This month: no undated draft fold": true,
+    "Sheet coverage math unchanged vs loadSheetSaleCoverage": true,
+    "Bookings by day/month: axis readable, no overlapping All-time labels": true,
+    "Booking mix: legend clear; not useless giant Other; Needs dates distinct": true,
+    "Incomplete reason does not wreck Sales card layout": true,
+    "Filter All time does not look locked to November 2026": true,
+    "New Customers zero state not showing nonsense -100%": true,
+    "Desktop + mobile no overflow / clipped donut": true,
+    "Theme tokens unchanged (Padova green)": true,
+    "Local matches same visual + numbers": true
+  },
+  "tests": {
+    "dashboard-analytics + dashboard-chart-layout": "19/19 pass"
+  },
+  "pass": true
+}

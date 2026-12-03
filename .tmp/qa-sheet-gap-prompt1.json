@@ -1,0 +1,75 @@
+{
+  "measured_at": "2026-11-30T07:31:00.269Z",
+  "host": "https://qa.padovatravel.com",
+  "today": "2026-11-30",
+  "health_bookings_total": 670,
+  "payments_total": 58,
+  "drafts_total": 50,
+  "sheet": {
+    "bookings_by_historical_sources": 0,
+    "bookings_by_channel": 568,
+    "bookings_union": 568,
+    "drafts_missing_dates_like": 50,
+    "draft_sale_sum_cents": 0,
+    "draft_sale_sum_usd": "0.00",
+    "sale_sum_cents": 70557967,
+    "sale_sum_usd": "705579.67",
+    "nonzero": 561,
+    "zero": 7,
+    "null_sale": 0,
+    "cost_incomplete_count": 183,
+    "missing_dates_flag_on_itin": 0,
+    "recorded_or_funding_cost_present": 385,
+    "union_plus_drafts": 618,
+    "union_plus_drafts_sale_cents": 70557967
+  },
+  "all_noncancelled": {
+    "sale_sum_cents": 73851241,
+    "sale_sum_usd": "738512.41",
+    "nonzero": 622,
+    "zero": 18,
+    "null_sale": 30
+  },
+  "dashboard_mtd": {
+    "period": {
+      "start": "2026-11-01",
+      "end": "2026-11-30"
+    },
+    "manual_mtd_sale_cents": 3700503,
+    "manual_mtd_sale_usd": "37005.03",
+    "manual_mtd_count_with_sale": 75,
+    "manual_mtd_incomplete_sale": 30,
+    "manual_mtd_sheet_sale_cents": 407229,
+    "manual_mtd_sheet_count": 3,
+    "year_2026_sale_cents": 73851241,
+    "year_2026_sale_usd": "738512.41",
+    "year_2026_count": 640,
+    "month_buckets_usd": {
+      "2026-01": "42034.87",
+      "2026-02": "72988.57",
+      "2026-03": "32092.34",
+      "2026-04": "61159.10",
+      "2026-05": "109756.92",
+      "2026-06": "79064.34",
+      "2026-07": "64158.40",
+      "2026-08": "113691.03",
+      "2026-09": "79717.17",
+      "2026-10": "46844.64",
+      "2026-11": "37005.03"
+    }
+  },
+  "acceptance": {
+    "rows": 783,
+    "nonzero": 772,
+    "zero": 11,
+    "sum_cents": 105311099,
+    "sum_usd": "1053110.99"
+  },
+  "delta_vs_acceptance": {
+    "live_sheet_bookings_vs_783": -215,
+    "live_sheet_plus_drafts_vs_783": -165,
+    "live_sheet_sale_cents_vs_accept": -34753132,
+    "live_sheet_sale_usd_delta": "-347531.32",
+    "live_sheet_plus_draft_sale_vs_accept": -34753132
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "qa_all": {
+    "bookings": 783,
+    "sales_cents": 105311100,
+    "incomplete": true,
+    "incomplete_reason": "181 sheet drafts need dates/review — Sale Price included in All-time / This year, not live Bookings until Owner completes",
+    "mix": 783,
+    "needs_dates": {
+      "product": "Needs dates",
+      "sale_cents": 27852370,
+      "booking_count": 181,
+      "incomplete": true
+    },
+    "products": [
+      {
+        "product": "Flight",
+        "booking_count": 598,
+        "sale_cents": 76900467
+      },
+      {
+        "product": "Needs dates",
+        "booking_count": 181,
+        "sale_cents": 27852370
+      },
+      {
+        "product": "Unclassified",
+        "booking_count": 3,
+        "sale_cents": 543163
+      },
+      {
+        "product": "Car",
+        "booking_count": 1,
+        "sale_cents": 15100
+      }
+    ],
+    "sheet_drafts_included": 181,
+    "other_note": "94 other bookings not in 2026 sheet",
+    "series_points": 11,
+    "series_mode_guess": "month"
+  },
+  "qa_month": {
+    "bookings": 97,
+    "sales_cents": 3700503,
+    "incomplete": true,
+    "incomplete_reason": null,
+    "mix": 97,
+    "needs_dates": null,
+    "products": [
+      {
+        "product": "Flight",
+        "booking_count": 61,
+        "sale_cents": 2853653
+      },
+      {
+        "product": "Hotel",
+        "booking_count": 27,
+        "sale_cents": 655325
+      },
+      {
+        "product": "Car",
+        "booking_count": 5,
+        "sale_cents": 107525
+      },
+      {
+        "product": "Unclassified",
+        "booking_count": 4,
+        "sale_cents": 84000
+      }
+    ],
+    "sheet_drafts_included": 0,
+    "other_note": null,
+    "series_points": 30,
+    "series_mode_guess": "day"
+  },
+  "qa_year": {
+    "bookings": 783,
+    "sales_cents": 105311100,
+    "incomplete": true,
+    "incomplete_reason": "181 sheet drafts need dates/review — Sale Price included in All-time / This year, not live Bookings until Owner completes",
+    "mix": 783,
+    "needs_dates": {
+      "product": "Needs dates",
+      "sale_cents": 27852370,
+      "booking_count": 181,
+      "incomplete": true
+    },
+    "products": [
+      {
+        "product": "Flight",
+        "booking_count": 598,
+        "sale_cents": 76900467
+      },
+      {
+        "product": "Needs dates",
+        "booking_count": 181,
+        "sale_cents": 27852370
+      },
+      {
+        "product": "Unclassified",
+        "booking_count": 3,
+        "sale_cents": 543163
+      },
+      {
+        "product": "Car",
+        "booking_count": 1,
+        "sale_cents": 15100
+      }
+    ],
+    "sheet_drafts_included": 181,
+    "other_note": "94 other bookings not in 2026 sheet",
+    "series_points": 12,
+    "series_mode_guess": "month"
+  },
+  "coverage": {
+    "represented_rows": 783,
+    "represented_sale_cents": 105311100,
+    "draft_count": 181,
+    "draft_sale_cents": 27852370
+  },
+  "checklist": {
+    "all_time_sales_105311100": true,
+    "all_time_bookings_783": true,
+    "mix_eq_bookings": true,
+    "needs_dates_181": true,
+    "needs_dates_sale": true,
+    "no_giant_other_only": true,
+    "month_no_draft_fold": true,
+    "year_sheet_same": true,
+    "coverage_unchanged": true
+  },
+  "pass": true
+}

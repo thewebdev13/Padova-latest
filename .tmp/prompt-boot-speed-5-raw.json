@@ -1,0 +1,261 @@
+{
+  "coverage": {
+    "bundle": "coverage",
+    "runs_ms": [
+      196,
+      211,
+      211
+    ],
+    "median_ms": 211,
+    "bytes": 2371,
+    "top": [
+      [
+        "actor",
+        595
+      ],
+      [
+        "sheetSaleCoverage",
+        414
+      ],
+      [
+        "revision",
+        66
+      ],
+      [
+        "today",
+        12
+      ],
+      [
+        "snapshot_bundle",
+        10
+      ],
+      [
+        "snapshot_wire",
+        9
+      ],
+      [
+        "snapshot_lists_ready",
+        5
+      ],
+      [
+        "localDemo",
+        5
+      ],
+      [
+        "qaMode",
+        5
+      ],
+      [
+        "fulfillmentEnabled",
+        5
+      ],
+      [
+        "feeSettingsEnabled",
+        5
+      ],
+      [
+        "finalIntegrityEnabled",
+        5
+      ],
+      [
+        "bookingEntryEnabled",
+        5
+      ],
+      [
+        "partnershipsEnabled",
+        5
+      ],
+      [
+        "sourceProfilesEnabled",
+        5
+      ],
+      [
+        "payableTermsEnabled",
+        5
+      ],
+      [
+        "developmentData",
+        4
+      ],
+      [
+        "historicalPreparation",
+        4
+      ],
+      [
+        "travelerReview",
+        4
+      ],
+      [
+        "feeSettings",
+        4
+      ]
+    ],
+    "nonemptyKeys": [
+      "snapshot_bundle",
+      "snapshot_lists_ready",
+      "snapshot_wire",
+      "revision",
+      "today",
+      "sheetSaleCoverage",
+      "actor",
+      "localDemo",
+      "developmentData",
+      "qaMode",
+      "historicalPreparation",
+      "travelerReview",
+      "fulfillmentEnabled",
+      "feeSettingsEnabled",
+      "feeSettings",
+      "finalIntegrityEnabled",
+      "bookingEntryEnabled",
+      "partnershipsEnabled",
+      "sourceProfilesEnabled",
+      "payableTermsEnabled",
+      "operationalGate"
+    ],
+    "moduleNonempty": [],
+    "coverage": {
+      "rows": 783,
+      "nz": 772,
+      "z": 11,
+      "sale": 105311100
+    },
+    "wire": "slim-v3",
+    "bundleName": "coverage",
+    "paymentsLen": 0,
+    "bookingsLen": 0,
+    "partiesLen": 0
+  },
+  "critical": {
+    "bundle": "critical",
+    "runs_ms": [
+      623,
+      632,
+      655
+    ],
+    "median_ms": 632,
+    "bytes": 905308,
+    "top": [
+      [
+        "bookings",
+        689318
+      ],
+      [
+        "parties",
+        199179
+      ],
+      [
+        "bookingDrafts",
+        12549
+      ],
+      [
+        "bookingSourceMethods",
+        1750
+      ],
+      [
+        "actor",
+        595
+      ],
+      [
+        "sheetSaleCoverage",
+        414
+      ],
+      [
+        "feeSettings",
+        87
+      ],
+      [
+        "staff",
+        74
+      ],
+      [
+        "revision",
+        66
+      ],
+      [
+        "today",
+        12
+      ],
+      [
+        "snapshot_bundle",
+        10
+      ],
+      [
+        "snapshot_wire",
+        9
+      ],
+      [
+        "payableTermsEnabled",
+        5
+      ],
+      [
+        "localDemo",
+        5
+      ],
+      [
+        "qaMode",
+        5
+      ],
+      [
+        "snapshot_lists_ready",
+        5
+      ],
+      [
+        "fulfillmentEnabled",
+        4
+      ],
+      [
+        "feeSettingsEnabled",
+        4
+      ],
+      [
+        "finalIntegrityEnabled",
+        4
+      ],
+      [
+        "bookingEntryEnabled",
+        4
+      ]
+    ],
+    "nonemptyKeys": [
+      "bookings",
+      "parties",
+      "bookingDrafts",
+      "staff",
+      "bookingSourceMethods",
+      "payableTermsEnabled",
+      "fulfillmentEnabled",
+      "feeSettings",
+      "feeSettingsEnabled",
+      "finalIntegrityEnabled",
+      "bookingEntryEnabled",
+      "partnershipsEnabled",
+      "sourceProfilesEnabled",
+      "sheetSaleCoverage",
+      "historicalPreparation",
+      "travelerReview",
+      "operationalGate",
+      "actor",
+      "localDemo",
+      "developmentData",
+      "qaMode",
+      "today",
+      "snapshot_wire",
+      "snapshot_bundle",
+      "snapshot_lists_ready",
+      "revision"
+    ],
+    "moduleNonempty": [],
+    "coverage": {
+      "rows": 783,
+      "nz": 772,
+      "z": 11,
+      "sale": 105311100
+    },
+    "wire": "slim-v3",
+    "bundleName": "critical",
+    "paymentsLen": 0,
+    "bookingsLen": 602,
+    "partiesLen": 1148
+  }
+}

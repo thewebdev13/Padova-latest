@@ -1,0 +1,1157 @@
+{
+  "label": "before",
+  "at": "2026-12-01T07:21:47.098Z",
+  "production": "LOCKED",
+  "base": "http://127.0.0.1:3000",
+  "runs": [
+    {
+      "run": 1,
+      "login_ms": 337,
+      "dashboard_interactive_ms": 3502,
+      "bookings_first_paint_ms": 2669,
+      "search": {
+        "ok": true,
+        "perKeyMs": [
+          11,
+          34,
+          33,
+          33,
+          33,
+          33
+        ],
+        "maxMs": 34,
+        "state_calls_during_type": 0
+      },
+      "new_booking": {
+        "ok": true,
+        "perKeyMs": [
+          8,
+          34,
+          34,
+          33
+        ],
+        "maxMs": 34,
+        "state_calls_during_type": 0
+      },
+      "long_tasks": [
+        {
+          "start": 1070,
+          "duration": 109
+        },
+        {
+          "start": 1222,
+          "duration": 94
+        },
+        {
+          "start": 1318,
+          "duration": 188
+        }
+      ],
+      "long_task_count": 3,
+      "long_task_max_ms": 188,
+      "bundles_from_nav": {
+        "coverage": {
+          "calls": 1,
+          "bytes": 2371,
+          "ms": [
+            899
+          ],
+          "median_ms": 899,
+          "max_ms": 899
+        },
+        "critical": {
+          "calls": 1,
+          "bytes": 905308,
+          "ms": [
+            1049
+          ],
+          "median_ms": 1049,
+          "max_ms": 1049
+        }
+      },
+      "size_probe": {
+        "coverage": {
+          "status": 200,
+          "bytes": 2371,
+          "ms": 207,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "coverage",
+          "bookings": 0,
+          "parties": 0,
+          "payments": 0,
+          "nonempty_modules": [],
+          "top_fields": [
+            {
+              "key": "actor",
+              "bytes": 595,
+              "len": 4
+            },
+            {
+              "key": "sheetSaleCoverage",
+              "bytes": 414,
+              "len": 13
+            },
+            {
+              "key": "revision",
+              "bytes": 66,
+              "len": null
+            },
+            {
+              "key": "today",
+              "bytes": 12,
+              "len": null
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            },
+            {
+              "key": "snapshot_lists_ready",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "localDemo",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "qaMode",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "fulfillmentEnabled",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "feeSettingsEnabled",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "finalIntegrityEnabled",
+              "bytes": 5,
+              "len": null
+            }
+          ]
+        },
+        "critical": {
+          "status": 200,
+          "bytes": 905308,
+          "ms": 636,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "critical",
+          "bookings": 602,
+          "parties": 1148,
+          "payments": 0,
+          "nonempty_modules": [],
+          "top_fields": [
+            {
+              "key": "bookings",
+              "bytes": 689318,
+              "len": 602
+            },
+            {
+              "key": "parties",
+              "bytes": 199179,
+              "len": 1148
+            },
+            {
+              "key": "bookingDrafts",
+              "bytes": 12549,
+              "len": 50
+            },
+            {
+              "key": "bookingSourceMethods",
+              "bytes": 1750,
+              "len": 9
+            },
+            {
+              "key": "actor",
+              "bytes": 595,
+              "len": 4
+            },
+            {
+              "key": "sheetSaleCoverage",
+              "bytes": 414,
+              "len": 13
+            },
+            {
+              "key": "feeSettings",
+              "bytes": 87,
+              "len": 3
+            },
+            {
+              "key": "staff",
+              "bytes": 74,
+              "len": 1
+            },
+            {
+              "key": "revision",
+              "bytes": 66,
+              "len": null
+            },
+            {
+              "key": "today",
+              "bytes": 12,
+              "len": null
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            }
+          ]
+        },
+        "critical_booking_sample_keys": [
+          "id",
+          "code",
+          "customer_id",
+          "supplier_id",
+          "product",
+          "channel",
+          "summary",
+          "booked_on",
+          "travel_start",
+          "travel_end",
+          "reservation_status",
+          "confirmation_status",
+          "document_status",
+          "itinerary",
+          "revision",
+          "currency",
+          "created_at",
+          "sale",
+          "paid",
+          "funding_cost",
+          "obligations",
+          "supplier_paid",
+          "expected_commission",
+          "profit",
+          "refund_due",
+          "received_commission",
+          "card_fee_charges",
+          "customer",
+          "supplier",
+          "confirmations",
+          "travelers",
+          "search_notes",
+          "cost_incomplete",
+          "supplier_cost_incomplete",
+          "commission_incomplete",
+          "gross_profit",
+          "referral_due",
+          "referral_accrued",
+          "referral_recovery",
+          "current_profit",
+          "customer_balance",
+          "recorded_supplier_balance",
+          "supplier_balance"
+        ],
+        "critical_itinerary_keys": [
+          "sale_known",
+          "recorded_cost_cents",
+          "cost_status",
+          "ticketing_deadline"
+        ],
+        "critical_operational_entry_keys": [],
+        "deferred": {
+          "status": 200,
+          "bytes": 503335,
+          "ms": 867,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "deferred",
+          "bookings": 0,
+          "parties": 0,
+          "payments": 0,
+          "nonempty_modules": [
+            "movements",
+            "journal"
+          ],
+          "top_fields": [
+            {
+              "key": "attention",
+              "bytes": 166540,
+              "len": 605
+            },
+            {
+              "key": "movements",
+              "bytes": 154537,
+              "len": 591
+            },
+            {
+              "key": "travelerLinks",
+              "bytes": 140467,
+              "len": 1142
+            },
+            {
+              "key": "audit",
+              "bytes": 40961,
+              "len": 80
+            },
+            {
+              "key": "journal",
+              "bytes": 121,
+              "len": 2
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            },
+            {
+              "key": "snapshot_lists_ready",
+              "bytes": 4,
+              "len": null
+            },
+            {
+              "key": "cashMovements",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "financialActivity",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "travelComponents",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "fundingComponents",
+              "bytes": 2,
+              "len": 0
+            }
+          ]
+        }
+      },
+      "bookings_triggered_deferred": false,
+      "nav_ttfb": {
+        "home": {
+          "status": 200,
+          "ttfb_ms": 70
+        },
+        "dashboard": null
+      }
+    },
+    {
+      "run": 2,
+      "login_ms": 424,
+      "dashboard_interactive_ms": 2689,
+      "bookings_first_paint_ms": 2905,
+      "search": {
+        "ok": true,
+        "perKeyMs": [
+          15,
+          33,
+          33,
+          34,
+          33,
+          33
+        ],
+        "maxMs": 34,
+        "state_calls_during_type": 0
+      },
+      "new_booking": {
+        "ok": true,
+        "perKeyMs": [
+          14,
+          33,
+          32,
+          34
+        ],
+        "maxMs": 34,
+        "state_calls_during_type": 0
+      },
+      "long_tasks": [
+        {
+          "start": 3587,
+          "duration": 105
+        },
+        {
+          "start": 3727,
+          "duration": 97
+        },
+        {
+          "start": 3826,
+          "duration": 196
+        }
+      ],
+      "long_task_count": 3,
+      "long_task_max_ms": 196,
+      "bundles_from_nav": {
+        "coverage": {
+          "calls": 1,
+          "bytes": 2371,
+          "ms": [
+            2202
+          ],
+          "median_ms": 2202,
+          "max_ms": 2202
+        },
+        "critical": {
+          "calls": 1,
+          "bytes": 905308,
+          "ms": [
+            2340
+          ],
+          "median_ms": 2340,
+          "max_ms": 2340
+        }
+      },
+      "size_probe": {
+        "coverage": {
+          "status": 200,
+          "bytes": 2371,
+          "ms": 202,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "coverage",
+          "bookings": 0,
+          "parties": 0,
+          "payments": 0,
+          "nonempty_modules": [],
+          "top_fields": [
+            {
+              "key": "actor",
+              "bytes": 595,
+              "len": 4
+            },
+            {
+              "key": "sheetSaleCoverage",
+              "bytes": 414,
+              "len": 13
+            },
+            {
+              "key": "revision",
+              "bytes": 66,
+              "len": null
+            },
+            {
+              "key": "today",
+              "bytes": 12,
+              "len": null
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            },
+            {
+              "key": "snapshot_lists_ready",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "localDemo",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "qaMode",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "fulfillmentEnabled",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "feeSettingsEnabled",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "finalIntegrityEnabled",
+              "bytes": 5,
+              "len": null
+            }
+          ]
+        },
+        "critical": {
+          "status": 200,
+          "bytes": 905308,
+          "ms": 963,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "critical",
+          "bookings": 602,
+          "parties": 1148,
+          "payments": 0,
+          "nonempty_modules": [],
+          "top_fields": [
+            {
+              "key": "bookings",
+              "bytes": 689318,
+              "len": 602
+            },
+            {
+              "key": "parties",
+              "bytes": 199179,
+              "len": 1148
+            },
+            {
+              "key": "bookingDrafts",
+              "bytes": 12549,
+              "len": 50
+            },
+            {
+              "key": "bookingSourceMethods",
+              "bytes": 1750,
+              "len": 9
+            },
+            {
+              "key": "actor",
+              "bytes": 595,
+              "len": 4
+            },
+            {
+              "key": "sheetSaleCoverage",
+              "bytes": 414,
+              "len": 13
+            },
+            {
+              "key": "feeSettings",
+              "bytes": 87,
+              "len": 3
+            },
+            {
+              "key": "staff",
+              "bytes": 74,
+              "len": 1
+            },
+            {
+              "key": "revision",
+              "bytes": 66,
+              "len": null
+            },
+            {
+              "key": "today",
+              "bytes": 12,
+              "len": null
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            }
+          ]
+        },
+        "critical_booking_sample_keys": [
+          "id",
+          "code",
+          "customer_id",
+          "supplier_id",
+          "product",
+          "channel",
+          "summary",
+          "booked_on",
+          "travel_start",
+          "travel_end",
+          "reservation_status",
+          "confirmation_status",
+          "document_status",
+          "itinerary",
+          "revision",
+          "currency",
+          "created_at",
+          "sale",
+          "paid",
+          "funding_cost",
+          "obligations",
+          "supplier_paid",
+          "expected_commission",
+          "profit",
+          "refund_due",
+          "received_commission",
+          "card_fee_charges",
+          "customer",
+          "supplier",
+          "confirmations",
+          "travelers",
+          "search_notes",
+          "cost_incomplete",
+          "supplier_cost_incomplete",
+          "commission_incomplete",
+          "gross_profit",
+          "referral_due",
+          "referral_accrued",
+          "referral_recovery",
+          "current_profit",
+          "customer_balance",
+          "recorded_supplier_balance",
+          "supplier_balance"
+        ],
+        "critical_itinerary_keys": [
+          "sale_known",
+          "recorded_cost_cents",
+          "cost_status",
+          "ticketing_deadline"
+        ],
+        "critical_operational_entry_keys": [],
+        "deferred": {
+          "status": 200,
+          "bytes": 503335,
+          "ms": 877,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "deferred",
+          "bookings": 0,
+          "parties": 0,
+          "payments": 0,
+          "nonempty_modules": [
+            "movements",
+            "journal"
+          ],
+          "top_fields": [
+            {
+              "key": "attention",
+              "bytes": 166540,
+              "len": 605
+            },
+            {
+              "key": "movements",
+              "bytes": 154537,
+              "len": 591
+            },
+            {
+              "key": "travelerLinks",
+              "bytes": 140467,
+              "len": 1142
+            },
+            {
+              "key": "audit",
+              "bytes": 40961,
+              "len": 80
+            },
+            {
+              "key": "journal",
+              "bytes": 121,
+              "len": 2
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            },
+            {
+              "key": "snapshot_lists_ready",
+              "bytes": 4,
+              "len": null
+            },
+            {
+              "key": "cashMovements",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "financialActivity",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "travelComponents",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "fundingComponents",
+              "bytes": 2,
+              "len": 0
+            }
+          ]
+        }
+      },
+      "bookings_triggered_deferred": false,
+      "nav_ttfb": {
+        "home": {
+          "status": 200,
+          "ttfb_ms": 41
+        },
+        "dashboard": null
+      }
+    },
+    {
+      "run": 3,
+      "login_ms": 362,
+      "dashboard_interactive_ms": 3705,
+      "bookings_first_paint_ms": 2446,
+      "search": {
+        "ok": true,
+        "perKeyMs": [
+          15,
+          34,
+          33,
+          33,
+          34,
+          34
+        ],
+        "maxMs": 34,
+        "state_calls_during_type": 0
+      },
+      "new_booking": {
+        "ok": true,
+        "perKeyMs": [
+          7,
+          34,
+          33,
+          33
+        ],
+        "maxMs": 34,
+        "state_calls_during_type": 0
+      },
+      "long_tasks": [
+        {
+          "start": 1352,
+          "duration": 106
+        },
+        {
+          "start": 1493,
+          "duration": 97
+        },
+        {
+          "start": 1592,
+          "duration": 197
+        }
+      ],
+      "long_task_count": 3,
+      "long_task_max_ms": 197,
+      "bundles_from_nav": {
+        "coverage": {
+          "calls": 1,
+          "bytes": 2371,
+          "ms": [
+            1191
+          ],
+          "median_ms": 1191,
+          "max_ms": 1191
+        },
+        "critical": {
+          "calls": 1,
+          "bytes": 905308,
+          "ms": [
+            1329
+          ],
+          "median_ms": 1329,
+          "max_ms": 1329
+        }
+      },
+      "size_probe": {
+        "coverage": {
+          "status": 200,
+          "bytes": 2371,
+          "ms": 206,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "coverage",
+          "bookings": 0,
+          "parties": 0,
+          "payments": 0,
+          "nonempty_modules": [],
+          "top_fields": [
+            {
+              "key": "actor",
+              "bytes": 595,
+              "len": 4
+            },
+            {
+              "key": "sheetSaleCoverage",
+              "bytes": 414,
+              "len": 13
+            },
+            {
+              "key": "revision",
+              "bytes": 66,
+              "len": null
+            },
+            {
+              "key": "today",
+              "bytes": 12,
+              "len": null
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            },
+            {
+              "key": "snapshot_lists_ready",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "localDemo",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "qaMode",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "fulfillmentEnabled",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "feeSettingsEnabled",
+              "bytes": 5,
+              "len": null
+            },
+            {
+              "key": "finalIntegrityEnabled",
+              "bytes": 5,
+              "len": null
+            }
+          ]
+        },
+        "critical": {
+          "status": 200,
+          "bytes": 905308,
+          "ms": 663,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "critical",
+          "bookings": 602,
+          "parties": 1148,
+          "payments": 0,
+          "nonempty_modules": [],
+          "top_fields": [
+            {
+              "key": "bookings",
+              "bytes": 689318,
+              "len": 602
+            },
+            {
+              "key": "parties",
+              "bytes": 199179,
+              "len": 1148
+            },
+            {
+              "key": "bookingDrafts",
+              "bytes": 12549,
+              "len": 50
+            },
+            {
+              "key": "bookingSourceMethods",
+              "bytes": 1750,
+              "len": 9
+            },
+            {
+              "key": "actor",
+              "bytes": 595,
+              "len": 4
+            },
+            {
+              "key": "sheetSaleCoverage",
+              "bytes": 414,
+              "len": 13
+            },
+            {
+              "key": "feeSettings",
+              "bytes": 87,
+              "len": 3
+            },
+            {
+              "key": "staff",
+              "bytes": 74,
+              "len": 1
+            },
+            {
+              "key": "revision",
+              "bytes": 66,
+              "len": null
+            },
+            {
+              "key": "today",
+              "bytes": 12,
+              "len": null
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            }
+          ]
+        },
+        "critical_booking_sample_keys": [
+          "id",
+          "code",
+          "customer_id",
+          "supplier_id",
+          "product",
+          "channel",
+          "summary",
+          "booked_on",
+          "travel_start",
+          "travel_end",
+          "reservation_status",
+          "confirmation_status",
+          "document_status",
+          "itinerary",
+          "revision",
+          "currency",
+          "created_at",
+          "sale",
+          "paid",
+          "funding_cost",
+          "obligations",
+          "supplier_paid",
+          "expected_commission",
+          "profit",
+          "refund_due",
+          "received_commission",
+          "card_fee_charges",
+          "customer",
+          "supplier",
+          "confirmations",
+          "travelers",
+          "search_notes",
+          "cost_incomplete",
+          "supplier_cost_incomplete",
+          "commission_incomplete",
+          "gross_profit",
+          "referral_due",
+          "referral_accrued",
+          "referral_recovery",
+          "current_profit",
+          "customer_balance",
+          "recorded_supplier_balance",
+          "supplier_balance"
+        ],
+        "critical_itinerary_keys": [
+          "sale_known",
+          "recorded_cost_cents",
+          "cost_status",
+          "ticketing_deadline"
+        ],
+        "critical_operational_entry_keys": [],
+        "deferred": {
+          "status": 200,
+          "bytes": 503335,
+          "ms": 850,
+          "snapshot_wire": "slim-v3",
+          "snapshot_bundle": "deferred",
+          "bookings": 0,
+          "parties": 0,
+          "payments": 0,
+          "nonempty_modules": [
+            "movements",
+            "journal"
+          ],
+          "top_fields": [
+            {
+              "key": "attention",
+              "bytes": 166540,
+              "len": 605
+            },
+            {
+              "key": "movements",
+              "bytes": 154537,
+              "len": 591
+            },
+            {
+              "key": "travelerLinks",
+              "bytes": 140467,
+              "len": 1142
+            },
+            {
+              "key": "audit",
+              "bytes": 40961,
+              "len": 80
+            },
+            {
+              "key": "journal",
+              "bytes": 121,
+              "len": 2
+            },
+            {
+              "key": "snapshot_bundle",
+              "bytes": 10,
+              "len": null
+            },
+            {
+              "key": "snapshot_wire",
+              "bytes": 9,
+              "len": null
+            },
+            {
+              "key": "snapshot_lists_ready",
+              "bytes": 4,
+              "len": null
+            },
+            {
+              "key": "cashMovements",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "financialActivity",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "travelComponents",
+              "bytes": 2,
+              "len": 0
+            },
+            {
+              "key": "fundingComponents",
+              "bytes": 2,
+              "len": 0
+            }
+          ]
+        }
+      },
+      "bookings_triggered_deferred": false,
+      "nav_ttfb": {
+        "home": {
+          "status": 200,
+          "ttfb_ms": 38
+        },
+        "dashboard": null
+      }
+    }
+  ],
+  "median": {
+    "dashboard_interactive_ms": 3502,
+    "bookings_first_paint_ms": 2669,
+    "critical_bytes": 905308,
+    "critical_ms": 663,
+    "coverage_bytes": 2371,
+    "coverage_ms": 206,
+    "deferred_bytes": 503335,
+    "search_max_key_ms": 34,
+    "new_booking_max_key_ms": 34,
+    "long_task_max_ms": 196
+  },
+  "pass_checks": {
+    "search_state_calls_during_type_zero": true,
+    "bookings_no_deferred_on_path": true,
+    "critical_modules_empty": true
+  },
+  "critical_top_fields": [
+    {
+      "key": "bookings",
+      "bytes": 689318,
+      "len": 602
+    },
+    {
+      "key": "parties",
+      "bytes": 199179,
+      "len": 1148
+    },
+    {
+      "key": "bookingDrafts",
+      "bytes": 12549,
+      "len": 50
+    },
+    {
+      "key": "bookingSourceMethods",
+      "bytes": 1750,
+      "len": 9
+    },
+    {
+      "key": "actor",
+      "bytes": 595,
+      "len": 4
+    },
+    {
+      "key": "sheetSaleCoverage",
+      "bytes": 414,
+      "len": 13
+    },
+    {
+      "key": "feeSettings",
+      "bytes": 87,
+      "len": 3
+    },
+    {
+      "key": "staff",
+      "bytes": 74,
+      "len": 1
+    },
+    {
+      "key": "revision",
+      "bytes": 66,
+      "len": null
+    },
+    {
+      "key": "today",
+      "bytes": 12,
+      "len": null
+    },
+    {
+      "key": "snapshot_bundle",
+      "bytes": 10,
+      "len": null
+    },
+    {
+      "key": "snapshot_wire",
+      "bytes": 9,
+      "len": null
+    }
+  ],
+  "notes": [
+    "TTFB for /api/state captured in size_probe.*.ms (request start→body).",
+    "Bookings must stay on critical — partnerships/accounting only via deferred on those routes."
+  ],
+  "root_cause": {
+    "prior_deploy_critical_bytes_approx": 2550000,
+    "why": [
+      "Historical QA critical (~2.5–3.3MB) shipped full booking itineraries + module inventories (partnerships/accounting/credits) on boot.",
+      "slim-v3 already deferred module inventories; local critical was 905KB (602 bookings + 1148 parties).",
+      "Remaining bulk: booking list chrome fields (document_status, confirmation_status, obligations, referral blobs) + party created_at + empty deferred [] keys + itinerary components/price_match on list wire."
+    ],
+    "bookings_page_pulls_partnerships_accounting": false,
+    "note": "Bookings is SNAPSHOT_BOOT_PAGES; deferred only on Payments/advanced routes."
+  },
+  "sheet_kpis": {
+    "priced": 783,
+    "nonzero": 772,
+    "zero": 11,
+    "sales_cents": 105311100
+  }
+}

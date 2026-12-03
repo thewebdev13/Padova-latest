@@ -1,0 +1,25 @@
+{
+  "beforeMs": 2152,
+  "beforeCounts": {
+    "coverage": 2,
+    "critical": 2
+  },
+  "runs": [
+    {
+      "ms": 2835,
+      "counts": {
+        "/api/state?bundle=coverage": 2,
+        "/api/state?bundle=critical": 2
+      },
+      "deferred": false
+    },
+    {
+      "ms": 2917,
+      "counts": {
+        "/api/state?bundle=coverage": 2,
+        "/api/state?bundle=critical": 2
+      },
+      "deferred": false
+    }
+  ]
+}

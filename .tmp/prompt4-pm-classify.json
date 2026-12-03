@@ -1,0 +1,31 @@
+{
+  "rows": 1033,
+  "attachCandidates": 649,
+  "reviewByReason": {
+    "Empty PM row": 382,
+    "No airline PNR or Cap1 reference to link": 2
+  },
+  "attachSample": [
+    {
+      "sheetRow": 3,
+      "client": "",
+      "pnr": "BRWS5J",
+      "cap1": "H-IFCGWM",
+      "saleCents": null
+    },
+    {
+      "sheetRow": 4,
+      "client": "",
+      "pnr": "AFXFYZ",
+      "cap1": "H-Z-K101BPYMF",
+      "saleCents": 362572
+    },
+    {
+      "sheetRow": 5,
+      "client": "",
+      "pnr": "MLQHP7",
+      "cap1": "H-N-KAQJZ6",
+      "saleCents": 385372
+    }
+  ]
+}

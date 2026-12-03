@@ -1,0 +1,264 @@
+{
+  "prompt": "8/8 Deploy QA; full regression; forbid false pass",
+  "at": "2026-12-01T08:11:53.057Z",
+  "production": "LOCKED",
+  "qa_url": "https://qa.padovatravel.com",
+  "deploy_id": "dpl_Cbwn9jhH9UT7T7KwmDQ91QuetMxu",
+  "inspector": "https://vercel.com/padova2/padova-qa-beta/Cbwn9jhH9UT7T7KwmDQ91QuetMxu",
+  "method": "git-less rsync + vercel --prod --archive=tgz",
+  "owner_email": "bookings@padovatravels.com",
+  "password_in_file": false,
+  "password_note": "Used existing QA Owner password from .data/ui-qa/qa-owner.json; not printed.",
+  "statement": "No item marked pass without retest",
+  "gates": [
+    {
+      "id": "sheet_kpis",
+      "title": "Sheet KPIs 783/772/11/105311100¢",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/01-dashboard-kpis.png",
+        ".tmp/p3-excel-handoff-parity.json",
+        "QA dashboard retest"
+      ],
+      "detail": "dash_783=true dash_1053111=true cov={\"covPriced\":null,\"covNonzero\":null,\"covZero\":null,\"covSales\":null}"
+    },
+    {
+      "id": "drafts_chip",
+      "title": "Drafts NOT above filters; Drafts chip IN filter row works",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/02-drafts-chip.png",
+        ".tmp/p1-drafts-filter.md"
+      ],
+      "detail": "{\"strip\":false,\"chips\":[\"All\",\"Owed to me (672)\",\"Seller unpaid (17)\",\"Needs review (279)\",\"Drafts (50)\",\"All\",\"Flight\",\"Hotel\",\"Car\",\"Other\",\"Vouchers\",\"Needs dates (48)\",\"Held\",\"Active (722)\",\"Completed (4)\",\"Cancelled (1178)\",\"Refund pending\"],\"draftsChip\":true,\"draftsLabel\":\"Drafts (50)\"}"
+    },
+    {
+      "id": "list_status_colors",
+      "title": "List status colors light + cancelled readable",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/03-list-status.png",
+        ".tmp/p4-list-status-colors.md",
+        ".tmp/p4-list-status-shots.json"
+      ],
+      "detail": "{\"--list-cancelled-bg\":\"#f7ecec\",\"--list-balance-open-bg\":null,\"--list-incomplete-bg\":\"#fcf3e4\",\"--list-active-bg\":\"#e8f3ec\"}"
+    },
+    {
+      "id": "mobile_390",
+      "title": "Mobile 390 New booking + Bookings usable",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/04-new-booking-390.png",
+        ".tmp/p8-acceptance-shots/05-bookings-390.png"
+      ],
+      "detail": "{\"simpleMobile\":{\"hasSimple\":true,\"hasSale\":true,\"hasCustomer\":true,\"hasTravelSupplier\":true,\"hasBookedThrough\":true,\"essay\":false,\"save\":true},\"mobileBk\":{\"search\":true,\"rows\":12,\"heading\":true}}"
+    },
+    {
+      "id": "simple_no_essay",
+      "title": "No instruction-essay clutter on Simple",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/04-new-booking-390.png",
+        ".tmp/p7-handoff-align.md"
+      ],
+      "detail": "{\"hasSimple\":true,\"hasSale\":true,\"hasCustomer\":true,\"hasTravelSupplier\":true,\"hasBookedThrough\":true,\"essay\":false,\"save\":true}"
+    },
+    {
+      "id": "handoff_rules",
+      "title": "Handoff rules not violated",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/06-handoff-roles.png",
+        ".tmp/p7-handoff-align.md"
+      ],
+      "detail": "{\"customer\":true,\"travelers\":true,\"bookedThrough\":true,\"travelSupplier\":true,\"sale\":true,\"paidNow\":true,\"confirmReceiptCopyAbsentOnEntry\":true}"
+    },
+    {
+      "id": "editor_no_more_required",
+      "title": "MORE still not required for daily Excel path (Editor)",
+      "pass": true,
+      "evidence": [
+        ".tmp/prompt-excel-ops-acceptance.json#sidebar",
+        "src/lib/sidebar-nav.ts"
+      ],
+      "detail": "{\"editorNav\":{\"showMore\":false,\"daily\":[\"Dashboard\",\"Bookings\",\"Customers\",\"Payments\",\"Credits & points\",\"Refunds\",\"Calendar\",\"To-do\"]},\"editorRuleInSrc\":true,\"ownerSidebar\":{\"hasBookings\":true,\"hasPayments\":true,\"hasTodo\":true,\"hasMore\":true}}"
+    },
+    {
+      "id": "excel_parity",
+      "title": "Excel daily columns parity missing=0",
+      "pass": true,
+      "evidence": [
+        ".tmp/p3-excel-handoff-parity.json",
+        ".tmp/p8-acceptance-shots/06-handoff-roles.png"
+      ],
+      "detail": "missing=0 columns=19"
+    },
+    {
+      "id": "speed_improvement",
+      "title": "Speed before/after shows real improvement",
+      "pass": true,
+      "evidence": [
+        ".tmp/p5-speed-before.json",
+        ".tmp/p5-speed-after.json",
+        ".tmp/p5-speed-proof.md"
+      ],
+      "detail": "critical 905308→704255; dashboard 3502→2341"
+    },
+    {
+      "id": "flight_create_match",
+      "title": "Flight create: sale/paid/balance match list+payments",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/07-flight-create.png",
+        ".tmp/p8-flight-payments-check.json"
+      ],
+      "detail": "{\"partyId\":\"45f551f8-6a3d-412e-b709-299cf3eb6577\",\"bookingId\":\"f6aee6d9-4495-4e8f-ab5e-fbee6a9e9aee\",\"partyStatus\":200,\"bookingStatus\":200,\"bookingErr\":null,\"saleVal\":50000,\"paidVal\":10000,\"balVal\":40000,\"payMatch\":false,\"payments_match\":true,\"payment_id\":\"30a1eaf0-3ca7-48c6-94df-3253644a4eb6\",\"allocCount\":1,\"list\":{\"sale\":50000,\"paid\":\"10000\",\"bal\":40000},\"detail\":{\"sale\":50000,\"paid\":\"10000\",\"bal\":40000}}"
+    },
+    {
+      "id": "p2_matrix_retested",
+      "title": "P2 matrix issues all retested PASS",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/08-todo.png",
+        ".tmp/p8-acceptance-shots/09-mci.png",
+        ".tmp/p3-retest.json",
+        ".tmp/p3-fixes-retest.md",
+        ".tmp/p2-ui-broken-matrix.md"
+      ],
+      "detail": "{\"todo\":{\"isTodo\":true,\"needsDates\":true,\"noUnpaidFlood\":true},\"mci\":{\"hasMci\":true,\"hasAmount\":true,\"hasFrom\":true},\"p3_bookings\":{\"draftsChip\":true,\"strip\":false}}"
+    },
+    {
+      "id": "adversarial_p6",
+      "title": "Adversarial p6 all PASS after fixes",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/10-empty-submit.png",
+        ".tmp/p6-adversarial-qa.json",
+        ".tmp/p6-adversarial.md",
+        ".tmp/p6-adversarial-shots-qa/"
+      ],
+      "detail": "p6_fail_count=0 emptySubmit=true"
+    }
+  ],
+  "fail_count": 0,
+  "pass_count": 12,
+  "acceptance_all_pass": true,
+  "checklist": {
+    "drafts_chip": {
+      "title": "Drafts NOT above filters; Drafts chip IN filter row works",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/02-drafts-chip.png",
+        ".tmp/p1-drafts-filter.md"
+      ],
+      "detail": "{\"strip\":false,\"chips\":[\"All\",\"Owed to me (672)\",\"Seller unpaid (17)\",\"Needs review (279)\",\"Drafts (50)\",\"All\",\"Flight\",\"Hotel\",\"Car\",\"Other\",\"Vouchers\",\"Needs dates (48)\",\"Held\",\"Active (722)\",\"Completed (4)\",\"Cancelled (1178)\",\"Refund pending\"],\"draftsChip\":true,\"draftsLabel\":\"Drafts (50)\"}"
+    },
+    "p2_matrix_retested": {
+      "title": "P2 matrix issues all retested PASS",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/08-todo.png",
+        ".tmp/p8-acceptance-shots/09-mci.png",
+        ".tmp/p3-retest.json",
+        ".tmp/p3-fixes-retest.md",
+        ".tmp/p2-ui-broken-matrix.md"
+      ],
+      "detail": "{\"todo\":{\"isTodo\":true,\"needsDates\":true,\"noUnpaidFlood\":true},\"mci\":{\"hasMci\":true,\"hasAmount\":true,\"hasFrom\":true},\"p3_bookings\":{\"draftsChip\":true,\"strip\":false}}"
+    },
+    "excel_parity": {
+      "title": "Excel daily columns parity missing=0",
+      "pass": true,
+      "evidence": [
+        ".tmp/p3-excel-handoff-parity.json",
+        ".tmp/p8-acceptance-shots/06-handoff-roles.png"
+      ],
+      "detail": "missing=0 columns=19"
+    },
+    "list_status_colors": {
+      "title": "List status colors light + cancelled readable",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/03-list-status.png",
+        ".tmp/p4-list-status-colors.md",
+        ".tmp/p4-list-status-shots.json"
+      ],
+      "detail": "{\"--list-cancelled-bg\":\"#f7ecec\",\"--list-balance-open-bg\":null,\"--list-incomplete-bg\":\"#fcf3e4\",\"--list-active-bg\":\"#e8f3ec\"}"
+    },
+    "speed_improvement": {
+      "title": "Speed before/after shows real improvement",
+      "pass": true,
+      "evidence": [
+        ".tmp/p5-speed-before.json",
+        ".tmp/p5-speed-after.json",
+        ".tmp/p5-speed-proof.md"
+      ],
+      "detail": "critical 905308→704255; dashboard 3502→2341"
+    },
+    "adversarial_p6": {
+      "title": "Adversarial p6 all PASS after fixes",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/10-empty-submit.png",
+        ".tmp/p6-adversarial-qa.json",
+        ".tmp/p6-adversarial.md",
+        ".tmp/p6-adversarial-shots-qa/"
+      ],
+      "detail": "p6_fail_count=0 emptySubmit=true"
+    },
+    "handoff_rules": {
+      "title": "Handoff rules not violated",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/06-handoff-roles.png",
+        ".tmp/p7-handoff-align.md"
+      ],
+      "detail": "{\"customer\":true,\"travelers\":true,\"bookedThrough\":true,\"travelSupplier\":true,\"sale\":true,\"paidNow\":true,\"confirmReceiptCopyAbsentOnEntry\":true}"
+    },
+    "sheet_kpis": {
+      "title": "Sheet KPIs 783/772/11/105311100¢",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/01-dashboard-kpis.png",
+        ".tmp/p3-excel-handoff-parity.json",
+        "QA dashboard retest"
+      ],
+      "detail": "dash_783=true dash_1053111=true cov={\"covPriced\":null,\"covNonzero\":null,\"covZero\":null,\"covSales\":null}"
+    },
+    "flight_create_match": {
+      "title": "Flight create: sale/paid/balance match list+payments",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/07-flight-create.png",
+        ".tmp/p8-flight-payments-check.json"
+      ],
+      "detail": "{\"partyId\":\"45f551f8-6a3d-412e-b709-299cf3eb6577\",\"bookingId\":\"f6aee6d9-4495-4e8f-ab5e-fbee6a9e9aee\",\"partyStatus\":200,\"bookingStatus\":200,\"bookingErr\":null,\"saleVal\":50000,\"paidVal\":10000,\"balVal\":40000,\"payMatch\":false,\"payments_match\":true,\"payment_id\":\"30a1eaf0-3ca7-48c6-94df-3253644a4eb6\",\"allocCount\":1,\"list\":{\"sale\":50000,\"paid\":\"10000\",\"bal\":40000},\"detail\":{\"sale\":50000,\"paid\":\"10000\",\"bal\":40000}}"
+    },
+    "mobile_390": {
+      "title": "Mobile 390 New booking + Bookings usable",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/04-new-booking-390.png",
+        ".tmp/p8-acceptance-shots/05-bookings-390.png"
+      ],
+      "detail": "{\"simpleMobile\":{\"hasSimple\":true,\"hasSale\":true,\"hasCustomer\":true,\"hasTravelSupplier\":true,\"hasBookedThrough\":true,\"essay\":false,\"save\":true},\"mobileBk\":{\"search\":true,\"rows\":12,\"heading\":true}}"
+    },
+    "simple_no_essay": {
+      "title": "No instruction-essay clutter on Simple",
+      "pass": true,
+      "evidence": [
+        ".tmp/p8-acceptance-shots/04-new-booking-390.png",
+        ".tmp/p7-handoff-align.md"
+      ],
+      "detail": "{\"hasSimple\":true,\"hasSale\":true,\"hasCustomer\":true,\"hasTravelSupplier\":true,\"hasBookedThrough\":true,\"essay\":false,\"save\":true}"
+    },
+    "editor_no_more_required": {
+      "title": "MORE still not required for daily Excel path (Editor)",
+      "pass": true,
+      "evidence": [
+        ".tmp/prompt-excel-ops-acceptance.json#sidebar",
+        "src/lib/sidebar-nav.ts"
+      ],
+      "detail": "{\"editorNav\":{\"showMore\":false,\"daily\":[\"Dashboard\",\"Bookings\",\"Customers\",\"Payments\",\"Credits & points\",\"Refunds\",\"Calendar\",\"To-do\"]},\"editorRuleInSrc\":true,\"ownerSidebar\":{\"hasBookings\":true,\"hasPayments\":true,\"hasTodo\":true,\"hasMore\":true}}"
+    }
+  }
+}

@@ -1,0 +1,1346 @@
+[
+  {
+    "name": "Dashboard",
+    "path": "/w/dashboard",
+    "desktop": {
+      "file": ".tmp/pD-shots/dashboard-desktop.png",
+      "h1": "Business performance",
+      "errorish": false,
+      "notes": [],
+      "overflow": [
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "Missing dates · persomal sold fhr for Abraham Stefansky book",
+          "extra": 81
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "347-234-5839 sold ua tc",
+          "extra": 28
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "P6 unicode ✈️ مرحبا <script>alert(1)</script>",
+          "extra": 61
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "347-234-5839 sold ua tc",
+          "extra": 28
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "347-234-5839 sold ua tc",
+          "extra": 28
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "347-234-5839 sold ua tc",
+          "extra": 28
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "347-234-5839 sold ua tc",
+          "extra": 28
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "347-234-5839 sold ua tc",
+          "extra": 28
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "347-234-5839 sold ua tc",
+          "extra": 28
+        }
+      ],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, title or detail…",
+          "label": "Search follow-up"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, traveler or trip…",
+          "label": "Search traveling today and upcoming"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/dashboard-390.png",
+      "h1": "Business performance",
+      "errorish": false,
+      "notes": [],
+      "overflow": [
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "Missing dates · persomal sold fhr for Abraham Stefansky book",
+          "extra": 165
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "Missing dates · shraga fee for refund for EQU9D1",
+          "extra": 55
+        }
+      ],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, title or detail…",
+          "label": "Search follow-up"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, traveler or trip…",
+          "label": "Search traveling today and upcoming"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Bookings",
+    "path": "/w/transactions",
+    "desktop": {
+      "file": ".tmp/pD-shots/bookings-desktop.png",
+      "h1": "Bookings",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, PNR, customer or ticket…",
+          "label": "Search bookings"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/bookings-390.png",
+      "h1": "Bookings",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, PNR, customer or ticket…",
+          "label": "Search bookings"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Customers",
+    "path": "/w/people",
+    "desktop": {
+      "file": ".tmp/pD-shots/customers-desktop.png",
+      "h1": "Customers",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search by name, phone or email",
+          "label": "Find name, phone or email"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/customers-390.png",
+      "h1": "Customers",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search by name, phone or email",
+          "label": "Find name, phone or email"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Payments",
+    "path": "/w/payments",
+    "desktop": {
+      "file": ".tmp/pD-shots/payments-desktop.png",
+      "h1": "Payments",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search receipts only — party, reference or method…",
+          "label": "Search receipts only"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/payments-390.png",
+      "h1": "Payments",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search receipts only — party, reference or method…",
+          "label": "Search receipts only"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Money came in",
+    "path": "/w/payments",
+    "desktop": {
+      "file": ".tmp/pD-shots/money-came-in-desktop.png",
+      "h1": "Money came in",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "text",
+          "ph": "",
+          "label": "Amount"
+        },
+        {
+          "type": "text",
+          "ph": "Name or account, e.g. Lonely Cat",
+          "label": "From"
+        },
+        {
+          "type": "text",
+          "ph": "Zelle code or batch",
+          "label": "Reference"
+        },
+        {
+          "type": "date",
+          "ph": "",
+          "label": "Payment date"
+        },
+        {
+          "type": "checkbox",
+          "ph": "",
+          "label": "Allocate to PDV-1005"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/money-came-in-390.png",
+      "h1": "Money came in",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "text",
+          "ph": "",
+          "label": "Amount"
+        },
+        {
+          "type": "text",
+          "ph": "Name or account, e.g. Lonely Cat",
+          "label": "From"
+        },
+        {
+          "type": "text",
+          "ph": "Zelle code or batch",
+          "label": "Reference"
+        },
+        {
+          "type": "date",
+          "ph": "",
+          "label": "Payment date"
+        },
+        {
+          "type": "checkbox",
+          "ph": "",
+          "label": "Allocate to PDV-1005"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Credits",
+    "path": "/w/credits-points",
+    "desktop": {
+      "file": ".tmp/pD-shots/credits-desktop.png",
+      "h1": "Credits & points",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search name, issuer or kind…",
+          "label": "Search credits and assets"
+        },
+        {
+          "type": "search",
+          "ph": "Search kind, reference or booking…",
+          "label": "Search pending transfers and rewards"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/credits-390.png",
+      "h1": "Credits & points",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search name, issuer or kind…",
+          "label": "Search credits and assets"
+        },
+        {
+          "type": "search",
+          "ph": "Search kind, reference or booking…",
+          "label": "Search pending transfers and rewards"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Refunds",
+    "path": "/w/refunds",
+    "desktop": {
+      "file": ".tmp/pD-shots/refunds-desktop.png",
+      "h1": "Refunds & cancellations",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, customer or reason…",
+          "label": "Search refunds"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/refunds-390.png",
+      "h1": "Refunds & cancellations",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, customer or reason…",
+          "label": "Search refunds"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Calendar",
+    "path": "/w/calendar",
+    "desktop": {
+      "file": ".tmp/pD-shots/calendar-desktop.png",
+      "h1": "Travel calendar",
+      "errorish": false,
+      "notes": [],
+      "overflow": [
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-EZE · TALYA GEULA MAULEM",
+          "extra": 13
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-EZE · TALYA GEULA MAULEM",
+          "extra": 13
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-CDG · Israel Brandler, Dan ABITEBOUL, Jonathan Stokar,",
+          "extra": 375
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight needs-attention ",
+          "text": "↗ 2026-12-15 – 2026-12-19 · Traveler missing",
+          "extra": 66
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-CDG · ovadia farhy, LI DING, MAYAN GINO, DANIEL DILARO",
+          "extra": 225
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight needs-attention ",
+          "text": "↗ 2026-12-15 – 2026-12-19 · Traveler missing",
+          "extra": 66
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ LAX-HKG 🔄 · RONALDZHANG LEE, JODIZHEN YEE",
+          "extra": 92
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ PVG-ORD 🔄 · MINGXIAN HUANG",
+          "extra": 15
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-GIG · NOFAR ABUHAY, TIGIST TAKELE",
+          "extra": 51
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-GIG · ELYAN GILADI, MURI EL TAIR REGEV",
+          "extra": 69
+        }
+      ],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, customer or trip…",
+          "label": "Search calendar"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/calendar-390.png",
+      "h1": "Travel calendar",
+      "errorish": false,
+      "notes": [],
+      "overflow": [
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight needs-attention ",
+          "text": "↗ P6 overpay · Traveler missing",
+          "extra": 93
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight needs-attention ",
+          "text": "↗ P6 double · Traveler missing",
+          "extra": 89
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight needs-attention ",
+          "text": "↗ x · Traveler missing",
+          "extra": 51
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight needs-attention ",
+          "text": "↗ P6 overpay · Traveler missing",
+          "extra": 93
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight needs-attention ",
+          "text": "↗ P6 blank sale · Traveler missing",
+          "extra": 101
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight needs-attention ",
+          "text": "↗ P6 overpay · Traveler missing",
+          "extra": 93
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ PVG-SEA 🔄 · ZEHUI JU",
+          "extra": 66
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-EZE · GAL YUFFE",
+          "extra": 57
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ LAX-HKG 🔄 · ZIYU PAN",
+          "extra": 66
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-EZE · TALYA GEULA MAULEM",
+          "extra": 106
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ TLV-EZE · TALYA GEULA MAULEM",
+          "extra": 106
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ BOG-TLV · ROY SCHLESINGER",
+          "extra": 93
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "calendar-bar trip-flight  ",
+          "text": "↗ MCO-HKG 🔄 · ZHUO CHEN",
+          "extra": 84
+        }
+      ],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking #, customer or trip…",
+          "label": "Search calendar"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "To-do",
+    "path": "/w/todo",
+    "desktop": {
+      "file": ".tmp/pD-shots/to-do-desktop.png",
+      "h1": "To-do",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search title, detail or booking…",
+          "label": "Search to-do"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/to-do-390.png",
+      "h1": "To-do",
+      "errorish": false,
+      "notes": [],
+      "overflow": [
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "Missing dates · persomal sold fhr for Abraham Stefansky book",
+          "extra": 127
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "Missing dates · shraga fee for refund for EQU9D1",
+          "extra": 21
+        },
+        {
+          "tag": "STRONG",
+          "cls": "",
+          "text": "Missing dates · seats MOSBACHER, Chaim Meir",
+          "extra": 14
+        }
+      ],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search title, detail or booking…",
+          "label": "Search to-do"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Companies",
+    "path": "/w/companies",
+    "desktop": {
+      "file": ".tmp/pD-shots/companies-desktop.png",
+      "h1": "Companies",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search by name, phone or email",
+          "label": "Find name, phone or email"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/companies-390.png",
+      "h1": "Companies",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search by name, phone or email",
+          "label": "Find name, phone or email"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Suppliers",
+    "path": "/w/suppliers",
+    "desktop": {
+      "file": ".tmp/pD-shots/suppliers-desktop.png",
+      "h1": "Suppliers",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search by name, phone or email",
+          "label": "Find name, phone or email"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/suppliers-390.png",
+      "h1": "Suppliers",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search by name, phone or email",
+          "label": "Find name, phone or email"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Sources",
+    "path": "/w/sources",
+    "desktop": {
+      "file": ".tmp/pD-shots/sources-desktop.png",
+      "h1": "Sources & brokers",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search by name, phone or email",
+          "label": "Find name, phone or email"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/sources-390.png",
+      "h1": "Sources & brokers",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search by name, phone or email",
+          "label": "Find name, phone or email"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Partnerships",
+    "path": "/w/partnerships",
+    "desktop": {
+      "file": ".tmp/pD-shots/partnerships-desktop.png",
+      "h1": "Partnerships",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "text",
+          "ph": "Search organization, person, location, email…",
+          "label": "Search partners and contacts"
+        },
+        {
+          "type": "text",
+          "ph": "Location",
+          "label": "Location filter"
+        },
+        {
+          "type": "date",
+          "ph": "",
+          "label": ""
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/partnerships-390.png",
+      "h1": "Partnerships",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "text",
+          "ph": "Search organization, person, location, email…",
+          "label": "Search partners and contacts"
+        },
+        {
+          "type": "text",
+          "ph": "Location",
+          "label": "Location filter"
+        },
+        {
+          "type": "date",
+          "ph": "",
+          "label": ""
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Trade desk",
+    "path": "/w/trade",
+    "desktop": {
+      "file": ".tmp/pD-shots/trade-desk-desktop.png",
+      "h1": "Trade desk",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search trade name or missing fact…",
+          "label": "Search trades to complete"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/trade-desk-390.png",
+      "h1": "Trade desk",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search trade name or missing fact…",
+          "label": "Search trades to complete"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Expected commissions",
+    "path": "/w/expected-commissions",
+    "desktop": {
+      "file": ".tmp/pD-shots/expected-commissions-desktop.png",
+      "h1": "Expected commissions",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking # or payer…",
+          "label": "Search commissions"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/expected-commissions-390.png",
+      "h1": "Expected commissions",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search booking # or payer…",
+          "label": "Search commissions"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Accounting",
+    "path": "/w/accounting",
+    "desktop": {
+      "file": ".tmp/pD-shots/accounting-desktop.png",
+      "h1": "Accounting & profit",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "month",
+          "ph": "",
+          "label": "Reporting month"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/accounting-390.png",
+      "h1": "Accounting & profit",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "month",
+          "ph": "",
+          "label": "Reporting month"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Users",
+    "path": "/w/users",
+    "desktop": {
+      "file": ".tmp/pD-shots/users-desktop.png",
+      "h1": "Users & permissions",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/users-390.png",
+      "h1": "Users & permissions",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Activity",
+    "path": "/w/activity",
+    "desktop": {
+      "file": ".tmp/pD-shots/activity-desktop.png",
+      "h1": "Activity history",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search summary, actor or source…",
+          "label": "Search activity"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/activity-390.png",
+      "h1": "Activity history",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "search",
+          "ph": "Search summary, actor or source…",
+          "label": "Search activity"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  },
+  {
+    "name": "Settings",
+    "path": "/w/settings",
+    "desktop": {
+      "file": ".tmp/pD-shots/settings-desktop.png",
+      "h1": "Your account & settings",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "password",
+          "ph": "",
+          "label": ""
+        },
+        {
+          "type": "password",
+          "ph": "",
+          "label": ""
+        },
+        {
+          "type": "password",
+          "ph": "",
+          "label": ""
+        },
+        {
+          "type": "password",
+          "ph": "",
+          "label": ""
+        },
+        {
+          "type": "search",
+          "ph": "Search name…",
+          "label": "Search programs catalog"
+        }
+      ],
+      "mainW": 1206,
+      "sideW": 234,
+      "sideTransform": "none",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "mobile": {
+      "file": ".tmp/pD-shots/settings-390.png",
+      "h1": "Your account & settings",
+      "errorish": false,
+      "notes": [],
+      "overflow": [],
+      "searches": [
+        {
+          "type": "text",
+          "ph": "Search customers, bookings, PNRs, tickets…",
+          "label": "Global search"
+        },
+        {
+          "type": "password",
+          "ph": "",
+          "label": ""
+        },
+        {
+          "type": "password",
+          "ph": "",
+          "label": ""
+        },
+        {
+          "type": "password",
+          "ph": "",
+          "label": ""
+        },
+        {
+          "type": "password",
+          "ph": "",
+          "label": ""
+        },
+        {
+          "type": "search",
+          "ph": "Search name…",
+          "label": "Search programs catalog"
+        }
+      ],
+      "mainW": 390,
+      "sideW": 205,
+      "sideTransform": "matrix(1, 0, 0, 1, -205, 0)",
+      "sideOpen": false,
+      "crushed": false
+    },
+    "load": "ok"
+  }
+]

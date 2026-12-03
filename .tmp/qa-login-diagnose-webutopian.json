@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-01T08:18:01.097Z",
+  "health": {
+    "status": 200,
+    "json": {
+      "status": "healthy",
+      "environment": "qa",
+      "application": "reachable",
+      "database": "reachable",
+      "projectRef": "cnpyvmhgbtyleckyirye",
+      "checkedAt": "2026-12-01T08:18:00.989Z"
+    }
+  },
+  "probes": [
+    {
+      "i": 0,
+      "ms": 924,
+      "status": 401,
+      "error": "Invalid email or password",
+      "ok": false
+    },
+    {
+      "i": 1,
+      "ms": 502,
+      "status": 401,
+      "error": "Invalid email or password",
+      "ok": false
+    },
+    {
+      "i": 2,
+      "ms": 441,
+      "status": 401,
+      "error": "Invalid email or password",
+      "ok": false
+    },
+    {
+      "i": 3,
+      "ms": 292,
+      "status": 429,
+      "error": "Too many attempts; try again in 15 minutes",
+      "ok": false
+    },
+    {
+      "i": 4,
+      "ms": 345,
+      "status": 429,
+      "error": "Too many attempts; try again in 15 minutes",
+      "ok": false
+    }
+  ],
+  "pass_count": 0,
+  "fail_count": 5,
+  "user": {
+    "id": "93729552-c555-42b2-8609-0413858b4384",
+    "role": "OWNER",
+    "active": true,
+    "email": "webutopianexperts@gmail.com"
+  },
+  "recovery": {
+    "email": "webutopianexperts@gmail.com",
+    "id": "93729552-c555-42b2-8609-0413858b4384",
+    "role": "OWNER",
+    "active": true,
+    "expires_at": "2026-12-01T08:48:00.672Z",
+    "setup_link": "https://qa.padovatravel.com/?recovery=b048c14d7ebb27823356fe1e8ecc3d2dc8172bcf22d7e11b4b56bb9cf8c7b463"
+  }
+}

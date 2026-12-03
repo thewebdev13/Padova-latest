@@ -1,0 +1,16 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+batch ok rows 322-361 posted=40 already=40
+batch ok rows 362-401 posted=40 already=40
+batch retry rows 402-441 attempt=2 err=fetch failed
+batch ok rows 402-441 posted=40 already=40
+batch ok rows 442-481 posted=37 already=37
+batch ok rows 482-521 posted=38 already=38
+batch ok rows 522-561 posted=40 already=40
+batch ok rows 562-601 posted=38 already=38
+batch ok rows 602-641 posted=40 already=40
+batch ok rows 642-681 posted=40 already=40
+batch ok rows 682-721 posted=34 already=34
+batch ok rows 722-761 posted=36 already=36
+batch ok rows 762-801 posted=39 already=39
+batch retry rows 802-812 attempt=2 err=fetch failed
+batch ok rows 802-812 posted=11 already=11

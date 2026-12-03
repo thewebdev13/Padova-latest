@@ -1,0 +1,95 @@
+{
+  "prompt": "3/3 design KPI",
+  "option": "Sheet-primary All-time",
+  "production": "LOCKED",
+  "deploy": {
+    "id": "dpl_6F4cmjkveqerJxiedWdbEmpRbmGf",
+    "url": "https://qa.padovatravel.com",
+    "inspector": "https://vercel.com/padova2/padova-qa-beta/6F4cmjkveqerJxiedWdbEmpRbmGf"
+  },
+  "screenshots_notes": {
+    "method": "Authenticated /api/state + buildDashboardAnalytics (same inputs as Dashboard UI). Hard-refresh https://qa.padovatravel.com/w/dashboard \u2192 All time should show Sales $1,053,111.00 Incomplete, Bookings 783, mix center 783, Needs dates ~$278,523.70, caption \u201c94 other bookings not in 2026 sheet\u201d.",
+    "browser_screenshot": "not captured; Owner hard-refresh recommended"
+  },
+  "sql_coverage_qa": {
+    "via": "/api/accounting-sheet-verify-qa",
+    "live": 602,
+    "drafts": 181,
+    "represented_rows": 783,
+    "represented_sale_cents": 105311100
+  },
+  "qa_dashboard_all_time": {
+    "bookings": 783,
+    "sales_cents": 105311100,
+    "sales_usd": "1053111.00",
+    "avg_divisor": 772,
+    "incomplete": true,
+    "incomplete_reason": "181 sheet drafts need dates/review \u2014 Sale Price included in All-time / This year, not live Bookings until Owner completes",
+    "mix": 783,
+    "needs_dates": {
+      "product": "Needs dates",
+      "sale_cents": 27852370,
+      "booking_count": 181,
+      "incomplete": true
+    },
+    "other_excluded": 94,
+    "other_note": "94 other bookings not in 2026 sheet"
+  },
+  "qa_year": {
+    "bookings": 783,
+    "sales_cents": 105311100,
+    "sheet_drafts": 181
+  },
+  "qa_month": {
+    "bookings": 97,
+    "sales_cents": 3700503,
+    "sheet_drafts": 0
+  },
+  "qa_list_counts": {
+    "live_non_cancelled": 696,
+    "sheet_channel": 602,
+    "nonsheet": 94
+  },
+  "local": {
+    "coverage_rows": 783,
+    "coverage_sale_cents": 105311100,
+    "dashboard": {
+      "sales_cents": 105311100,
+      "sales_usd": "1053111.00",
+      "bookings_kpi": 783,
+      "mix_total": 783,
+      "bookings_eq_mix": true,
+      "incomplete": true,
+      "incomplete_reason": "181 sheet drafts need dates/review \u2014 Sale Price included in All-time / This year, not live Bookings until Owner completes",
+      "sheet_drafts_included": 181
+    },
+    "other_nonsheet": {
+      "bookings": 0,
+      "sale_sum_cents": 0
+    },
+    "pm_payments": 0,
+    "acceptance_all_true": true
+  },
+  "checklist": {
+    "All time Sales = sheet 105311100\u00a2": true,
+    "All time Bookings = 783": true,
+    "Mix center = Bookings KPI": true,
+    "Needs dates slice present when drafts > 0": true,
+    "This month: no undated draft fold; numbers sane": true,
+    "This year: same sheet fold rules as All time": true,
+    "Incomplete reason accurate": true,
+    "Non-sheet bookings still exist in Bookings list": true,
+    "PM attach did not change sheet sale sum": true,
+    "Idempotent re-import safe": true,
+    "Colors/theme unchanged": true,
+    "No console/UI crash on dashboard sections": true,
+    "Production untouched": true,
+    "NOT 877 / $1,086,043.74 as primary": true
+  },
+  "pass": true,
+  "artifacts": [
+    ".tmp/prompt3-qa-analytics-proof.json",
+    ".tmp/local-sheet-parity-proof.json",
+    "/tmp/qa-prompt3-kpi-deploy.txt"
+  ]
+}

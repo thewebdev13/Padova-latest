@@ -1,0 +1,27 @@
+{
+  "health": {
+    "status": "unhealthy",
+    "application": "reachable",
+    "database": "not_checked"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "status": 401,
+      "wall_ms": 24,
+      "bytes": 28
+    },
+    {
+      "run": 2,
+      "status": 401,
+      "wall_ms": 24,
+      "bytes": 28
+    },
+    {
+      "run": 3,
+      "status": 401,
+      "wall_ms": 11,
+      "bytes": 28
+    }
+  ]
+}

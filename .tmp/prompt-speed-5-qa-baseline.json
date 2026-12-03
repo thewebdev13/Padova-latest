@@ -1,0 +1,18 @@
+{
+  "qa_critical_runs_ms": [
+    3754,
+    3933,
+    3127
+  ],
+  "qa_critical_median_ms": 3754,
+  "qa_critical_bytes": 3353285,
+  "qa_coverage_status": 200,
+  "qa_coverage_ms": 3892,
+  "qa_coverage_note": "not_on_qa_yet",
+  "sheet": {
+    "represented_rows": 783,
+    "represented_sale_cents": 105311100,
+    "draft_count": 181
+  },
+  "booking_count": 1874
+}

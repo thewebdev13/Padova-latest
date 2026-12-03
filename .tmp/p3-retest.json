@@ -1,0 +1,40 @@
+{
+  "todo": {
+    "badge": "To-do66",
+    "activePills": [
+      "Needs dates (48)"
+    ],
+    "card": "To-do48",
+    "noStrip": true
+  },
+  "bookings": {
+    "draftsChip": true,
+    "strip": false
+  },
+  "newBooking": {
+    "expandCta": false,
+    "headerExpand": true,
+    "cancel": true,
+    "saveDraft": false,
+    "sticky": "sticky"
+  },
+  "mci": {
+    "footerSticky": "sticky",
+    "footerCancel": false,
+    "back": true
+  },
+  "calendar": {
+    "legendPointer": "none",
+    "doubleClickCue": true
+  },
+  "dashboard": {
+    "sales": true,
+    "priced": true,
+    "addPayment": true
+  },
+  "addPaymentOpensMci": true,
+  "legacyFollowup": {
+    "path": "/w/todo",
+    "isTodo": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tier": "editor",
+  "tierLabel": "Editor",
+  "daily": [
+    "Dashboard",
+    "Bookings",
+    "People & Families",
+    "Payments",
+    "Credits & points",
+    "Refunds",
+    "Calendar",
+    "To-do"
+  ],
+  "advanced": [],
+  "showMore": false,
+  "moreDefaultOpen": false
+}

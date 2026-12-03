@@ -1,0 +1,17 @@
+{
+  "auth_ms": 2176,
+  "new_booking_shell_ms": 4019,
+  "total_ms": 6195,
+  "state_bundles_seen": [
+    "coverage",
+    "critical",
+    "coverage",
+    "critical"
+  ],
+  "deferred_fetched": false,
+  "live": {
+    "hasSidebar": true,
+    "bodySnippet": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expect",
+    "interactive": true
+  }
+}

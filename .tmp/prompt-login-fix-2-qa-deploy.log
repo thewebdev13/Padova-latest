@@ -1,0 +1,39 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Vercel CLI 65.16.0
+  Inspect         https://vercel.com/padova2/padova-qa-beta/GTYsLSSA1tmfZMpN7viBzytS9fRp
+  Production      https://padova-qa-beta-cp6o9c15l-padova2.vercel.app
+▲ Aliased         https://qa.padovatravel.com
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_GTYsLSSA1tmfZMpN7viBzytS9fRp",
+    "url": "https://padova-qa-beta-cp6o9c15l-padova2.vercel.app",
+    "productionUrl": "https://qa.padovatravel.com",
+    "inspectorUrl": "https://vercel.com/padova2/padova-qa-beta/GTYsLSSA1tmfZMpN7viBzytS9fRp",
+    "readyState": "READY",
+    "target": "production",
+    "environment": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_GTYsLSSA1tmfZMpN7viBzytS9fRp",
+    "buildMachine": {
+      "cores": 2,
+      "memory": 8192,
+      "machine": "basic",
+      "selectionType": "fixed",
+      "selectionSource": "plan-default"
+    },
+    "deploymentProtection": [
+      "vercel_authentication"
+    ]
+  },
+  "message": "Deployment padova-qa-beta-cp6o9c15l-padova2.vercel.app ready. Production URL: https://qa.padovatravel.com",
+  "next": [
+    {
+      "command": "vercel curl https://qa.padovatravel.com",
+      "when": "Verify deployment, including when Deployment Protection is enabled"
+    },
+    {
+      "command": "vercel inspect padova-qa-beta-cp6o9c15l-padova2.vercel.app",
+      "when": "Inspect deployment"
+    }
+  ]
+}

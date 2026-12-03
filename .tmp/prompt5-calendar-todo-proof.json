@@ -1,0 +1,93 @@
+{
+  "generated_at": "2026-11-30T11:12:05.881Z",
+  "calendar": {
+    "root_cause": "Booking-level Flight/Other with travel_start≠travel_end painted a continuous bar across every day between outbound and return.",
+    "three_pnr_once_per_date": [
+      {
+        "code": "ABC123",
+        "dates": [
+          "2026-10-05",
+          "2026-11-20"
+        ],
+        "uniqueDates": [
+          "2026-10-05",
+          "2026-11-20"
+        ],
+        "expectedDates": [
+          "2026-10-05",
+          "2026-11-20"
+        ],
+        "eachDateOnce": true,
+        "duplicates": []
+      },
+      {
+        "code": "XYZ789",
+        "dates": [
+          "2026-10-12"
+        ],
+        "uniqueDates": [
+          "2026-10-12"
+        ],
+        "expectedDates": [
+          "2026-10-12"
+        ],
+        "eachDateOnce": true,
+        "duplicates": []
+      },
+      {
+        "code": "HTL441",
+        "dates": [
+          "2026-10-05",
+          "2026-10-06",
+          "2026-10-07",
+          "2026-10-08"
+        ],
+        "uniqueDates": [
+          "2026-10-05",
+          "2026-10-06",
+          "2026-10-07",
+          "2026-10-08"
+        ],
+        "expectedDates": [
+          "2026-10-05",
+          "2026-10-06",
+          "2026-10-07",
+          "2026-10-08"
+        ],
+        "eachDateOnce": true,
+        "duplicates": []
+      }
+    ],
+    "mid_trip_week_empty_for_ABC123": true,
+    "overflow_plus_n_more": {
+      "bars": 8,
+      "overflow": 2,
+      "expected": 2
+    },
+    "skeleton": "TravelCalendar shows ListSkeleton while loading||monthPaint"
+  },
+  "todo": {
+    "page_size": 12,
+    "total_count": 152,
+    "badge_count": 152,
+    "badge_matches_filtered_all": true,
+    "page1": {
+      "from": 1,
+      "to": 12,
+      "items": 12
+    },
+    "category_refund_count": 40,
+    "no_duplicate_ids_in_filter": true,
+    "uncapped_vs_old100": {
+      "full": 152,
+      "wouldHaveBeenCappedAt": 100
+    }
+  },
+  "local_state_check": {
+    "bookings": 602,
+    "withTravel": 602,
+    "multiDayFlightOrOther": 0,
+    "sampleFixed": []
+  },
+  "ready_for_prompt_6": true
+}

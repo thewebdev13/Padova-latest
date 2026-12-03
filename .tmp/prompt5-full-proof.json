@@ -1,0 +1,81 @@
+{
+  "prompt": "5/5",
+  "target": "https://qa.padovatravel.com/",
+  "production": "LOCKED",
+  "deploy": "dpl_6zM9ytYtiqP3Rvw9PLBLczX9UxzX",
+  "csv_gate": {
+    "primary_path": "docs/client-csv/2026 Accounting - accounting.csv",
+    "pricedRows": 783,
+    "nonzero": 772,
+    "zero": 11,
+    "spreadsheetTotalCents": 105311099,
+    "expect": {
+      "priced": 783,
+      "nonzero": 772,
+      "zero": 11,
+      "spreadsheet": 105311099
+    },
+    "per_row_sum_note": "QA/per-row half-up store is 105311100\u00a2; spreadsheet float-total 105311099\u00a2"
+  },
+  "qa_db_verify": {
+    "rows": 783,
+    "nonzero": 772,
+    "zero": 11,
+    "sale_sum_cents": 105311100,
+    "sale_sum_usd": "1053111.00"
+  },
+  "qa_live_drafts": {
+    "live": {
+      "bookings": 602,
+      "nonzero": 596,
+      "zero": 6,
+      "null_sale": 0,
+      "sale_sum_cents": 77458730,
+      "sale_sum_usd": "774587.30"
+    },
+    "drafts": {
+      "count": 181,
+      "nonzero": 176,
+      "zero": 5,
+      "sale_sum_cents": 27852370,
+      "sale_sum_usd": "278523.70"
+    }
+  },
+  "dashboard_all_time_expected": {
+    "all_time_sales_cents": 105311100,
+    "all_time_sales_usd": "1053111.00",
+    "bookings_kpi": 783,
+    "mix_total": 783,
+    "bookings_eq_mix": true,
+    "incomplete": true,
+    "incomplete_reason": "181 sheet drafts need dates/review \u2014 Sale Price included in All-time / This year, not live Bookings until Owner completes",
+    "sheet_drafts_included": 181,
+    "priced_783": true,
+    "sales_match_sheet": true
+  },
+  "pm_attach_sales_unchanged": {
+    "sale_sum_cents": 105311100,
+    "payments": 0
+  },
+  "idempotent_reimport": {
+    "accounting_alreadyPosted": 473,
+    "accounting_payments": 0,
+    "pm_alreadyAttached": 579,
+    "pm_payments": 0
+  },
+  "ui_audit_description": {
+    "overview": "Default filter All time. Sales KPI shows known Sale Price including sheet drafts ($1,053,111.00 sheet-represented / 105311100\u00a2) with Incomplete pill + reason that 181 drafts need dates/review. Bookings KPI = 783 (602 live + 181 Needs dates). Customer AR unchanged (drafts have no AR). Avg sale Incomplete when drafts folded.",
+    "performance": "Booking mix donut center = Bookings KPI (783); slices include Other + Needs dates. This month = booked_on MTD only (no undated drafts). This year = full calendar Year 2026."
+  },
+  "checklist": {
+    "PRIMARY path used": "PASS",
+    "QA Supabase updated": "PASS",
+    "Sales $1,053,110.99 (or per-row $1,053,111.00)": "PASS",
+    "783 / 772 / 11": "PASS",
+    "No PM double-sale": "PASS",
+    "Bookings card == mix chart (same filter)": "PASS",
+    "Incomplete explained or fixed": "PASS",
+    "https://qa.padovatravel.com/ reflects it": "PASS",
+    "Production untouched": "PASS"
+  }
+}

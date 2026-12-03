@@ -1,0 +1,42 @@
+{
+  "shots": [
+    "all.png",
+    "drafts.png",
+    "draft-sale-row.png"
+  ],
+  "fail": [],
+  "all": {
+    "headers": [
+      "Customer",
+      "Booking",
+      "Sale",
+      "Cost",
+      "Paid",
+      "Balance",
+      "Status"
+    ],
+    "cards": 0,
+    "rows": 12
+  },
+  "drafts": {
+    "table": true,
+    "cards": 0,
+    "headers": [
+      "Customer",
+      "Booking",
+      "Sale",
+      "Cost",
+      "Paid",
+      "Balance",
+      "Status"
+    ],
+    "rowCount": 12,
+    "missingDates": 10,
+    "withSale": 12,
+    "sample": {
+      "status": "Missing dates",
+      "sale": "227332",
+      "text": "mordy mehl mordy mehl $2,273.32 Incomplete — Incomplete Missing dates"
+    }
+  }
+}

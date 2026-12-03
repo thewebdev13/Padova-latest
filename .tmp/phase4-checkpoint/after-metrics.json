@@ -1,0 +1,31 @@
+{
+  "deploy": "dpl_FYsd8L2SuRQ4xWzvAv4y5wVJKy3T",
+  "n_ok": 12,
+  "first_ms": 3871,
+  "warm_ms": [
+    2279,
+    2301,
+    2308,
+    2308,
+    2332,
+    2333,
+    2365,
+    2368,
+    2412,
+    2501,
+    3308
+  ],
+  "warm_min": 2279,
+  "warm_median": 2333,
+  "warm_p95": 3308,
+  "warm_max": 3308,
+  "bytes": 1955546,
+  "bookings": 670,
+  "payments": 58,
+  "abraham": {
+    "code": "QA-1095",
+    "sale": 96050,
+    "cost": null
+  },
+  "baseline_phase3_warm_median": 3400
+}

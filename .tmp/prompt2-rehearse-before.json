@@ -1,0 +1,19 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+{
+  "source": "/Applications/MAMP/htdocs/Padova-app-latest/Padova Programmer Handoff - Code, Accounting, Bank and ScanPay - 2026-11-13/Padova-latest/docs/client-csv/2026 Accounting - accounting.csv",
+  "rows": 811,
+  "posted": 777,
+  "missingDatesPosted": 0,
+  "missingDatesDrafts": 178,
+  "review": {
+    "Sale Price is blank": 24,
+    "Sale Price is not an exact non-negative cent amount": 3,
+    "Customer cell is blank": 7
+  },
+  "payments": 0,
+  "alreadyPosted": 0,
+  "blankCostIncomplete": 6,
+  "explicitZeroCost": 2,
+  "knownCostUnposted": 591,
+  "repairedExisting": 0
+}

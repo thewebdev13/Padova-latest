@@ -1,0 +1,42 @@
+{
+  "list": {
+    "sale": 50000,
+    "paid": "10000",
+    "bal": 40000
+  },
+  "detail": {
+    "sale": 50000,
+    "paid": "10000",
+    "bal": 40000
+  },
+  "detailKeys": [
+    "assetAcquisitions",
+    "sourceBalances",
+    "travelComponents",
+    "fulfillments",
+    "booking",
+    "travelers",
+    "notes",
+    "notesHidden",
+    "activity",
+    "revisions",
+    "charges",
+    "cardFeeSpread",
+    "retainedCardFee",
+    "authorizedPayers",
+    "allocations",
+    "funding",
+    "bookingRelationsEnabled",
+    "bookingRelations",
+    "bookingFamily"
+  ],
+  "allocCount": 1,
+  "linkedPays": [
+    {
+      "id": "30a1eaf0-3ca7-48c6-94df-3253644a4eb6",
+      "amount": "10000",
+      "allocated": "10000",
+      "ref": "p8-20261201081023"
+    }
+  ]
+}

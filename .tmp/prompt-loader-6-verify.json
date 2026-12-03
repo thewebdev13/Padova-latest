@@ -1,0 +1,10 @@
+{
+  "coldLive": true,
+  "fail": {
+    "text": "P PADOVA TRAVEL OPERATIONS DAILY P Padova Travel Private operating workspace Unable to load record This is a workspace load problem, not a wrong password. Retry keeps a valid session cookie. If it keeps failing on QA, hard-refresh https://qa.padovatravel.com and sign in again. Locally, open http://127.0.0.1:3000 (not localhost). Retry Back to sign in",
+    "pleaseWait": false,
+    "hasRetry": true,
+    "after": "P PADOVA TRAVEL OPERATIONS DAILY P Padova Travel Private operating workspace Unable to load record This is a workspace load problem, not a wrong password. Retry keeps a valid session cookie. If it keeps failing on QA, hard-refresh https://qa.padovatravel.com and sign in again. Locally, open http://127.0.0.1:3000 (not localhost). Retry Back to sign in",
+    "stillHasContent": true
+  }
+}

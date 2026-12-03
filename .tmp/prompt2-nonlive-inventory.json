@@ -1,0 +1,1695 @@
+{
+  "generated_at": "2026-11-30T07:29:04.301Z",
+  "coverage": {
+    "pricedRows": 783,
+    "nonzero": 772,
+    "zero": 11,
+    "perRowSumCents": 105311100,
+    "spreadsheetTotalCents": 105311099,
+    "reviewRows": 0,
+    "postableRows": 783,
+    "missingDatesRows": 179,
+    "blankCustomerRows": 3,
+    "saleRoundedRows": 3
+  },
+  "nonLiveCount": 209,
+  "byFate": {
+    "missing_dates_draft": 178,
+    "review": 28,
+    "needs_review_draft": 3
+  },
+  "nonLive": [
+    {
+      "sheetRow": 2,
+      "customer": "personal tlv sof",
+      "salePrice": "127.26",
+      "saleCents": 12726,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 3,
+      "customer": "personal sof tlv",
+      "salePrice": "490.48",
+      "saleCents": 49048,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 4,
+      "customer": "personal hotel bansko",
+      "salePrice": "320.41",
+      "saleCents": 32041,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 5,
+      "customer": "personal hotel bansko",
+      "salePrice": "100",
+      "saleCents": 10000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 9,
+      "customer": "natan Vienna guide",
+      "salePrice": "120",
+      "saleCents": 12000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 11,
+      "customer": "yocheved rose",
+      "salePrice": "235",
+      "saleCents": 23500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 15,
+      "customer": "zitwer",
+      "salePrice": "666.17",
+      "saleCents": 66617,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 16,
+      "customer": "shneur chein",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 18,
+      "customer": "shneur chein",
+      "salePrice": "1,341.07",
+      "saleCents": 134107,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 19,
+      "customer": "voyage",
+      "salePrice": "1,025.00",
+      "saleCents": 102500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 20,
+      "customer": "gershon gurevitch",
+      "salePrice": "2,103.30",
+      "saleCents": 210330,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 21,
+      "customer": "Rafael marizan grandfather",
+      "salePrice": "511.71",
+      "saleCents": 51171,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 22,
+      "customer": "price drop",
+      "salePrice": "100",
+      "saleCents": 10000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 39,
+      "customer": "what's the point",
+      "salePrice": "215",
+      "saleCents": 21500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 40,
+      "customer": "what's the point",
+      "salePrice": "215",
+      "saleCents": 21500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 49,
+      "customer": "pelberg",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 51,
+      "customer": "stefansky",
+      "salePrice": "7471.89",
+      "saleCents": 747189,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 52,
+      "customer": "weinstein yitz",
+      "salePrice": "68",
+      "saleCents": 6800,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 58,
+      "customer": "lieber rentals",
+      "salePrice": "93.75",
+      "saleCents": 9375,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 59,
+      "customer": "Paris site seekers",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 61,
+      "customer": "pelberg hotel",
+      "salePrice": "185",
+      "saleCents": 18500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 62,
+      "customer": "pelberg hotel",
+      "salePrice": "185",
+      "saleCents": 18500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 63,
+      "customer": "pelberg fees",
+      "salePrice": "155",
+      "saleCents": 15500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 67,
+      "customer": "770 tours voucher",
+      "salePrice": "3990.27",
+      "saleCents": 399027,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 71,
+      "customer": "shmuel y weinberg fee",
+      "salePrice": "70",
+      "saleCents": 7000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 74,
+      "customer": "whats the point savitz",
+      "salePrice": "150",
+      "saleCents": 15000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 78,
+      "customer": "aliza fuchs wire fee",
+      "salePrice": "0.00",
+      "saleCents": 0,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 79,
+      "customer": "sommer daughter",
+      "salePrice": "368",
+      "saleCents": 36800,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 111,
+      "customer": "tovi weinberg seats",
+      "salePrice": "90",
+      "saleCents": 9000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 112,
+      "customer": "shmuel y weinberg hotel",
+      "salePrice": "1599",
+      "saleCents": 159900,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 121,
+      "customer": "pelberg hotel",
+      "salePrice": "338",
+      "saleCents": 33800,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 122,
+      "customer": "pelberg fees",
+      "salePrice": "75",
+      "saleCents": 7500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 125,
+      "customer": "Kurtz mother",
+      "salePrice": "1249.68",
+      "saleCents": 124968,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 126,
+      "customer": "BLEV Echad",
+      "salePrice": "345",
+      "saleCents": 34500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 127,
+      "customer": "BLEV Echad",
+      "salePrice": "345",
+      "saleCents": 34500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 135,
+      "customer": "arye berman",
+      "salePrice": "2563",
+      "saleCents": 256300,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 139,
+      "customer": "moshe aron zitwer lyvp",
+      "salePrice": "60.00",
+      "saleCents": 6000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 142,
+      "customer": "Rabbi sommers GDS",
+      "salePrice": "1070",
+      "saleCents": 107000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 144,
+      "customer": "rabbi sommer",
+      "salePrice": "677.04",
+      "saleCents": 67704,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 156,
+      "customer": "shimmy change",
+      "salePrice": "225",
+      "saleCents": 22500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 157,
+      "customer": "Prager ta",
+      "salePrice": "424.97",
+      "saleCents": 42497,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 158,
+      "customer": "march",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 159,
+      "customer": "lonley cat",
+      "salePrice": "894.65",
+      "saleCents": 89465,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 160,
+      "customer": "zevi davis",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 166,
+      "customer": "lonley cat",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 173,
+      "customer": "rabbi sommer",
+      "salePrice": "590",
+      "saleCents": 59000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 176,
+      "customer": "shraga amit change",
+      "salePrice": "248",
+      "saleCents": 24800,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 178,
+      "customer": "sholom family friends",
+      "salePrice": "1635",
+      "saleCents": 163500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 180,
+      "customer": "Aliza fuchs",
+      "salePrice": "425",
+      "saleCents": 42500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 183,
+      "customer": "kopp hotel",
+      "salePrice": "455.62",
+      "saleCents": 45562,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 192,
+      "customer": "personal rental usa",
+      "salePrice": "1100",
+      "saleCents": 110000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 194,
+      "customer": "Ralph marizan GDS",
+      "salePrice": "1698.5",
+      "saleCents": 169850,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 196,
+      "customer": "leiby GOH",
+      "salePrice": "95",
+      "saleCents": 9500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 209,
+      "customer": "shalom Ehrlichster",
+      "salePrice": "3394",
+      "saleCents": 339400,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 210,
+      "customer": "moshe kesserman",
+      "salePrice": "2549.5",
+      "saleCents": 254950,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 211,
+      "customer": "Goldstein",
+      "salePrice": "2046",
+      "saleCents": 204600,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 212,
+      "customer": "goldstein",
+      "salePrice": "2046",
+      "saleCents": 204600,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 213,
+      "customer": "matis goldsmith hilton",
+      "salePrice": "90",
+      "saleCents": 9000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 214,
+      "customer": "shmuel stefansky",
+      "salePrice": "3505",
+      "saleCents": 350500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 215,
+      "customer": "miller MIL",
+      "salePrice": "1,466.92",
+      "saleCents": 146692,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 226,
+      "customer": "sholom padawer",
+      "salePrice": "20",
+      "saleCents": 2000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 228,
+      "customer": "personal ewrtlv",
+      "salePrice": "2,273.64",
+      "saleCents": 227364,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 229,
+      "customer": "sholom (part of family",
+      "salePrice": "856.5",
+      "saleCents": 85650,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 230,
+      "customer": "perlowitz",
+      "salePrice": "4609",
+      "saleCents": 460900,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 237,
+      "customer": "yitz Weinstein seats",
+      "salePrice": "90.00",
+      "saleCents": 9000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 241,
+      "customer": "goldstein robert seats plus protect",
+      "salePrice": "3154.5",
+      "saleCents": 315450,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 242,
+      "customer": "goldstein robert",
+      "salePrice": "2284",
+      "saleCents": 228400,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 243,
+      "customer": "stefansky menachem",
+      "salePrice": "936.5",
+      "saleCents": 93650,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 244,
+      "customer": "stefansky menachem seat",
+      "salePrice": "120",
+      "saleCents": 12000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 245,
+      "customer": "stefansky family",
+      "salePrice": "11094",
+      "saleCents": 1109400,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 246,
+      "customer": "shmuel stefansky seats",
+      "salePrice": "360",
+      "saleCents": 36000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 247,
+      "customer": "shmuel stefansky sara",
+      "salePrice": "1050",
+      "saleCents": 105000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 250,
+      "customer": "kesserman bags",
+      "salePrice": "240",
+      "saleCents": 24000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 251,
+      "customer": "shraga amit",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 257,
+      "customer": "Ralph marizan",
+      "salePrice": "2569.5",
+      "saleCents": 256950,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 258,
+      "customer": "Ralph marizan seats",
+      "salePrice": "390",
+      "saleCents": 39000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 259,
+      "customer": "Ralph marizanbags",
+      "salePrice": "320",
+      "saleCents": 32000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 262,
+      "customer": "etc",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 263,
+      "customer": "etc cancelation fee",
+      "salePrice": "25",
+      "saleCents": 2500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 273,
+      "customer": "stefansky leshinsky",
+      "salePrice": "2179",
+      "saleCents": 217900,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 277,
+      "customer": "personal vouchers BWUZ2Q BEZDAK BPNO2Q AUY7CR BC4WNY CI4DNY",
+      "salePrice": "5881.55",
+      "saleCents": 588155,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 278,
+      "customer": "schwechter",
+      "salePrice": "3950.1",
+      "saleCents": 395010,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 279,
+      "customer": "sruly commision",
+      "salePrice": "288.8",
+      "saleCents": 28880,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 280,
+      "customer": "sruly commision",
+      "salePrice": "275.95",
+      "saleCents": 27595,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 286,
+      "customer": "zeitlen amex bp",
+      "salePrice": "164.83",
+      "saleCents": 16483,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 288,
+      "customer": "robert goldstein",
+      "salePrice": "0",
+      "saleCents": 0,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 295,
+      "customer": "sruly commision",
+      "salePrice": "652.94",
+      "saleCents": 65294,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 296,
+      "customer": "stefansky loss CSR if sell for 1.55 was 392,547 will sell for 6084.48",
+      "salePrice": "6084.48",
+      "saleCents": 608448,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 297,
+      "customer": "(blank)",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Customer cell is blank"
+    },
+    {
+      "sheetRow": 298,
+      "customer": "MAY",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 304,
+      "customer": "moshe nigri lap infant",
+      "salePrice": "159.2",
+      "saleCents": 15920,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 309,
+      "customer": "LEWKOWITZ/JERRY J",
+      "salePrice": "2039",
+      "saleCents": 203900,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 310,
+      "customer": "LEWKOWITZ/JERRY J",
+      "salePrice": "2089",
+      "saleCents": 208900,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 311,
+      "customer": "seats LEWKOWITZ/JERRY J",
+      "salePrice": "600",
+      "saleCents": 60000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 312,
+      "customer": "770 voucher",
+      "salePrice": "$1,342.50",
+      "saleCents": 134250,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 323,
+      "customer": "lonley cat",
+      "salePrice": "1,612.24",
+      "saleCents": 161224,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 324,
+      "customer": "lonley cat",
+      "salePrice": "1,597.67",
+      "saleCents": 159767,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 325,
+      "customer": "lonley cat",
+      "salePrice": "581.73",
+      "saleCents": 58173,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 326,
+      "customer": "lonley cat",
+      "salePrice": "839.65",
+      "saleCents": 83965,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 327,
+      "customer": "lonley cat",
+      "salePrice": "1,817.50",
+      "saleCents": 181750,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 328,
+      "customer": "shraga",
+      "salePrice": "396.63",
+      "saleCents": 39663,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 329,
+      "customer": "shraga amit",
+      "salePrice": "1,758.83",
+      "saleCents": 175883,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 346,
+      "customer": "stefansky change",
+      "salePrice": "440.00",
+      "saleCents": 44000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 348,
+      "customer": "zevi davis change",
+      "salePrice": "381.4",
+      "saleCents": 38140,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 357,
+      "customer": "robert Goldstein",
+      "salePrice": "2695",
+      "saleCents": 269500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 358,
+      "customer": "robert Goldstein",
+      "salePrice": "583",
+      "saleCents": 58300,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 365,
+      "customer": "kesserman stefansky pay",
+      "salePrice": "6051.63",
+      "saleCents": 605163,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 366,
+      "customer": "baddouch",
+      "salePrice": "649.38",
+      "saleCents": 64938,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 373,
+      "customer": "Jin Loong +1 (213) 278-7561",
+      "salePrice": "5503",
+      "saleCents": 550300,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 374,
+      "customer": "stefansky change",
+      "salePrice": "90",
+      "saleCents": 9000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 383,
+      "customer": "shraga change fee",
+      "salePrice": "35",
+      "saleCents": 3500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 410,
+      "customer": "robert Goldstein",
+      "salePrice": "12086",
+      "saleCents": 1208600,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 411,
+      "customer": "robert Goldstein",
+      "salePrice": "3322.5",
+      "saleCents": 332250,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 412,
+      "customer": "robert Goldstein",
+      "salePrice": "2158.9",
+      "saleCents": 215890,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 413,
+      "customer": "robert Goldstein fee",
+      "salePrice": "300",
+      "saleCents": 30000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 414,
+      "customer": "robert Goldstein change2 one ways",
+      "salePrice": "449.09",
+      "saleCents": 44909,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 415,
+      "customer": "leiby UNGURISCHER",
+      "salePrice": "5341.6",
+      "saleCents": 534160,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 418,
+      "customer": "prager ta",
+      "salePrice": "150.00",
+      "saleCents": 15000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 431,
+      "customer": "(blank)",
+      "salePrice": "0.00",
+      "saleCents": 0,
+      "fate": "needs_review_draft",
+      "reason": "Customer cell is blank — Needs Review draft"
+    },
+    {
+      "sheetRow": 439,
+      "customer": "chaim reznitzky",
+      "salePrice": "4340",
+      "saleCents": 434000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 440,
+      "customer": "chani friedman",
+      "salePrice": "2820",
+      "saleCents": 282000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 441,
+      "customer": "ralph marizan change",
+      "salePrice": "2838",
+      "saleCents": 283800,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 442,
+      "customer": "what's the point",
+      "salePrice": "200",
+      "saleCents": 20000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 443,
+      "customer": "shraga amit",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 444,
+      "customer": "shraga amit",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 449,
+      "customer": "yisroel kugler",
+      "salePrice": "385",
+      "saleCents": 38500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 467,
+      "customer": "zak klien",
+      "salePrice": "3076.84",
+      "saleCents": 307684,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 468,
+      "customer": "zak klien",
+      "salePrice": "2449",
+      "saleCents": 244900,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 469,
+      "customer": "marty comms zak klien",
+      "salePrice": "502.06",
+      "saleCents": 50206,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 471,
+      "customer": "lonley cat",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 484,
+      "customer": "lipshitz MERMELSTEIN",
+      "salePrice": "936",
+      "saleCents": 93600,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 485,
+      "customer": "lipshitz MERMELSTEIN check trip",
+      "salePrice": "332.22",
+      "saleCents": 33222,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 486,
+      "customer": "lipshitz MERMELSTEIN check trip",
+      "salePrice": "118.43",
+      "saleCents": 11843,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 487,
+      "customer": "lipshitz MERMELSTEIN check trip",
+      "salePrice": "300.46",
+      "saleCents": 30046,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 488,
+      "customer": "Lipschitz itenerary",
+      "salePrice": "1200",
+      "saleCents": 120000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 489,
+      "customer": "sruly schef",
+      "salePrice": "0",
+      "saleCents": 0,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 491,
+      "customer": "chaim resnitzky",
+      "salePrice": "390",
+      "saleCents": 39000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 493,
+      "customer": "Mindy hotel",
+      "salePrice": "175",
+      "saleCents": 17500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 499,
+      "customer": "stefansky shmuel menachem",
+      "salePrice": "1319.5",
+      "saleCents": 131950,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 500,
+      "customer": "gluck",
+      "salePrice": "3360",
+      "saleCents": 336000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 501,
+      "customer": "robert goldstein",
+      "salePrice": "3042",
+      "saleCents": 304200,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 502,
+      "customer": "Aliza bruan",
+      "salePrice": "310.15",
+      "saleCents": 31015,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 503,
+      "customer": "Aliza bruan",
+      "salePrice": "298.5",
+      "saleCents": 29850,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 507,
+      "customer": "levi parnes",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 510,
+      "customer": "tommy yang fhr *2",
+      "salePrice": "531.1",
+      "saleCents": 53110,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 511,
+      "customer": "Incident jun 21",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 512,
+      "customer": "lonley cat overpayment",
+      "salePrice": "2990.51",
+      "saleCents": 299051,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 552,
+      "customer": "zevi davis change fee",
+      "salePrice": "204",
+      "saleCents": 20400,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 557,
+      "customer": "Yitzchak Galimidi",
+      "salePrice": "100",
+      "saleCents": 10000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 590,
+      "customer": "zitwer voucher",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 591,
+      "customer": "zitwer voucher",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 610,
+      "customer": "kesserman bag",
+      "salePrice": "130",
+      "saleCents": 13000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 612,
+      "customer": "lost cc charge",
+      "salePrice": "0",
+      "saleCents": 0,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 629,
+      "customer": "stefansky bag HEEOMN",
+      "salePrice": "195",
+      "saleCents": 19500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 637,
+      "customer": "shraga amit change",
+      "salePrice": "30",
+      "saleCents": 3000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 638,
+      "customer": "shraga cancel",
+      "salePrice": "25",
+      "saleCents": 2500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 642,
+      "customer": "robert goldstein",
+      "salePrice": "4517.85",
+      "saleCents": 451785,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 643,
+      "customer": "robert goldstein 4x booking charge",
+      "salePrice": "8585.43",
+      "saleCents": 858543,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 651,
+      "customer": "Robert goldstein freind",
+      "salePrice": "1545",
+      "saleCents": 154500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 652,
+      "customer": "Robert goldstein freind",
+      "salePrice": "1855",
+      "saleCents": 185500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 653,
+      "customer": "Robert goldstein freind booking fee",
+      "salePrice": "100",
+      "saleCents": 10000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 688,
+      "customer": "stefansky gds",
+      "salePrice": "$4,137.13",
+      "saleCents": 413713,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 689,
+      "customer": "stefansky grand parents gds",
+      "salePrice": "$3,694.00",
+      "saleCents": 369400,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 694,
+      "customer": "Chaim stefansky",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 696,
+      "customer": "(blank)",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Customer cell is blank"
+    },
+    {
+      "sheetRow": 700,
+      "customer": "vouch",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 707,
+      "customer": "Shraga",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 711,
+      "customer": "Joe s",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 713,
+      "customer": "Chaim Yonafsky",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 717,
+      "customer": "ABRAHAM GREENBERGER",
+      "salePrice": "2995",
+      "saleCents": 299500,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 718,
+      "customer": "ABRAHAM GREENBERGER",
+      "salePrice": "1267",
+      "saleCents": 126700,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 720,
+      "customer": "Dovi pinter",
+      "salePrice": "1605.2",
+      "saleCents": 160520,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 721,
+      "customer": "Dovi pinter booking fee",
+      "salePrice": "300",
+      "saleCents": 30000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 722,
+      "customer": "avromi greenberger PRO PAINTERS LKWD LLC",
+      "salePrice": "$5,873.63",
+      "saleCents": 587363,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 723,
+      "customer": "mermelstein Hilton FNC x2",
+      "salePrice": "1160",
+      "saleCents": 116000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 724,
+      "customer": "(blank)",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Customer cell is blank"
+    },
+    {
+      "sheetRow": 728,
+      "customer": "(blank)",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Customer cell is blank"
+    },
+    {
+      "sheetRow": 731,
+      "customer": "sruly commision",
+      "salePrice": "1099.55",
+      "saleCents": 109955,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 733,
+      "customer": "Zevi Davis Poi Ts",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 735,
+      "customer": "Lonley",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 748,
+      "customer": "zitwer voucher",
+      "salePrice": "1,351.94",
+      "saleCents": 135194,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 755,
+      "customer": "sommer with charge included",
+      "salePrice": "1353.36",
+      "saleCents": 135336,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 756,
+      "customer": "sommer change1",
+      "salePrice": "100",
+      "saleCents": 10000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 757,
+      "customer": "sommer change2",
+      "salePrice": "50",
+      "saleCents": 5000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 758,
+      "customer": "mommy thav",
+      "salePrice": "1129.08",
+      "saleCents": 112908,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 759,
+      "customer": "Rita lipshitz trip fee",
+      "salePrice": "950",
+      "saleCents": 95000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 760,
+      "customer": "personal tlv jfk mommy padawer bought for us",
+      "salePrice": "3198.36",
+      "saleCents": 319836,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 769,
+      "customer": "meir sommer",
+      "salePrice": "$1,353.36",
+      "saleCents": 135336,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 776,
+      "customer": "moshe kesserman gds with booking fee",
+      "salePrice": "$2,686.68",
+      "saleCents": 268668,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 784,
+      "customer": "770 Tours +972 74-709-4770",
+      "salePrice": "4,730.91",
+      "saleCents": 473091,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 785,
+      "customer": "770 Tours +972 74-709-4770",
+      "salePrice": "3,089.93",
+      "saleCents": 308993,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 792,
+      "customer": "zevi kroizhar Points +1 (929) 993-5863",
+      "salePrice": "4,738.67",
+      "saleCents": 473867,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 793,
+      "customer": "zevi kroizhar Points +1 (929) 993-5863",
+      "salePrice": "1,275.18",
+      "saleCents": 127518,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 794,
+      "customer": "gross yitzy",
+      "salePrice": "4621.75",
+      "saleCents": 462175,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 796,
+      "customer": "sold to +1 (954) 617-8113",
+      "salePrice": "1,987.41",
+      "saleCents": 198741,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 797,
+      "customer": "chaim mosbacher",
+      "salePrice": "",
+      "saleCents": null,
+      "fate": "review",
+      "reason": "Sale Price is blank"
+    },
+    {
+      "sheetRow": 798,
+      "customer": "MARIZAN, Dovid",
+      "salePrice": "1058.86",
+      "saleCents": 105886,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 799,
+      "customer": "MOSBACHER, Chaim Meir",
+      "salePrice": "758.36",
+      "saleCents": 75836,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 800,
+      "customer": "seats MOSBACHER, Chaim Meir",
+      "salePrice": "120",
+      "saleCents": 12000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 801,
+      "customer": "schechter",
+      "salePrice": "1419.36",
+      "saleCents": 141936,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 802,
+      "customer": "gluck add infant ITBPRM",
+      "salePrice": "81",
+      "saleCents": 8100,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 803,
+      "customer": "shraga fee for refund for EQU9D1",
+      "salePrice": "20",
+      "saleCents": 2000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 804,
+      "customer": "347-234-5839 sold ua tc",
+      "salePrice": "$1,137.60",
+      "saleCents": 113760,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 805,
+      "customer": "(blank)",
+      "salePrice": "$2,830.24",
+      "saleCents": 283024,
+      "fate": "needs_review_draft",
+      "reason": "Customer cell is blank — Needs Review draft"
+    },
+    {
+      "sheetRow": 806,
+      "customer": "Abraham Stefansky",
+      "salePrice": "1,721.00",
+      "saleCents": 172100,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 807,
+      "customer": "persomal sold fhr for Abraham Stefansky bookings",
+      "salePrice": "400",
+      "saleCents": 40000,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 810,
+      "customer": "(blank)",
+      "salePrice": "$2,830.24",
+      "saleCents": 283024,
+      "fate": "needs_review_draft",
+      "reason": "Customer cell is blank — Needs Review draft"
+    },
+    {
+      "sheetRow": 811,
+      "customer": "mordy mehl",
+      "salePrice": "3374.6",
+      "saleCents": 337460,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    },
+    {
+      "sheetRow": 812,
+      "customer": "mordy mehl",
+      "salePrice": "2273.32",
+      "saleCents": 227332,
+      "fate": "missing_dates_draft",
+      "reason": "Missing booked-on and/or travel date"
+    }
+  ]
+}

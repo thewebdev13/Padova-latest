@@ -1,0 +1,12 @@
+{
+  "dialogs": 0,
+  "escaped": true,
+  "sample": "P6 unicode ✈️ مرحبا &lt;script&gt;alert(1)&lt;/script&gt;",
+  "detail": {
+    "visibleLt": true,
+    "visibleRaw": false,
+    "htmlHasRawTag": false,
+    "htmlHasEscaped": true,
+    "snippet": "P6 unicode ✈️ مرحبا &lt;script&gt;alert(1)&lt;/script&gt;"
+  }
+}

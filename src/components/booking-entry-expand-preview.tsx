@@ -1048,8 +1048,8 @@ export default function BookingEntryExpandPreview({
                 if (!String(v.sheet_tc_voucher || '').trim()) change('sheet_tc_voucher', '');
               }}
               footerSlot={
-                <>
-                  <label className="booking-pay-field" style={{ display: 'block', marginTop: 12 }}>
+                <div className="booking-vouchers-evidence">
+                  <label className="booking-pay-field">
                     TC voucher paid (evidence)
                     <input
                       aria-label="TC voucher paid (Expand vouchers)"
@@ -1059,14 +1059,14 @@ export default function BookingEntryExpandPreview({
                       onChange={(e) => change('sheet_tc_voucher', e.target.value)}
                     />
                   </label>
-                  <p className="muted booking-expand-empty" style={{ marginTop: 10 }}>
+                  <p className="muted booking-expand-empty" style={{ marginTop: 8, marginBottom: 0 }}>
                     Acquire / spend inventory on{' '}
                     <a className="linkish" href={creditsPointsPath()}>
                       Credits & points
                     </a>
                     . Face and cost-to-me stay on this booking when you Save.
                   </p>
-                </>
+                </div>
               }
             />
           ) : null}

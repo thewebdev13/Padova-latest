@@ -1,0 +1,1876 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "startedAt": "2026-12-01T06:57:49.366Z",
+  "screens": [
+    {
+      "id": "Dashboard",
+      "path": "/w/dashboard",
+      "desktop": {
+        "routeId": "Dashboard",
+        "path": "/w/dashboard",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Dashboard Search Ls DASHBOARD Business performance Tuesday, December 1 Travel calendar New booking ",
+        "headings": [
+          "Business performance",
+          "Overview",
+          "Performance",
+          "Operations",
+          "To-do12New taskFull To-do",
+          "To-do",
+          "Recent transactionsView all",
+          "Recent transactions",
+          "Needs attentionView all",
+          "Needs attention",
+          "Travel6Calendar",
+          "Travel"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "followup-search",
+            "aria": "Search follow-up",
+            "placeholder": "Search booking #, title or detail…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "dashboard-travel-search",
+            "aria": "Search traveling today and upcoming",
+            "placeholder": "Search booking #, traveler or trip…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "All time",
+          "Today",
+          "This week",
+          "This month",
+          "This year",
+          "Custom",
+          "New task",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Needs attention 0",
+          "Customer owes 596",
+          "Owed to sellers 0",
+          "Commission in 0",
+          "Commission out 0",
+          "Refunds 0",
+          "Pending credits 0",
+          "Final cost pending 6"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Dashboard",
+        "path": "/w/dashboard",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls DASHBOARD Business performance Tuesday, December 1 Travel calendar New booking All time Today This week Th",
+        "headings": [
+          "Business performance",
+          "Overview",
+          "Performance",
+          "Operations",
+          "To-do12New taskFull To-do",
+          "To-do",
+          "Recent transactionsView all",
+          "Recent transactions",
+          "Needs attentionView all",
+          "Needs attention",
+          "Travel6Calendar",
+          "Travel"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "followup-search",
+            "aria": "Search follow-up",
+            "placeholder": "Search booking #, title or detail…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "dashboard-travel-search",
+            "aria": "Search traveling today and upcoming",
+            "placeholder": "Search booking #, traveler or trip…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "All time",
+          "Today",
+          "This week",
+          "This month",
+          "This year",
+          "Custom",
+          "New task",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Needs attention 0",
+          "Customer owes 596",
+          "Owed to sellers 0",
+          "Commission in 0",
+          "Commission out 0",
+          "Refunds 0",
+          "Pending credits 0",
+          "Final cost pending 6"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    },
+    {
+      "id": "Bookings",
+      "path": "/w/bookings",
+      "desktop": null,
+      "mobile390": null,
+      "search": null,
+      "extras": {},
+      "error": "Waiting failed: 90000ms exceeded"
+    },
+    {
+      "id": "New booking Simple",
+      "path": "/w/new-booking",
+      "desktop": {
+        "routeId": "New booking Simple",
+        "path": "/w/new-booking",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace New booking Search Ls New booking Simple Expand Type Flight Hotel Car Other Customer * ▾ Travelers ",
+        "headings": [
+          "New booking"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "New booking Simple",
+        "path": "/w/new-booking",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls New booking Simple Expand Type Flight Hotel Car Other Customer * ▾ Travelers (Pax) Route ⇄ Sale price $ Co",
+        "headings": [
+          "New booking"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {
+        "expandClicked": true,
+        "expand": {
+          "routeId": "New booking Expand",
+          "path": "/w/new-booking",
+          "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace New booking Search Ls Back New booking Flight Simple Expanded SALE — PAID — COST — PROFIT — BALANCE",
+          "headings": [
+            "New booking"
+          ],
+          "searchInputs": [
+            {
+              "id": null,
+              "aria": "Global search",
+              "placeholder": "Search customers, bookings, PNRs, tickets…",
+              "disabled": false,
+              "value": ""
+            }
+          ],
+          "disabledBtns": [],
+          "deadish": [],
+          "essays": [],
+          "sticky": [],
+          "loading": false,
+          "emptyish": false,
+          "filters": [
+            "Payments",
+            "Costs",
+            "Travelers",
+            "Vouchers and credits",
+            "Extras",
+            "Referrer",
+            "Documents and history"
+          ],
+          "overflowX": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "clipped": [],
+          "draftsStrip": false,
+          "draftsChip": false,
+          "moneyCameIn": true,
+          "listPager": false,
+          "hasSidebar": true
+        },
+        "mobileSticky": [],
+        "mobileClipped": []
+      }
+    },
+    {
+      "id": "Customers",
+      "path": "/w/people",
+      "desktop": {
+        "routeId": "Customers",
+        "path": "/w/people",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Customers Search Ls PADOVA WORKSPACE Customers Each customer’s bookings, what they owe, payments, a",
+        "headings": [
+          "Customers"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "directory-search",
+            "aria": "Find name, phone or email",
+            "placeholder": "Search by name, phone or email",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [
+          "Previous"
+        ],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Previous",
+          "1",
+          "2",
+          "3",
+          "4",
+          "96",
+          "Next"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Customers",
+        "path": "/w/people",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Customers Each customer’s bookings, what they owe, payments, and invoice or statement on ",
+        "headings": [
+          "Customers"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "directory-search",
+            "aria": "Find name, phone or email",
+            "placeholder": "Search by name, phone or email",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [
+          "Previous"
+        ],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Previous",
+          "1",
+          "2",
+          "3",
+          "4",
+          "96",
+          "Next"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "search": {
+        "ran": true,
+        "query": "zzznomatch999",
+        "after": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel"
+      },
+      "extras": {}
+    },
+    {
+      "id": "Payments",
+      "path": "/w/payments",
+      "desktop": {
+        "routeId": "Payments",
+        "path": "/w/payments",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Payments Search Ls PADOVA WORKSPACE Payments Customer money → Money came in. Allocate only when lef",
+        "headings": [
+          "Payments",
+          "Receipts, payments and allocations0",
+          "Receipts, payments and allocations"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "payments-search",
+            "aria": "Search payments",
+            "placeholder": "Search party, reference or method…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Payments",
+        "path": "/w/payments",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Payments Customer money → Money came in. Allocate only when left > 0. Sheet Paid columns ",
+        "headings": [
+          "Payments",
+          "Receipts, payments and allocations0",
+          "Receipts, payments and allocations"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "payments-search",
+            "aria": "Search payments",
+            "placeholder": "Search party, reference or method…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {
+        "moneyCameInBtn": true,
+        "mciDesktop": {
+          "routeId": "Money came in",
+          "path": "/w/payments#mode=money-came-in",
+          "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Payments Search Ls Money came in Back to receipts Amount $ From ▾ Search the directory. Do not inve",
+          "headings": [
+            "Money came in"
+          ],
+          "searchInputs": [
+            {
+              "id": null,
+              "aria": "Global search",
+              "placeholder": "Search customers, bookings, PNRs, tickets…",
+              "disabled": false,
+              "value": ""
+            }
+          ],
+          "disabledBtns": [
+            "Previous"
+          ],
+          "deadish": [],
+          "essays": [],
+          "sticky": [],
+          "loading": false,
+          "emptyish": false,
+          "filters": [
+            "Previous",
+            "1",
+            "2",
+            "3",
+            "4",
+            "50",
+            "Next"
+          ],
+          "overflowX": false,
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "clipped": [],
+          "draftsStrip": false,
+          "draftsChip": false,
+          "moneyCameIn": true,
+          "listPager": true,
+          "hasSidebar": true
+        },
+        "mciMobile390": {
+          "routeId": "Money came in",
+          "path": "/w/payments#mode=money-came-in",
+          "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 48 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls Money came in Back to receipts Amount $ From ▾ Search the directory. Do not invent a payer. Method Card Ze",
+          "headings": [
+            "Money came in"
+          ],
+          "searchInputs": [
+            {
+              "id": null,
+              "aria": "Global search",
+              "placeholder": "Search customers, bookings, PNRs, tickets…",
+              "disabled": false,
+              "value": ""
+            }
+          ],
+          "disabledBtns": [
+            "Previous"
+          ],
+          "deadish": [],
+          "essays": [],
+          "sticky": [],
+          "loading": false,
+          "emptyish": false,
+          "filters": [
+            "Previous",
+            "1",
+            "2",
+            "3",
+            "4",
+            "50",
+            "Next"
+          ],
+          "overflowX": false,
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "clipped": [],
+          "draftsStrip": false,
+          "draftsChip": false,
+          "moneyCameIn": true,
+          "listPager": true,
+          "hasSidebar": true
+        }
+      }
+    },
+    {
+      "id": "Credits & points",
+      "path": "/w/credits",
+      "desktop": null,
+      "mobile390": null,
+      "search": null,
+      "extras": {},
+      "error": "Waiting failed: 90000ms exceeded"
+    },
+    {
+      "id": "Refunds",
+      "path": "/w/refunds",
+      "desktop": {
+        "routeId": "Refunds",
+        "path": "/w/refunds",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Refunds Search Ls PADOVA WORKSPACE Refunds & cancellations Track each funding component and what ",
+        "headings": [
+          "Refunds & cancellations",
+          "Refund follow-ups0",
+          "Refund follow-ups"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "refunds-search",
+            "aria": "Search refunds",
+            "placeholder": "Search booking #, customer or reason…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Refunds",
+        "path": "/w/refunds",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Refunds & cancellations Track each funding component and what came back. Never invent a",
+        "headings": [
+          "Refunds & cancellations",
+          "Refund follow-ups0",
+          "Refund follow-ups"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "refunds-search",
+            "aria": "Search refunds",
+            "placeholder": "Search booking #, customer or reason…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    },
+    {
+      "id": "Calendar",
+      "path": "/w/calendar",
+      "desktop": {
+        "routeId": "Calendar",
+        "path": "/w/calendar",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Calendar Search Ls PADOVA WORKSPACE Travel calendar Live booking dates, travelers and status. New",
+        "headings": [
+          "Travel calendar"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "calendar-search",
+            "aria": "Search calendar",
+            "placeholder": "Search booking #, customer or trip…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "All",
+          "Flight",
+          "Hotel",
+          "Car",
+          "Other",
+          "Hide cancelled"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Calendar",
+        "path": "/w/calendar",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Travel calendar Live booking dates, travelers and status. New booking All Flight Hotel ",
+        "headings": [
+          "Travel calendar"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "calendar-search",
+            "aria": "Search calendar",
+            "placeholder": "Search booking #, customer or trip…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "All",
+          "Flight",
+          "Hotel",
+          "Car",
+          "Other",
+          "Hide cancelled"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    },
+    {
+      "id": "To-do",
+      "path": "/w/todo",
+      "desktop": {
+        "routeId": "To-do",
+        "path": "/w/todo",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 645 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace To-do Search Ls PADOVA WORKSPACE To-do Refunds due, pending price matches, commissions, expiring c",
+        "headings": [
+          "To-do",
+          "To-do645",
+          "To-do"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "todo-search",
+            "aria": "Search to-do",
+            "placeholder": "Search title, detail or booking…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [
+          "Previous"
+        ],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Previous",
+          "1",
+          "2",
+          "3",
+          "4",
+          "54",
+          "Next"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "To-do",
+        "path": "/w/todo",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1849 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE To-do Refunds due, pending price matches, commissions, expiring credits, missing cost, ",
+        "headings": [
+          "To-do",
+          "To-do1849",
+          "To-do"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "todo-search",
+            "aria": "Search to-do",
+            "placeholder": "Search title, detail or booking…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [
+          "Previous"
+        ],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Copy link",
+          "Previous",
+          "1",
+          "2",
+          "3",
+          "4",
+          "155",
+          "Next"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "search": {
+        "ran": true,
+        "query": "zzznomatch999",
+        "id": "todo-search",
+        "aria": "Search to-do",
+        "text": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1849 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synt",
+        "hangSpinner": false
+      },
+      "extras": {}
+    },
+    {
+      "id": "Companies",
+      "path": "/w/companies",
+      "desktop": {
+        "routeId": "Companies",
+        "path": "/w/companies",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Companies Search Ls PADOVA WORKSPACE Companies Corporate travelers, billing relationships, and tr",
+        "headings": [
+          "Companies"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "directory-search",
+            "aria": "Find name, phone or email",
+            "placeholder": "Search by name, phone or email",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Companies",
+        "path": "/w/companies",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Companies Corporate travelers, billing relationships, and travel rules. Add company Sor",
+        "headings": [
+          "Companies"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "directory-search",
+            "aria": "Find name, phone or email",
+            "placeholder": "Search by name, phone or email",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": {
+        "ran": true,
+        "query": "zzznomatch999",
+        "after": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Trav"
+      },
+      "extras": {}
+    },
+    {
+      "id": "Suppliers",
+      "path": "/w/suppliers",
+      "desktop": {
+        "routeId": "Suppliers",
+        "path": "/w/suppliers",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Suppliers Search Ls PADOVA WORKSPACE Suppliers Actual travel providers, separate from booking cha",
+        "headings": [
+          "Suppliers"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "directory-search",
+            "aria": "Find name, phone or email",
+            "placeholder": "Search by name, phone or email",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Suppliers",
+        "path": "/w/suppliers",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Suppliers Actual travel providers, separate from booking channels and acquisition selle",
+        "headings": [
+          "Suppliers"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "directory-search",
+            "aria": "Find name, phone or email",
+            "placeholder": "Search by name, phone or email",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": {
+        "ran": true,
+        "query": "zzznomatch999",
+        "after": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Trav"
+      },
+      "extras": {}
+    },
+    {
+      "id": "Sources & Brokers",
+      "path": "/w/sources",
+      "desktop": {
+        "routeId": "Sources & Brokers",
+        "path": "/w/sources",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Sources & Brokers Search Ls PADOVA WORKSPACE Sources & brokers People and companies supplying awa",
+        "headings": [
+          "Sources & brokers"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "directory-search",
+            "aria": "Find name, phone or email",
+            "placeholder": "Search by name, phone or email",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Sources & Brokers",
+        "path": "/w/sources",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Sources & brokers People and companies supplying awards, points, certificates or other ",
+        "headings": [
+          "Sources & brokers"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "directory-search",
+            "aria": "Find name, phone or email",
+            "placeholder": "Search by name, phone or email",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": {
+        "ran": true,
+        "query": "zzznomatch999",
+        "after": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Trav"
+      },
+      "extras": {}
+    },
+    {
+      "id": "Partnerships",
+      "path": "/w/partnerships",
+      "desktop": {
+        "routeId": "Partnerships",
+        "path": "/w/partnerships",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Partnerships Search Ls RELATIONSHIPS & REFERRALS Partnerships Organizations refer guests. After a",
+        "headings": [
+          "Partnerships"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": null,
+            "aria": "Search partners and contacts",
+            "placeholder": "Search organization, person, location, email…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": true,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Partnerships",
+        "path": "/w/partnerships",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls RELATIONSHIPS & REFERRALS Partnerships Organizations refer guests. After a deal is accepted, mark the or",
+        "headings": [
+          "Partnerships"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": null,
+            "aria": "Search partners and contacts",
+            "placeholder": "Search organization, person, location, email…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": true,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    },
+    {
+      "id": "Trade desk",
+      "path": "/w/trade",
+      "desktop": {
+        "routeId": "Trade desk",
+        "path": "/w/trade",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Trade desk Search Ls PADOVA WORKSPACE Trade desk Buy or sell in about 10 seconds — Buy/Sell, What",
+        "headings": [
+          "Trade desk",
+          "Trades to complete0",
+          "Trades to complete"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "trade-search",
+            "aria": "Search trades to complete",
+            "placeholder": "Search trade name or missing fact…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Trade desk",
+        "path": "/w/trade",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Trade desk Buy or sell in about 10 seconds — Buy/Sell, What, Amount, Total price. Missi",
+        "headings": [
+          "Trade desk",
+          "Trades to complete0",
+          "Trades to complete"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "trade-search",
+            "aria": "Search trades to complete",
+            "placeholder": "Search trade name or missing fact…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    },
+    {
+      "id": "Expected commissions",
+      "path": "/w/expected-commissions",
+      "desktop": {
+        "routeId": "Expected commissions",
+        "path": "/w/expected-commissions",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Expected commissions Search Ls PADOVA WORKSPACE Expected commissions What each payer owes Padova ",
+        "headings": [
+          "Expected commissions"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": null,
+            "aria": "Search commissions",
+            "placeholder": "Search booking # or payer…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Receivable0",
+          "Expected0",
+          "Payable0"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Expected commissions",
+        "path": "/w/expected-commissions",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Expected commissions What each payer owes Padova — expected and confirmed — plus lump r",
+        "headings": [
+          "Expected commissions"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": null,
+            "aria": "Search commissions",
+            "placeholder": "Search booking # or payer…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Receivable0",
+          "Expected0",
+          "Payable0"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    },
+    {
+      "id": "Accounting",
+      "path": "/w/accounting",
+      "desktop": {
+        "routeId": "Accounting",
+        "path": "/w/accounting",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Accounting Search Ls PADOVA WORKSPACE Accounting & profit On-demand reports. Company totals are O",
+        "headings": [
+          "Accounting & profit",
+          "Profit by monthExport CSV",
+          "Profit by month",
+          "Year-end accountant pack · 2026Download CSVs",
+          "Year-end accountant pack · 2026",
+          "Monthly financial movements0Export CSV (USD)",
+          "Monthly financial movements",
+          "Operational trial balance2USD · all dates",
+          "Operational trial balance"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Accounting",
+        "path": "/w/accounting",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Accounting & profit On-demand reports. Company totals are Owner-only. MONTH SNAPSHOT Pr",
+        "headings": [
+          "Accounting & profit",
+          "Profit by monthExport CSV",
+          "Profit by month",
+          "Year-end accountant pack · 2026Download CSVs",
+          "Year-end accountant pack · 2026",
+          "Monthly financial movements0Export CSV (USD)",
+          "Monthly financial movements",
+          "Operational trial balance2USD · all dates",
+          "Operational trial balance"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    },
+    {
+      "id": "Users & Permissions",
+      "path": "/w/users",
+      "desktop": {
+        "routeId": "Users & Permissions",
+        "path": "/w/users",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Users & Permissions Search Ls PADOVA WORKSPACE Users & permissions Individual accounts, role defa",
+        "headings": [
+          "Users & permissions",
+          "Individual users & permissionsAdd individual user",
+          "Individual users & permissions"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Edit access / deactivate",
+          "Issue setup / reset link"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Users & Permissions",
+        "path": "/w/users",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Users & permissions Individual accounts, role defaults and explicit grants. Individual ",
+        "headings": [
+          "Users & permissions",
+          "Individual users & permissionsAdd individual user",
+          "Individual users & permissions"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Edit access / deactivate",
+          "Issue setup / reset link"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    },
+    {
+      "id": "Activity",
+      "path": "/w/activity",
+      "desktop": {
+        "routeId": "Activity",
+        "path": "/w/activity",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Activity Search Ls PADOVA WORKSPACE Activity history Attributed, chronological events. Financial ",
+        "headings": [
+          "Activity history",
+          "Recent events80",
+          "Recent events"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "activity-search",
+            "aria": "Search activity",
+            "placeholder": "Search summary, actor or source…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Bulk imports collapsed",
+          "Show 80 rows"
+        ],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Activity",
+        "path": "/w/activity",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Activity history Attributed, chronological events. Financial history is append-only. Bu",
+        "headings": [
+          "Activity history",
+          "Recent events80",
+          "Recent events"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "activity-search",
+            "aria": "Search activity",
+            "placeholder": "Search summary, actor or source…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [
+          "Bulk imports collapsed",
+          "Show 80 rows"
+        ],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": true,
+        "hasSidebar": true
+      },
+      "search": {
+        "ran": true,
+        "query": "zzznomatch999",
+        "id": "activity-search",
+        "aria": "Search activity",
+        "text": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synt",
+        "hangSpinner": false
+      },
+      "extras": {}
+    },
+    {
+      "id": "Settings",
+      "path": "/w/settings",
+      "desktop": {
+        "routeId": "Settings",
+        "path": "/w/settings",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Workspace Settings Search Ls PADOVA WORKSPACE Your account & settings Your individual identity and authoriz",
+        "headings": [
+          "Your account & settings",
+          "Signed-in user",
+          "Signed-in user",
+          "Your password",
+          "Your password",
+          "Your personal recovery codes",
+          "Your personal recovery codes",
+          "Programs, instruments & holder accounts",
+          "Programs, instruments & holder accounts",
+          "Card fee defaults",
+          "Card fee defaults",
+          "Workspace & backup administration"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "settings-catalog-search",
+            "aria": "Search programs catalog",
+            "placeholder": "Search name…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "mobile390": {
+        "routeId": "Settings",
+        "path": "/w/settings",
+        "titleSlice": "P PADOVA TEST / SYNTHETIC DAILY Dashboard Bookings Customers Payments Money came in Credits & points Refunds Calendar To-do 1252 MORE Companies Suppliers Sources & Brokers Partnerships Trade desk Expected commissions Accounting Users & Permissions Activity Settings PT Padova Travel TEST · Local synthetic ledger Ls PADOVA WORKSPACE Your account & settings Your individual identity and authorized workspace settings. Sig",
+        "headings": [
+          "Your account & settings",
+          "Signed-in user",
+          "Signed-in user",
+          "Your password",
+          "Your password",
+          "Your personal recovery codes",
+          "Your personal recovery codes",
+          "Programs, instruments & holder accounts",
+          "Programs, instruments & holder accounts",
+          "Card fee defaults",
+          "Card fee defaults",
+          "Workspace & backup administration"
+        ],
+        "searchInputs": [
+          {
+            "id": null,
+            "aria": "Global search",
+            "placeholder": "Search customers, bookings, PNRs, tickets…",
+            "disabled": false,
+            "value": ""
+          },
+          {
+            "id": "settings-catalog-search",
+            "aria": "Search programs catalog",
+            "placeholder": "Search name…",
+            "disabled": false,
+            "value": ""
+          }
+        ],
+        "disabledBtns": [],
+        "deadish": [],
+        "essays": [],
+        "sticky": [],
+        "loading": false,
+        "emptyish": false,
+        "filters": [],
+        "overflowX": false,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "clipped": [],
+        "draftsStrip": false,
+        "draftsChip": false,
+        "moneyCameIn": true,
+        "listPager": false,
+        "hasSidebar": true
+      },
+      "search": null,
+      "extras": {}
+    }
+  ],
+  "finishedAt": "2026-12-01T07:02:03.325Z"
+}

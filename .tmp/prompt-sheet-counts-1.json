@@ -1,0 +1,35 @@
+{
+  "prompt": "1/3 Expose sheet Sale Price nonzero/zero counts to Dashboard",
+  "at": "2026-11-30T12:54:26.517Z",
+  "production": "LOCKED",
+  "coverage_type_fields": {
+    "represented_rows": true,
+    "represented_sale_cents": true,
+    "represented_nonzero": true,
+    "represented_zero": true,
+    "note": "Already present on SheetSaleCoverage from loadSheetSaleCoverage live+draft queries"
+  },
+  "all_time": {
+    "represented_rows": 783,
+    "represented_sale_cents": 105311100,
+    "sheet_sale_nonzero": 772,
+    "sheet_sale_zero": 11
+  },
+  "month_hides_sheet_counts": {
+    "sheet_sale_nonzero": null,
+    "sheet_sale_zero": null
+  },
+  "client_acceptance": {
+    "rows": 783,
+    "nonzero": 772,
+    "zero": 11,
+    "sale_cents": 105311100,
+    "match": true
+  },
+  "tests": {
+    "dashboard_analytics": "15/15"
+  },
+  "no_hardcoded_772_11_in_jsx": true,
+  "sale_sum_unchanged": true,
+  "ready_for_prompt_2": true
+}

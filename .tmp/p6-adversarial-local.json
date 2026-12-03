@@ -1,0 +1,83 @@
+{
+  "target": "local",
+  "base": "http://127.0.0.1:3000",
+  "at": "2026-12-01T07:30:00.578Z",
+  "production": "LOCKED",
+  "results": [
+    {
+      "caseId": 1,
+      "title": "Empty submit → inline errors, no crash",
+      "status": "PASS",
+      "detail": "inline: Select a customer, or Save Draft if still incomplete.; url stable",
+      "screenshot": "01-empty-submit.png",
+      "at": "2026-12-01T07:29:15.583Z"
+    },
+    {
+      "caseId": 2,
+      "title": "Sale blank / Unknown cost → Incomplete honest, not $0 lie",
+      "status": "PASS",
+      "detail": "UI Incomplete pills=1; created=4952423f-954b-4f85-a317-93706fa27798; list sale=null cost_incomplete=true paid=0",
+      "screenshot": "02-incomplete.png",
+      "at": "2026-12-01T07:29:19.502Z"
+    },
+    {
+      "caseId": 3,
+      "title": "Paid now > Sale → credit path, not second sale",
+      "status": "PASS",
+      "detail": "API sale=10000 paid=10000 bal=0 receipt=50000 leftover=40000; UI creditMsg=true; err=",
+      "screenshot": "03-paid-over-sale.png",
+      "at": "2026-12-01T07:29:24.546Z"
+    },
+    {
+      "caseId": 4,
+      "title": "Unicode / huge / negative sale → rejected or safe",
+      "status": "PASS",
+      "detail": "neg=400/[\n  {\n    \"origin\": \"number\",\n    \"code\": \"too_small\",\n    \"minimum\": 0,\n    \"in; huge=400; uni=200 summarySafe=true; uiValue=-12.50",
+      "screenshot": "04-unicode-huge-negative.png",
+      "at": "2026-12-01T07:29:27.366Z"
+    },
+    {
+      "caseId": 5,
+      "title": "Duplicate rapid Save → no double booking/payment",
+      "status": "PASS",
+      "detail": "booking sameId=true count=1; payment sameId=true a=200 b=200 p1=200 p2=200 err=",
+      "screenshot": "05-duplicate-save.png",
+      "at": "2026-12-01T07:29:28.187Z"
+    },
+    {
+      "caseId": 6,
+      "title": "Mobile 390 + desktop 1280 same flows",
+      "status": "PASS",
+      "detail": "[{\"vp\":\"desktop\",\"nb\":{\"hasSave\":true,\"hasSale\":true},\"bk\":{\"rows\":12,\"search\":true},\"pay\":{\"hasMci\":true}},{\"vp\":\"mobile\",\"nb\":{\"hasSave\":true,\"hasSale\":true},\"bk\":{\"rows\":12,\"search\":true},\"pay\":{\"hasMci\":true}}]",
+      "screenshot": "06-bookings-mobile.png",
+      "at": "2026-12-01T07:29:41.300Z"
+    },
+    {
+      "caseId": 7,
+      "title": "Drafts filter + Continue draft → becomes live once",
+      "status": "PASS",
+      "detail": "drafts=8 continue=true after={\"path\":\"/w/new-booking\",\"isNewBooking\":true,\"hasForm\":true}",
+      "screenshot": "07-drafts-continue.png",
+      "at": "2026-12-01T07:29:46.468Z"
+    },
+    {
+      "caseId": 8,
+      "title": "Wrong search target never returns unrelated module data",
+      "status": "PASS",
+      "detail": "{\"ok\":true,\"value\":\"zzzxq_module_leak_1796110189928\",\"rows\":0,\"emptyish\":true,\"foreignTables\":false}",
+      "screenshot": "08-wrong-search.png",
+      "at": "2026-12-01T07:29:56.520Z"
+    },
+    {
+      "caseId": "1b",
+      "title": "Payments MCI empty submit → errors, no crash",
+      "status": "PASS",
+      "detail": "{\"mciEmpty\":{\"ok\":true},\"mciErr\":{\"hasError\":true,\"crashed\":false}}",
+      "screenshot": "01b-mci-empty.png",
+      "at": "2026-12-01T07:30:00.462Z"
+    }
+  ],
+  "fail_count": 0,
+  "pass_count": 9,
+  "acceptance_all_pass": true
+}

@@ -1,0 +1,17 @@
+{
+  "wall_ms": 2346,
+  "query_count": 0,
+  "profile_keys": [
+    "query_count",
+    "query_ms_sum",
+    "connect_count",
+    "connect_ms_sum",
+    "top"
+  ],
+  "top15": [],
+  "sheetish": [],
+  "coverage": {
+    "represented_rows": 783,
+    "represented_sale_cents": 105311100
+  }
+}

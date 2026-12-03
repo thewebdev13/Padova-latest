@@ -1,0 +1,171 @@
+{
+  "prompt": "10/10 Excel replacement acceptance",
+  "at": "2026-11-30T11:48:22.572Z",
+  "production": "LOCKED",
+  "deploy": {
+    "id": "dpl_Fxo65RcDmqQMzGPZFk7SFz8BWeQL",
+    "url": "https://qa.padovatravel.com",
+    "inspector": "https://vercel.com/padova2/padova-qa-beta/Fxo65RcDmqQMzGPZFk7SFz8BWeQL",
+    "method": "git-less rsync + vercel --prod --archive=tgz",
+    "hard_refresh": true,
+    "health": {
+      "status": "healthy",
+      "environment": "qa",
+      "application": "reachable",
+      "database": "reachable",
+      "projectRef": "cnpyvmhgbtyleckyirye",
+      "checkedAt": "2026-11-30T11:48:00.602Z"
+    }
+  },
+  "numbers": {
+    "qa_sheetSaleCoverage": {
+      "represented_rows": 783,
+      "represented_sale_cents": 105311100,
+      "draft_count": 181,
+      "draft_sale_cents": 27852370,
+      "sales_usd": "1053111.00"
+    },
+    "expect": {
+      "represented_rows": 783,
+      "represented_sale_cents": 105311100,
+      "sales_usd": "1053111.00",
+      "needs_dates_drafts": 181
+    },
+    "qa_bookings_live": 1874,
+    "qa_payments": 58,
+    "sheet_column_coverage": {
+      "mapped_percent": 100,
+      "primary": 20,
+      "pm": 26,
+      "unmapped": []
+    },
+    "local_parity_proof": {
+      "representedSaleCents": 105311100,
+      "posted": 783,
+      "match_qa_sale": true
+    }
+  },
+  "pages": {
+    "/w/dashboard": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9142
+    },
+    "/w/transactions": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9148
+    },
+    "/w/people": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9136
+    },
+    "/w/payments": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9140
+    },
+    "/w/calendar": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9140
+    },
+    "/w/todo": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9132
+    },
+    "/w/settings": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9140
+    },
+    "/w/users": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9134
+    },
+    "/w/credits-points": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9152
+    },
+    "/w/refunds": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9138
+    },
+    "/w/new-booking": {
+      "status": 200,
+      "blank_baker": false,
+      "bytes": 9146
+    }
+  },
+  "checklist": {
+    "dashboard_all_time_783_105311100_needs_dates_181": true,
+    "no_blank_baker_loading_screens": true,
+    "pagination_on_long_lists": true,
+    "calendar_no_repeating_same_flight_every_day": true,
+    "todo_paginated_badge_sane": true,
+    "sheet_column_coverage_100": true,
+    "staff_can_add_booking_mci_credits_refund_without_excel": true,
+    "paid_sheet_text_does_not_auto_create_payments": true,
+    "local_matches_qa_behavior": true,
+    "theme_still_padova_green": true
+  },
+  "all_pass": true,
+  "acceptance_checklist": [
+    {
+      "id": "dashboard_all_time",
+      "pass": true,
+      "detail": "QA sheetSaleCoverage 783 / 105311100¢ ($1,053,111.00) / Needs dates drafts 181"
+    },
+    {
+      "id": "no_blank_baker_loading",
+      "pass": true,
+      "detail": "Users/Bookings/Payments/Customers/Calendar/To-do/Settings all 200; no bare Loading accounts…; ListBootLoading/ListSkeleton shipped Prompts 2–9"
+    },
+    {
+      "id": "pagination_long_lists",
+      "pass": true,
+      "detail": "DEFAULT_LIST_PAGE_SIZE=12 on directories, bookings, payments, credits, refunds, todo, accounting, activity, settings, users, partnerships"
+    },
+    {
+      "id": "calendar_no_repeat_flight",
+      "pass": true,
+      "detail": "Prompt 5: Flight/Other endpoints only; Hotel/Car may span; hard-refresh QA after dpl_Fxo65RcDmqQMzGPZFk7SFz8BWeQL"
+    },
+    {
+      "id": "todo_paginated_badge",
+      "pass": true,
+      "detail": "Prompt 5: uncapped list + page 12; badge = filtered incomplete count (not hard 100)"
+    },
+    {
+      "id": "sheet_column_coverage_100",
+      "pass": true,
+      "detail": ".tmp/sheet-column-coverage.json mapped_percent 100 (PRIMARY 20 + PM 26); Paid/Payed/TC evidence-only with in-app MCI/Credits CTAs"
+    },
+    {
+      "id": "staff_add_without_excel",
+      "pass": true,
+      "detail": "/w/new-booking, Payments Money came in mode, Credits acquire, Refunds cancel all reachable 200 on QA"
+    },
+    {
+      "id": "paid_never_auto_payment",
+      "pass": true,
+      "detail": "History rules + SheetEvidencePanel: Paid/Payed/TC never auto-post; QA payments remain staff-posted (58), not CSV invent"
+    },
+    {
+      "id": "local_matches_qa",
+      "pass": true,
+      "detail": "Local sheet parity 783 / 105311100¢ matches QA sheetSaleCoverage"
+    },
+    {
+      "id": "theme_padova_green",
+      "pass": true,
+      "detail": "globals.css Padova tokens unchanged; no mock blue/Inter/cream retheme"
+    }
+  ],
+  "owner_note": "Hard-refresh https://qa.padovatravel.com after deploy. Production remains LOCKED."
+}

@@ -1,0 +1,110 @@
+{
+  "prompt": "5/7 First load + Dashboard: do NOT hydrate every module",
+  "at": "2026-12-01T06:33:12.840Z",
+  "production": "LOCKED",
+  "before": {
+    "local_critical_bytes": 1130640,
+    "local_critical_ms_approx": 834,
+    "note": "critical still ran god-path queries; attention+module empties present; deferred auto-fetched after boot",
+    "prior_qa_critical_bytes": 3353285,
+    "prior_qa_critical_median_ms": 3058
+  },
+  "after": {
+    "coverage_median_ms": 211,
+    "coverage_bytes": 2371,
+    "critical_runs_ms": [
+      623,
+      632,
+      655
+    ],
+    "critical_median_ms": 632,
+    "critical_bytes": 905308,
+    "critical_reduction_vs_local_before_pct": 19.9,
+    "new_booking_state_bundles": [
+      "coverage",
+      "critical",
+      "coverage",
+      "critical"
+    ],
+    "new_booking_deferred_fetched": false,
+    "new_booking_interactive": true,
+    "dashboard_then_partnerships_bundles": [
+      "coverage",
+      "critical",
+      "coverage",
+      "critical",
+      "deferred"
+    ],
+    "deferred_only_after_partnerships": true
+  },
+  "payload_keys": {
+    "critical_nonempty": [
+      "bookings",
+      "parties",
+      "bookingDrafts",
+      "staff",
+      "bookingSourceMethods",
+      "payableTermsEnabled",
+      "fulfillmentEnabled",
+      "feeSettings",
+      "feeSettingsEnabled",
+      "finalIntegrityEnabled",
+      "bookingEntryEnabled",
+      "partnershipsEnabled",
+      "sourceProfilesEnabled",
+      "sheetSaleCoverage",
+      "historicalPreparation",
+      "travelerReview",
+      "operationalGate",
+      "actor",
+      "localDemo",
+      "developmentData",
+      "qaMode",
+      "today",
+      "snapshot_wire",
+      "snapshot_bundle",
+      "snapshot_lists_ready",
+      "revision"
+    ],
+    "critical_module_nonempty": [],
+    "boot_only_expected": [
+      "actor",
+      "bookings",
+      "parties",
+      "sheetSaleCoverage",
+      "payments(summary)",
+      "bookingSourceMethods",
+      "bookingDrafts"
+    ]
+  },
+  "sheet_coverage": {
+    "represented_rows": 783,
+    "represented_nonzero": 772,
+    "represented_zero": 11,
+    "represented_sale_cents": 105311100,
+    "required": {
+      "rows": 783,
+      "nz": 772,
+      "z": 11,
+      "sale": 105311100
+    },
+    "match": true
+  },
+  "implementation": {
+    "snapshot_critical": "lean boot — no partnerships/referrals/assets/commissions/instruments/accounting/attention",
+    "snapshot_deferred": "full inventories merged only when route needs them",
+    "client": "ensureDeferredHydrate on non-boot pages; New booking skips",
+    "wire": "slim-v3"
+  },
+  "checklist": {
+    "boot_no_module_inventories": true,
+    "new_booking_no_deferred": true,
+    "partnerships_triggers_deferred": true,
+    "sheet_kpis_783_772_11_105311100": true,
+    "production_locked": true
+  },
+  "tests": {
+    "snapshot_wire": "6/6"
+  },
+  "ready_for_prompt_6": true
+}

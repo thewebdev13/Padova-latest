@@ -1,0 +1,102 @@
+{
+  "results": [
+    {
+      "sheet_row": 6,
+      "customer": "shraga amit",
+      "confirmation": "AFXFYZ",
+      "sheet_sale_cents": 326314,
+      "found_in_app": true,
+      "app_code": "PDV-1001",
+      "app_sale_cents": 326314,
+      "sale_price_match": true,
+      "glance_labels": [
+        "Sale",
+        "Cost",
+        "Pax",
+        "Route / stay",
+        "Booked",
+        "Travel",
+        "Confirmation"
+      ]
+    },
+    {
+      "sheet_row": 7,
+      "customer": "shraga amit united",
+      "confirmation": "MLQHP7",
+      "sheet_sale_cents": 342981,
+      "found_in_app": true,
+      "app_code": "PDV-1002",
+      "app_sale_cents": 342981,
+      "sale_price_match": true,
+      "glance_labels": [
+        "Sale",
+        "Cost",
+        "Pax",
+        "Route / stay",
+        "Booked",
+        "Travel",
+        "Confirmation"
+      ]
+    },
+    {
+      "sheet_row": 10,
+      "customer": "moishe yaakov",
+      "confirmation": "CQO54K",
+      "sheet_sale_cents": 29518,
+      "found_in_app": true,
+      "app_code": "PDV-1004",
+      "app_sale_cents": 29518,
+      "sale_price_match": true,
+      "glance_labels": [
+        "Sale",
+        "Cost",
+        "Pax",
+        "Route / stay",
+        "Booked",
+        "Travel",
+        "Confirmation"
+      ]
+    },
+    {
+      "sheet_row": 12,
+      "customer": "Yosef Mordecai Marizan",
+      "confirmation": "N22I7N",
+      "sheet_sale_cents": 63800,
+      "found_in_app": true,
+      "app_code": "PDV-1005",
+      "app_sale_cents": 63800,
+      "sale_price_match": true,
+      "glance_labels": [
+        "Sale",
+        "Cost",
+        "Pax",
+        "Route / stay",
+        "Booked",
+        "Travel",
+        "Confirmation"
+      ]
+    },
+    {
+      "sheet_row": 13,
+      "customer": "shraga amit",
+      "confirmation": "KDHWC",
+      "sheet_sale_cents": 89412,
+      "found_in_app": true,
+      "app_code": "PDV-1006",
+      "app_sale_cents": 89412,
+      "sale_price_match": true,
+      "glance_labels": [
+        "Sale",
+        "Cost",
+        "Pax",
+        "Route / stay",
+        "Booked",
+        "Travel",
+        "Confirmation"
+      ]
+    }
+  ],
+  "missingDrafts": 48,
+  "needsDatesCount": 48,
+  "pageSize": 12
+}

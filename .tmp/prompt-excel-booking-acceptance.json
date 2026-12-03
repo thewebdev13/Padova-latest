@@ -1,0 +1,218 @@
+{
+  "prompt": "8/8 Deploy to QA; prove Excel not needed for new bookings",
+  "at": "2026-12-01T05:54:20.414048Z",
+  "production": "LOCKED",
+  "qa_url": "https://qa.padovatravel.com",
+  "deploy_id": "dpl_7kUsmALQUDjr7iwonE1CfjHU2egT",
+  "inspector": "https://vercel.com/padova2/padova-qa-beta/7kUsmALQUDjr7iwonE1CfjHU2egT",
+  "method": "git-less rsync + vercel --prod --archive=tgz",
+  "owner_email": "bookings@padovatravels.com",
+  "password_in_file": false,
+  "qa_password_rotated_this_run": false,
+  "password_note": "Used existing QA Owner password from secure local store; not printed.",
+  "hard_refresh": true,
+  "health": {
+    "status": "healthy",
+    "environment": "qa",
+    "application": "reachable",
+    "database": "reachable",
+    "projectRef": "cnpyvmhgbtyleckyirye",
+    "checkedAt": "2026-12-01T05:51:19.470Z"
+  },
+  "timings_ms": {
+    "health_ms": 1151,
+    "login_ms": 1534,
+    "ui_w_new-booking_ms": 597,
+    "ui_w_transactions_ms": 430,
+    "ui_w_ms": 805,
+    "coverage_ms": 3974,
+    "critical_ms": 4400,
+    "s1_ms": 1169,
+    "s2_ms": 1188,
+    "s5_ms": 941,
+    "s6_charge_ms": 706,
+    "coverage_after_ms": 673,
+    "login_retry_ms": 1164,
+    "s3_fix_ms": 1314,
+    "s4_fix_ms": 814,
+    "s7_unknown_ms": 447,
+    "s7_unknown2_ms": 457,
+    "coverage_final_ms": 706,
+    "s7_unknown_fix_ms": 978
+  },
+  "overview": {
+    "sales_cents": 105311100,
+    "sales_dollars": "$1,053,111.00",
+    "priced": 783,
+    "nonzero": 772,
+    "zero": 11,
+    "note": "Sheet coverage KPIs from sheetSaleCoverage PRIMARY rows only. Prompt8 live creates are operational (non-sheet) and do not change 783/772/11/$1,053,111.00."
+  },
+  "created_bookings": {
+    "customer_name": "QA Excel8 Customer 12010551",
+    "flight": {
+      "id": "bf13f2ef-9112-4252-bff8-a9481f404e8c",
+      "code": "QA-2886",
+      "ms": 1169,
+      "sale_after_edit": 55000,
+      "paid": 10000,
+      "balance": 45000,
+      "summary": "EWR to MIA RT EDITED",
+      "shareable": "/w/transactions#booking=bf13f2ef-9112-4252-bff8-a9481f404e8c"
+    },
+    "hotel": {
+      "id": "1a030636-ea7e-4ed9-802d-3c4147b5ba9f",
+      "code": "QA-2887",
+      "ms": 1188
+    },
+    "car": {
+      "id": "0ba24d7a-0dec-4ee9-92b0-532ac90b0ad6",
+      "code": "QA-2891",
+      "ms": 1314
+    },
+    "cap1": {
+      "id": "1dea6a03-6d15-404e-9384-9c96534a2c24",
+      "code": "QA-2892",
+      "ms": 814
+    },
+    "tc_voucher": {
+      "id": "db12c84f-44f5-46c6-a472-c98198c35d89",
+      "code": "QA-2889",
+      "ms": 941,
+      "voucher_id": "2a01ebe9-87a4-4e10-b864-b8aaf0687534"
+    },
+    "zero_sale": {
+      "id": "731d2ee3-ec71-4da7-8c6a-151b7cd175d9"
+    },
+    "unknown_sale": {
+      "id": "4b928ea5-b0d4-4aea-9eba-9b1fbd9e48ec",
+      "sale": null
+    }
+  },
+  "prompt7_scenarios": {
+    "S1_flight_rt_sale_cost_paid_zelle": {
+      "pass": true,
+      "booking_id": "bf13f2ef-9112-4252-bff8-a9481f404e8c",
+      "sale": 50000,
+      "paid": 10000,
+      "balance": 40000,
+      "payment_receipts": 1,
+      "err": null
+    },
+    "S2_hotel_dates_conf_cost_unknown": {
+      "pass": true,
+      "booking_id": "1a030636-ea7e-4ed9-802d-3c4147b5ba9f",
+      "sale": 22000,
+      "travel_start": "2026-12-05",
+      "travel_end": "2026-12-08",
+      "funding_cost": null,
+      "err": null
+    },
+    "S3_car_pickup_dropoff": {
+      "pass": true,
+      "booking_id": "0ba24d7a-0dec-4ee9-92b0-532ac90b0ad6",
+      "sale": 15000,
+      "pickup": "MIA Airport",
+      "dropoff": "MIA Airport",
+      "err": null
+    },
+    "S4_cap1_pm_no_second_sale": {
+      "pass": true,
+      "booking_id": "1dea6a03-6d15-404e-9384-9c96534a2c24",
+      "sale": 85000,
+      "paid": 0,
+      "how_booked": "Capital One",
+      "no_auto_payment_from_tc_evidence": true,
+      "err": null
+    },
+    "S5_tc_voucher_credit_cash": {
+      "pass": true,
+      "booking_id": "db12c84f-44f5-46c6-a472-c98198c35d89",
+      "sale": 20000,
+      "funding_cost": 10000,
+      "profit": 10000,
+      "voucher_id": "2a01ebe9-87a4-4e10-b864-b8aaf0687534",
+      "err": null
+    },
+    "S6_edit_revise_list_balance_match": {
+      "pass": true,
+      "booking_id": "bf13f2ef-9112-4252-bff8-a9481f404e8c",
+      "sale": 55000,
+      "paid": 10000,
+      "balance": 45000,
+      "revise_ok": true,
+      "charge_ok": true,
+      "payment_match": true,
+      "shareable": "/w/transactions#booking=bf13f2ef-9112-4252-bff8-a9481f404e8c"
+    },
+    "S7_zero_and_unknown_sale": {
+      "pass": true,
+      "zero_sale_id": "731d2ee3-ec71-4da7-8c6a-151b7cd175d9",
+      "zero_sale_value": 0,
+      "unknown_sale_id": "4b928ea5-b0d4-4aea-9eba-9b1fbd9e48ec",
+      "unknown_sale_value": null,
+      "unknown_ok": true,
+      "zero_ok": true,
+      "nonzero_ok": true,
+      "err": null
+    },
+    "S8_sheet_kpi_lock": {
+      "pass": true,
+      "priced": 783,
+      "nonzero": 772,
+      "zero": 11,
+      "sale_cents": 105311100,
+      "sales_dollars": "$1,053,111.00"
+    }
+  },
+  "checklist": {
+    "health_qa_reachable": true,
+    "production_untouched": true,
+    "deploy_aliased_qa": true,
+    "login_success": true,
+    "session_cookie_present": true,
+    "ui_new_booking_loads": true,
+    "ui_transactions_loads": true,
+    "ui_dashboard_loads": true,
+    "responsive_css_sticky_save": true,
+    "responsive_css_touch_44": true,
+    "mobile_desktop_usable": true,
+    "coverage_state_ok": true,
+    "critical_state_ok": true,
+    "s1_flight_primary_fields": true,
+    "s2_hotel_primary_fields": true,
+    "s3_car_primary_fields": true,
+    "s4_cap1_without_second_sale": true,
+    "s5_voucher_tc_credit_path": true,
+    "s6_list_detail_payments_match": true,
+    "s7_zero_and_unknown_sale": true,
+    "overview_sales_105311100": true,
+    "overview_priced_783": true,
+    "overview_nonzero_772": true,
+    "overview_zero_11": true,
+    "overview_772_plus_11_equals_783": true,
+    "new_bookings_outside_sheet_coverage": true,
+    "responsive_shots_390_to_1440": true
+  },
+  "owner_checklist": {
+    "all_primary_day_to_day_fields_enterable_conditionally": true,
+    "cap1_pm_fields_without_second_sale": true,
+    "voucher_tc_credit_path_works": true,
+    "mobile_and_desktop_usable": true,
+    "list_detail_payments_match": true,
+    "sheet_kpis_783_772_11_105311100_unchanged": true,
+    "staff_can_do_full_excel_row_in_app_without_spreadsheet": true
+  },
+  "notes": [
+    "coverage_keys=actor,assets,attention,audit,bookingDrafts,bookingDraftsRemoved,bookingEntryEnabled,bookingSourceMethods,bookingSourceProfiles,bookings,cashMovements,commissions,developmentData,expectedEvents,feeSettings,feeSettingsEnabled,finalIntegrityEnabled,financialActivity,fulfillmentEnabled,fundingComponents,historicalPreparation,instruments,journal,localDemo,movements,operationalGate,operationalViews,parties,partnershipsEnabled,payableTermsEnabled,paymentAccounts,payments,programAccounts,programs,qaMode,referralOrganizations,referralPaymentAdjustments,referralPayments,referralTerms,referrals",
+    "sheet_keys=draft_count,draft_nonzero,draft_sale_cents,draft_zero,incomplete_reason,live_bookings,live_nonzero,live_sale_cents,live_zero,represented_nonzero,represented_rows,represented_sale_cents,represented_zero",
+    "methods=51 parties=1384",
+    "after_found_105311100_at=.sheetSaleCoverage.represented_sale_cents",
+    "sheet_final_keys=draft_count,draft_nonzero,draft_sale_cents,draft_zero,incomplete_reason,live_bookings,live_nonzero,live_sale_cents,live_zero,represented_nonzero,represented_rows,represented_sale_cents,represented_zero",
+    "sheet_final=783/772/11/105311100",
+    "html_len=9436 css_urls=2 css_len=218595 local_sticky=True shots=True",
+    "s7_unknown_fixed_roundtrip_omit_sale ms=978"
+  ],
+  "acceptance_all_pass": true,
+  "series": "excel-booking 1\u20138"
+}

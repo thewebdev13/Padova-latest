@@ -1,0 +1,6 @@
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> padova-operating-system@0.1.0 db:migrate
+> node --env-file-if-exists=.env.local --import tsx scripts/migrate.ts
+
+Migrations applied.

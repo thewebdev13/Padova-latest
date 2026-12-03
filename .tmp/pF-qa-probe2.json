@@ -1,0 +1,83 @@
+{
+  "dashboard": {
+    "sales": true,
+    "priced": true,
+    "nonzero": true,
+    "zero": true,
+    "wall": false,
+    "loading": false,
+    "quiet": "Incomplete — 181 sheet drafts need dates/review",
+    "ar": "CUSTOMER AR\n$814,522.79"
+  },
+  "script": {
+    "escaped": true,
+    "rawVisible": false,
+    "rawTag": false,
+    "snippet": "P6 unicode ✈️ مرحبا &lt;script&gt;alert(1)&lt;/script&gt;"
+  },
+  "dialogs": 0,
+  "simple": {
+    "present": {
+      "Customer": true,
+      "Travelers": true,
+      "Route": true,
+      "Sale price": true,
+      "Cost": true,
+      "Paid now": true,
+      "How paid": true,
+      "Reference": true,
+      "Date booked": true,
+      "Notes": true,
+      "Online price": true
+    },
+    "missing": [],
+    "save": true,
+    "close": true,
+    "essay": false
+  },
+  "autofill": {
+    "options": []
+  },
+  "expand": {
+    "present": {
+      "Sabre": true,
+      "Discount": true,
+      "Fixed margin": true,
+      "TC voucher": true,
+      "Account": true
+    },
+    "missing": [],
+    "essay": false
+  },
+  "mobile": {
+    "width": 390,
+    "sideTransform": "matrix(1, 0, 0, 1, -205, 0)"
+  },
+  "menus": [
+    {
+      "href": "/w/people",
+      "h1": "Customers",
+      "broken": false
+    },
+    {
+      "href": "/w/payments",
+      "h1": "Payments",
+      "broken": false
+    },
+    {
+      "href": "/w/companies",
+      "h1": "Companies",
+      "broken": false
+    },
+    {
+      "href": "/w/todo",
+      "h1": "To-do",
+      "broken": false
+    },
+    {
+      "href": "/w/settings",
+      "h1": "Your account & settings",
+      "broken": false
+    }
+  ]
+}

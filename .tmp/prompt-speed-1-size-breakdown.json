@@ -1,0 +1,181 @@
+{
+  "ms": 4278,
+  "topFields": [
+    [
+      "itinerary",
+      233880
+    ],
+    [
+      "id",
+      71212
+    ],
+    [
+      "customer_id",
+      71212
+    ],
+    [
+      "travelers",
+      56031
+    ],
+    [
+      "created_at",
+      48724
+    ],
+    [
+      "channel",
+      42102
+    ],
+    [
+      "document_status",
+      26236
+    ],
+    [
+      "summary",
+      24502
+    ],
+    [
+      "customer",
+      24394
+    ],
+    [
+      "booked_on",
+      22488
+    ],
+    [
+      "travel_start",
+      22488
+    ],
+    [
+      "travel_end",
+      22488
+    ],
+    [
+      "confirmation_status",
+      21381
+    ],
+    [
+      "reservation_status",
+      18534
+    ],
+    [
+      "search_notes",
+      17509
+    ],
+    [
+      "code",
+      16866
+    ],
+    [
+      "confirmations",
+      15225
+    ],
+    [
+      "product",
+      13172
+    ],
+    [
+      "current_profit",
+      13029
+    ],
+    [
+      "sale",
+      10060
+    ]
+  ],
+  "topItin": [
+    [
+      "operational_entry",
+      60451
+    ],
+    [
+      "cost_status",
+      16987
+    ],
+    [
+      "recorded_cost_cents",
+      8513
+    ],
+    [
+      "sale_known",
+      7514
+    ],
+    [
+      "ticketing_deadline",
+      6308
+    ],
+    [
+      "price_match_history",
+      1628
+    ],
+    [
+      "intake_source",
+      266
+    ],
+    [
+      "reservation_summary",
+      171
+    ],
+    [
+      "traveler_ids",
+      159
+    ],
+    [
+      "hotel_name",
+      136
+    ],
+    [
+      "ai_created",
+      116
+    ],
+    [
+      "created_by",
+      116
+    ],
+    [
+      "airline_id",
+      114
+    ],
+    [
+      "route",
+      72
+    ],
+    [
+      "trip_type",
+      57
+    ],
+    [
+      "acquisition_source_id",
+      38
+    ],
+    [
+      "confirmations",
+      27
+    ],
+    [
+      "booking_source_confirmation",
+      19
+    ],
+    [
+      "end_date_known",
+      14
+    ],
+    [
+      "summary_generated",
+      12
+    ]
+  ],
+  "opEntryBytes": 60451,
+  "priceMatchBytes": 1628,
+  "omitEstimate": {
+    "movements": 434928,
+    "travelerLinks": 424108,
+    "travelComponents": 81862,
+    "audit": 39441,
+    "financialActivity": 22261,
+    "fundingComponents": 30627,
+    "journal": 1111,
+    "cashMovements": 333,
+    "operationalViews": 9254,
+    "attention": 614262
+  }
+}

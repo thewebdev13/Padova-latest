@@ -1,0 +1,19 @@
+{
+  "bookings": 1874,
+  "coverage": {
+    "live_bookings": 602,
+    "live_nonzero": 596,
+    "live_zero": 6,
+    "live_sale_cents": 77458730,
+    "draft_count": 181,
+    "draft_nonzero": 176,
+    "draft_zero": 5,
+    "draft_sale_cents": 27852370,
+    "represented_rows": 783,
+    "represented_nonzero": 772,
+    "represented_zero": 11,
+    "represented_sale_cents": 105311100,
+    "incomplete_reason": "181 sheet drafts need dates/review — Sale Price included in All-time / This year, not live Bookings until Owner completes"
+  },
+  "has_analytics_inputs": true
+}
