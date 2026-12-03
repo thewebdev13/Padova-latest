@@ -1917,7 +1917,18 @@ export default function BookingEntry(props: Props) {
   /** Booked through picker (grouped) — sets how_booked in lockstep. */
   const applyBookedThrough = (raw: string) => {
     const resolved = resolveBookedThroughSelection(raw, allSourceMethods);
+    const pickedMethod = allSourceMethods.find((m) => m.id === resolved.source_method_id);
+    const nextFamily = resolveProfitFamily({
+      howBooked: (resolved.how_booked as HowBookedPreset | '') || howBooked,
+      methodName: pickedMethod?.name,
+    });
     change('source_method_id', resolved.source_method_id);
+    // Amex (and other non-GDS families) may sync How booked to Cash / GDS — drop Sruly answers.
+    if (nextFamily !== 'cash_gds') {
+      change('gds_commissionable', '');
+      change('pnr_created_by', '');
+      change('sruly_voucher_used', '');
+    }
     if (resolved.how_booked && HOW_BOOKED_PRESETS.includes(resolved.how_booked as HowBookedPreset)) {
       const preset = resolved.how_booked as HowBookedPreset;
       setHowBooked(preset);
@@ -3110,7 +3121,7 @@ export default function BookingEntry(props: Props) {
         ...(howBooked === 'Hotel with commission' && isHotelPaidBy(v.hotel_paid_by)
           ? { hotel_paid_by: v.hotel_paid_by as HotelPaidBy }
           : {}),
-        ...(howBooked === 'Cash / GDS' && isGdsCommissionable(v.gds_commissionable)
+        ...(profitFamily === 'cash_gds' && isGdsCommissionable(v.gds_commissionable)
           ? { gds_commissionable: v.gds_commissionable as GdsCommissionable }
           : {}),
         ticketing_deadline: v.held_pnr ? v.ticketing_deadline || null : undefined,
@@ -3211,7 +3222,7 @@ export default function BookingEntry(props: Props) {
                 actualCents: usd(v.commission_actual),
                 actualOn: v.commission_actual_on || null,
               })
-            : howBooked === 'Cash / GDS'
+            : profitFamily === 'cash_gds'
               ? gdsCommissionExpectedSeed(
                   isGdsCommissionable(v.gds_commissionable)
                     ? (v.gds_commissionable as GdsCommissionable)
@@ -5291,9 +5302,10 @@ export default function BookingEntry(props: Props) {
                       />
                     </Field>
                   </div>
-                  {howBooked === 'Cash / GDS' && !isRevise ? (
+                  {/* Amex Booked-through syncs How booked → Cash / GDS, but profit family stays Amex — never show Sruly chips there. */}
+                  {profitFamily === 'cash_gds' && !isRevise ? (
                     <div
-                      className="booking-profit-drivers"
+                      className="booking-profit-sruly"
                       aria-label="Sruly / GDS commissionable"
                     >
                       <p className="booking-profit-sruly-heading">Flights through Sruly</p>
@@ -5326,7 +5338,6 @@ export default function BookingEntry(props: Props) {
                           className="fee-note-chips"
                           role="group"
                           aria-label="Who created the PNR"
-                          style={{ marginTop: 6 }}
                         >
                           {(
                             [
@@ -5360,7 +5371,6 @@ export default function BookingEntry(props: Props) {
                           className="fee-note-chips"
                           role="group"
                           aria-label="Sruly voucher used"
-                          style={{ marginTop: 6 }}
                         >
                           <span className="field-hint">$50 PNR applies. Voucher used? (+$30)</span>
                           {(['Yes', 'No'] as const).map((opt) => (
@@ -6140,8 +6150,8 @@ export default function BookingEntry(props: Props) {
               </p>
               </>
               )}
-              {!isRevise && howBooked === 'Cash / GDS' ? (
-                <div className="full field-hint">
+              {!isRevise && profitFamily === 'cash_gds' ? (
+                <div className="full field-hint booking-profit-sruly">
                   <p className="booking-profit-sruly-heading">Flights through Sruly</p>
                   <p>Fare commissionable?</p>
                   <div
