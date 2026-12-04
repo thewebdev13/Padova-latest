@@ -29,3 +29,4 @@ scripts/whatsapp-pc-helper/config.json
 # Client WhatsApp helper package (token stays local / Desktop zip only)
 Padova-WhatsApp-Helper-QA/config.json
 Padova-WhatsApp-Helper-QA.zip
+.tmp/

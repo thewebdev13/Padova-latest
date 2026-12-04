@@ -106,10 +106,8 @@ export default function BookingTravelersPanel({
 
       {canEdit ? (
         <div className="booking-traveler-add">
-          <div className="booking-traveler-add-col booking-traveler-search-col">
-            <label className="booking-traveler-paste-label" htmlFor={searchId}>
-              {isGuests ? 'Search guests' : 'Search travelers'}
-            </label>
+          <label className="booking-traveler-paste-label" style={{ display: 'block' }}>
+            {isGuests ? 'Search guests' : 'Search travelers'}
             <SearchableSelect
               id={searchId}
               label={isGuests ? 'Search guests' : 'Search travelers'}
@@ -123,17 +121,10 @@ export default function BookingTravelersPanel({
                 onSearchSelect(id);
               }}
             />
-            <p className="muted booking-traveler-hint">
-              Passport, date of birth, frequent flyer numbers are optional and go here, one{' '}
-              {isGuests ? 'guest' : 'traveler'} at a time.
-            </p>
-          </div>
-          <div className="booking-traveler-add-col booking-traveler-paste-col">
-            <label className="booking-traveler-paste-label" htmlFor={`${searchId}-paste`}>
-              {isGuests ? 'Add guests' : 'Add travelers'}
-            </label>
+          </label>
+          <label className="booking-traveler-paste-label booking-traveler-paste-field">
+            {isGuests ? 'Add guests' : 'Add travelers'}
             <textarea
-              id={`${searchId}-paste`}
               rows={2}
               className="booking-expand-paste"
               value={pasteValue}
@@ -145,9 +136,14 @@ export default function BookingTravelersPanel({
                 onPasteCommit();
               }}
             />
-          </div>
+          </label>
         </div>
       ) : null}
+
+      <p className="muted booking-traveler-hint">
+        Passport, date of birth, frequent flyer numbers are optional and go here, one traveler at a
+        time.
+      </p>
       {footerSlot}
     </div>
   );

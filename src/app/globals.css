@@ -812,93 +812,44 @@ button {
   margin-top: 10px;
 }
 .booking-referrer-fields {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 14px;
-  margin: 0 0 10px;
-  align-items: start;
-}
-@media (max-width: 720px) {
-  .booking-referrer-fields {
-    grid-template-columns: 1fr;
-  }
+  margin: 0 0 8px;
 }
 .booking-referrer-field {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-width: 0;
+  flex: 1 1 150px;
   font-size: 12px;
   font-weight: 600;
   color: var(--muted, #6a7c73);
 }
 .booking-referrer-field input {
-  height: 42px;
-  min-height: 42px;
-  padding: 0 12px;
+  padding: 10px;
   border: 1px solid var(--line, #c9cfd6);
   border-radius: 8px;
   font: inherit;
   font-size: 15px;
   font-weight: 400;
-  line-height: 1.25;
   color: var(--ink, #12352c);
   background: #fff;
   width: 100%;
-  box-sizing: border-box;
 }
 .booking-referrer-amount {
   background: var(--softgreen, #eef6f1) !important;
 }
 .booking-referrer-hint {
-  margin: 0;
-  padding-bottom: 2px;
+  margin: 0 0 var(--space-3);
   font-size: 13px;
-  line-height: 1.4;
-}
-.booking-referrer-panel {
-  padding-bottom: 4px;
 }
 .booking-docs-section-title {
   margin: 0 0 10px;
   font-size: 15px;
 }
 .booking-documents-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 14px 0 8px;
-}
-.booking-documents-send-hint {
-  margin: 0 0 6px;
-  font-size: 13px;
-}
-.booking-docs-draft-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 12px 14px;
-  align-items: start;
-  margin: 0 0 4px;
-}
-.booking-docs-draft-fields .booking-pay-field.is-full {
-  grid-column: 1 / -1;
-}
-.booking-docs-draft-fields .booking-pay-field input,
-.booking-docs-draft-fields .booking-pay-field select {
-  height: 42px;
-  min-height: 42px;
-  max-height: 42px;
-  padding: 0 12px;
-  line-height: 1.25;
-  box-sizing: border-box;
-}
-.booking-docs-draft-fields .booking-pay-field select {
-  padding-right: 36px;
-}
-@media (max-width: 560px) {
-  .booking-docs-draft-fields {
-    grid-template-columns: 1fr;
-  }
+  margin: 0 0 10px;
 }
 
 /* New/Edit Expand = mock Expanded shell (unsaved preview until Save). */
@@ -1029,15 +980,14 @@ button {
   background: var(--panel, #fff);
   border: 1px solid var(--line, #e3e6ea);
   border-radius: 12px;
-  padding: 6px 18px 16px;
-  margin: 0 0 12px;
+  padding: 0 18px 18px;
+  margin: 0 0 var(--space-4);
 }
 .booking-expanded-card .booking-detail-tabs {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
 .booking-expanded-tab-body {
   padding-top: 2px;
-  padding-bottom: 4px;
 }
 .booking-payments-plan-actions {
   display: flex;
@@ -1074,13 +1024,11 @@ button {
   font-weight: 600;
   cursor: pointer;
 }
-.booking-list-seg:hover:not(:disabled):not(.on) {
+.booking-list-seg:hover:not(:disabled) {
   border-color: #9cb9ab;
   background: #f3faf6;
-  color: #245848;
 }
-.booking-list-seg.on,
-.booking-list-seg.on:hover:not(:disabled) {
+.booking-list-seg.on {
   border-color: #2a6a54;
   background: #2a6a54;
   color: #fff;
@@ -1348,27 +1296,10 @@ button {
   font-weight: 500;
 }
 .booking-payments-footer {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: #5b6675;
-}
-.booking-payments-sheet-note {
-  margin-top: 12px;
-}
-.booking-payments-sheet-note > summary {
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  color: #5b6675;
-  list-style: none;
-}
-.booking-payments-sheet-note > summary::-webkit-details-marker {
-  display: none;
-}
-.booking-payments-sheet-note[open] > summary {
-  margin-bottom: 8px;
-  color: #245848;
 }
 .booking-cost-quick-adds {
   display: flex;
@@ -1431,17 +1362,13 @@ button {
 .booking-expand-paste {
   width: 100%;
   min-height: 64px;
-  height: 64px;
   padding: 10px 12px;
   border: 1px solid #c9cfd6;
   border-radius: 8px;
   font: inherit;
   font-size: 15px;
-  line-height: 1.35;
-  color: var(--ink, #12352c);
   resize: vertical;
   box-sizing: border-box;
-  background: #fff;
 }
 .booking-expand-cell-input {
   width: 100%;
@@ -1462,23 +1389,17 @@ button {
   margin-bottom: 12px;
   opacity: 0.72;
 }
-/* Card already pads — don’t force tall empty tab bodies or double padding. */
 .booking-expanded-tab-body .section-body {
-  min-height: 0;
-  padding: 0;
+  min-height: 120px;
 }
 .booking-detail-tabs {
   gap: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  align-items: stretch;
 }
 .booking-detail-tab {
   white-space: nowrap;
   flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 @media (max-width: 900px) {
   .booking-money-sum,
@@ -1518,21 +1439,7 @@ button {
 .booking-documents-tab {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-.booking-documents-tab > .detail-section {
-  margin-bottom: 0;
-}
-.booking-documents-tab > .detail-section > .section-body,
-.booking-documents-panel > .detail-section > .section-body {
-  padding: 0;
-  min-height: 0;
-}
-.booking-documents-history {
-  margin: 0;
-}
-.booking-documents-history .booking-expand-empty {
-  margin: 0;
+  gap: var(--space-4);
 }
 .booking-history-table td {
   vertical-align: top;
@@ -1544,9 +1451,8 @@ button {
   padding-right: 14px;
 }
 .booking-documents-invoice-hint {
-  margin: 8px 0 0;
+  margin: var(--space-3) 0 0;
   font-size: 13px;
-  line-height: 1.4;
 }
 
 /* Mock Extras tab table. */
@@ -1554,51 +1460,11 @@ button {
   margin: 0 0 var(--space-3);
   font-size: 13px;
 }
-.booking-extras-panel .booking-expand-action,
-.booking-vouchers-panel > .btn,
-.booking-vouchers-panel > .booking-expand-action {
-  margin-top: 12px;
-}
-.booking-extras-table {
-  table-layout: fixed;
-  width: 100%;
-}
-.booking-extras-table th:nth-child(1),
-.booking-extras-table td:nth-child(1) {
-  width: auto;
-}
-.booking-extras-table th.num,
-.booking-extras-table td.num {
-  width: 7.5rem;
-}
-.booking-extras-table td[colspan] {
-  padding-top: 14px;
-  padding-bottom: 14px;
-  color: var(--muted, #6a7c73);
-  text-align: left;
-}
 
 /* Mock Vouchers and credits tab table. */
 .booking-vouchers-intro {
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-3);
   font-size: 13px;
-  line-height: 1.4;
-}
-.booking-vouchers-evidence {
-  display: block;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line, #eef0f3);
-  max-width: 28rem;
-}
-.booking-vouchers-evidence .booking-pay-field input {
-  height: 42px;
-  min-height: 42px;
-  max-height: 42px;
-  padding: 0 12px;
-  line-height: 42px;
-  box-sizing: border-box;
-  vertical-align: middle;
 }
 .booking-vouchers-table td .btn {
   margin-right: 6px;
@@ -1633,29 +1499,23 @@ button {
   text-decoration: line-through;
 }
 .booking-traveler-hint {
-  margin: 8px 0 0;
+  margin: 0 0 var(--space-3);
   font-size: 13px;
-  line-height: 1.4;
 }
 .booking-traveler-add {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px 18px;
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
 }
-.booking-traveler-add-col {
+.booking-traveler-paste-label {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-width: 0;
-}
-.booking-traveler-paste-label {
-  display: block;
-  margin: 0;
+  flex: 2 1 280px;
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-  line-height: 1.2;
 }
 .booking-traveler-paste-label textarea {
   font: inherit;
@@ -1669,32 +1529,6 @@ button {
   resize: vertical;
   min-height: 56px;
   background: #fff;
-}
-/* Expand Travelers: SearchableSelect matches 42px inputs (Simple already forced this). */
-.booking-travelers-panel .search-select-control {
-  position: relative;
-  height: 42px;
-  min-height: 42px;
-}
-.booking-travelers-panel .search-select-control input {
-  height: 42px;
-  min-height: 42px;
-  padding: 0 36px 0 12px;
-  border: 1px solid #c9cfd6;
-  border-radius: 8px;
-  font: inherit;
-  font-size: 15px;
-  line-height: 1.25;
-  box-sizing: border-box;
-  background: #fff;
-}
-.booking-travelers-panel .search-select.has-clear .search-select-control input {
-  padding-right: 64px;
-}
-@media (max-width: 720px) {
-  .booking-traveler-add {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Mock Costs tab: quick-add → existing fund command. */
@@ -1841,7 +1675,7 @@ button {
 .booking-detail-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
+  gap: 2px;
   margin: 0 0 var(--space-4);
   border-bottom: 1px solid var(--line);
 }
@@ -1852,36 +1686,28 @@ button {
   color: var(--muted);
   font: inherit;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.2;
-  padding: 10px 9px;
+  padding: 11px 13px;
   cursor: pointer;
   border-bottom: 3px solid transparent;
   margin-bottom: -1px;
-  justify-content: center;
 }
 .booking-detail-tab:hover {
   color: var(--ink);
 }
 .booking-detail-tab.is-active {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 600;
   border-bottom-color: var(--green);
 }
 .booking-detail-tab-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 0;
-  min-width: 1.35em;
-  height: 1.35em;
-  padding: 0 6px;
-  border-radius: 999px;
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 10px;
   background: #2a6a54;
   color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* Plan/mock: Edit booking page mode (same #booking= URL, no popup). Same width as New. */
@@ -8858,31 +8684,6 @@ details.optional-block.payments-activity-more > summary {
   max-width: 560px;
   min-width: min(100%, 320px);
 }
-/* Expand Paid by: long party + phone must not collide with clear/chevron. */
-.booking-entry.booking-entry-mock-expand .booking-payments-paid-by .search-select-control {
-  height: 42px;
-  min-height: 42px;
-}
-.booking-entry.booking-entry-mock-expand .booking-payments-paid-by .search-select-control input {
-  height: 42px;
-  min-height: 42px;
-  padding: 0 36px 0 12px;
-  border: 1px solid #c9cfd6;
-  border-radius: 8px;
-  font-size: 15px;
-  line-height: 1.25;
-  box-sizing: border-box;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.booking-entry.booking-entry-mock-expand
-  .booking-payments-paid-by
-  .search-select.has-clear
-  .search-select-control
-  input {
-  padding-right: 64px;
-}
 /* PRIMARY optional sheet facts under confirmations — aligned, not nested junk. */
 .booking-entry.booking-entry-mock-simple .booking-mock-sheet-extras {
   display: grid !important;
@@ -10101,16 +9902,9 @@ details.optional-block.payments-activity-more > summary {
 .booking-entry.booking-entry-page {
   --booking-sticky-footer-clearance: 168px;
 }
-/* Expand tabs are short — don’t leave a huge empty band above sticky Save. */
-.booking-entry.booking-entry-page.booking-entry-mock-expand {
-  --booking-sticky-footer-clearance: 96px;
-}
 /* Document scrollport also reserves footer room for Go-to-field / scrollIntoView. */
 html:has(.booking-entry.booking-entry-page) {
   scroll-padding-bottom: 180px;
-}
-html:has(.booking-entry.booking-entry-page.booking-entry-mock-expand) {
-  scroll-padding-bottom: 110px;
 }
 .booking-entry.booking-entry-page .modal-body {
   padding-bottom: var(--booking-sticky-footer-clearance);
@@ -10256,15 +10050,8 @@ html:has(.booking-entry.booking-entry-page.booking-entry-mock-expand) {
     /* Stacked calc + full-width Cancel/Draft/Save buttons need more room. */
     --booking-sticky-footer-clearance: 320px;
   }
-  .booking-entry.booking-entry-page.booking-entry-mock-expand {
-    /* Expand = Cancel + Save only — keep gap tighter than Simple. */
-    --booking-sticky-footer-clearance: 168px;
-  }
   html:has(.booking-entry.booking-entry-page) {
     scroll-padding-bottom: 340px;
-  }
-  html:has(.booking-entry.booking-entry-page.booking-entry-mock-expand) {
-    scroll-padding-bottom: 180px;
   }
   .booking-entry.booking-entry-page .modal-footer.booking-mock-footer {
     flex-direction: column;
@@ -10325,9 +10112,6 @@ html:has(.booking-entry.booking-entry-page.booking-entry-mock-expand) {
 @media (max-width: 419px) {
   .booking-entry.booking-entry-page {
     --booking-sticky-footer-clearance: 340px;
-  }
-  .booking-entry.booking-entry-page.booking-entry-mock-expand {
-    --booking-sticky-footer-clearance: 180px;
   }
   /* Keep sticky-footer clearance — do not collapse padding-bottom to 8px. */
   .booking-entry.booking-entry-mock-simple .modal-body,
