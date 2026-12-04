@@ -106,12 +106,7 @@ export default function BookingVouchersPanel({
         <p className="muted booking-expand-empty">{emptyLabel}</p>
       )}
       {canAdd && onAdd ? (
-        <button
-          type="button"
-          className="btn small booking-expand-action"
-          disabled={busy}
-          onClick={onAdd}
-        >
+        <button type="button" className="btn small" disabled={busy} onClick={onAdd}>
           + Voucher or credit
         </button>
       ) : null}

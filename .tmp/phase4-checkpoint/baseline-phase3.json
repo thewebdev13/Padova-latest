@@ -1,1 +1,0 @@
-{"phase":"baseline_phase3","deploy":"dpl_FaUABC8XKzJhqGusby8RnbwTJvXE","n":5,"samples_ms":[220265,5981,3002,3400,2802],"warm_ms":[5981,3002,3400,2802],"warm_median_ms":3400,"warm_min_ms":2802,"warm_max_ms":5981,"cold_or_outlier_ms":220265,"bytes":1955546,"bookings":670,"wire":"slim-v1"}

@@ -1,9 +1,0 @@
-{
-  "health": {
-    "status": "unhealthy",
-    "application": "reachable",
-    "database": "not_checked"
-  },
-  "hasCreds": true,
-  "auth_status": 401
-}

@@ -1,8 +1,0 @@
-{
-  "email": "devuthopian@gmail.com",
-  "password": "PadovaLocal-Owner14!",
-  "previous_email": "local.sheet.owner@example.invalid",
-  "note": "Stable local password — does not rotate unless you pass --random to reset script.",
-  "login_ok": true,
-  "verify": true
-}

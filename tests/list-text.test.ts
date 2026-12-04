@@ -2,31 +2,22 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { listDisplayText, stripUnsafeMarkup } from '../src/lib/list-text';
+import { listDisplayText } from '../src/lib/list-text';
 import { bookingListVisibleFollowUps } from '../src/lib/booking-list';
 import { bookingShortName, tripTitle } from '../src/lib/travel-presentation';
-import { sanitizeOperationalInput } from '../src/lib/operational-redaction';
 
-test('list text strips script tags but keeps unicode / Arabic / & quotes', () => {
-  const raw = 'P6 unicode ✈️ مرحبا <script>alert(1)</script> Marriott & Spa “mañana”';
+test('list text keeps markup characters and unicode (no entity encoding)', () => {
+  const raw = 'P6 unicode 🌿 مرحبا <script>alert(1)</script> Marriott & Spa “mañana”';
   const shown = listDisplayText(raw);
-  assert.match(shown, /✈️/);
+  assert.match(shown, /🌿/);
   assert.match(shown, /مرحبا/);
+  assert.match(shown, /<script>alert\(1\)<\/script>/);
   assert.match(shown, /Marriott & Spa/);
   assert.match(shown, /“mañana”/);
-  assert.doesNotMatch(shown, /<script/i);
-  assert.doesNotMatch(shown, /alert\(1\)/i);
   assert.doesNotMatch(shown, /&lt;|&gt;|&amp;|&quot;|&#39;/);
-  assert.equal(shown, 'P6 unicode ✈️ مرحبا Marriott & Spa “mañana”');
 });
 
-test('list text strips uppercase SCRIPT payloads from booking titles', () => {
-  const raw = 'P6 UNICODE ✈️ مرحبا <SCRIPT>ALERT(1)</SCRIPT>';
-  assert.equal(listDisplayText(raw), 'P6 UNICODE ✈️ مرحبا');
-  assert.equal(stripUnsafeMarkup(raw), 'P6 UNICODE ✈️ مرحبا');
-});
-
-test('list text keeps benign angle brackets and one-pass entity decode (PDF #9)', () => {
+test('list text one-pass decodes legacy stored entities (PDF #9)', () => {
   assert.equal(listDisplayText('Marriott &amp; Spa &lt;Miami&gt;'), 'Marriott & Spa <Miami>');
   assert.equal(listDisplayText('already & fine'), 'already & fine');
 });
@@ -46,23 +37,6 @@ test('booking short name keeps & < > quotes and accents', () => {
     }),
     'Flight · TLV ✈ ATH · “mañana” trip',
   );
-  assert.equal(
-    bookingShortName({
-      product: 'Flight',
-      summary: 'P6 unicode ✈️ مرحبا <SCRIPT>ALERT(1)</SCRIPT>',
-    }),
-    'P6 unicode ✈️ مرحبا',
-  );
-});
-
-test('save path strips script tags so they cannot be stored operationally', () => {
-  const sanitized = sanitizeOperationalInput({
-    summary: 'P6 UNICODE ✈️ مرحبا <SCRIPT>ALERT(1)</SCRIPT>',
-    notes: 'ok <script>alert(1)</script> note',
-  });
-  assert.equal(sanitized.summary, 'P6 UNICODE ✈️ مرحبا');
-  assert.equal(sanitized.notes, 'ok note');
-  assert.doesNotMatch(sanitized.summary, /script|alert/i);
 });
 
 test('Bookings list renders typed text — never pre-escapes for React children', () => {

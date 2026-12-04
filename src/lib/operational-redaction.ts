@@ -1,11 +1,7 @@
-import { stripUnsafeMarkup } from './list-text';
-
 /** Restrict operational copies; preserved source evidence is never mutated. */
 export function redactOperationalText(text: string): string {
   if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(text)) return text;
-  // Block executable markup on write; keep unicode / Arabic / benign `<Miami>`.
-  const withoutMarkup = stripUnsafeMarkup(text);
-  return withoutMarkup.replace(/\b(?:\d[ .-]?){12,18}\d\b/g, (candidate, offset: number) => {
+  return text.replace(/\b(?:\d[ .-]?){12,18}\d\b/g, (candidate, offset: number) => {
     const digits = candidate.replace(/\D/g, '');
     if (!/^[1-6]/.test(digits)) return candidate;
     let sum = 0;
@@ -18,14 +14,13 @@ export function redactOperationalText(text: string): string {
       sum += d;
     }
     const cardLabel = /(?:card|pan|amex|visa|mastercard)\s*[:#-]?\s*$/i.test(
-      withoutMarkup.slice(Math.max(0, offset - 30), offset),
+      text.slice(Math.max(0, offset - 30), offset),
     );
     return sum % 10 === 0 || (digits.length >= 15 && cardLabel)
       ? '[REDACTED payment number]'
       : candidate;
   });
 }
-
 export function redactOperationalValue<T>(value: T): T {
   if (typeof value === 'string') return redactOperationalText(value) as T;
   if (Array.isArray(value)) return value.map(redactOperationalValue) as T;
